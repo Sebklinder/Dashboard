@@ -8,6 +8,19 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dashboard">
 <title>Mein Dashboard</title>
+<script>
+// Eigene Erfassungs-Links mit Icon (wie die CRM-Schnellerfassung), je einmal „Zum Home-Bildschirm“:
+// /?erfassen=sport|mental|ernaehrung|vital zeigt nur den Erfassungsteil; gespeichert wird wie sonst, der Sync bringt es ins Dashboard
+const QUICK_PAGES = { sport: ['sport', 'Training'], mental: ['journal', 'Mental'], ernaehrung: ['ernaehrung', 'Ernährung'], vital: ['health', 'Vitaldaten'] };
+const quickKey = new URLSearchParams(location.search).get('erfassen');
+const QUICK = Object.hasOwn(QUICK_PAGES, quickKey) ? QUICK_PAGES[quickKey] : null;
+if(QUICK) {
+  document.documentElement.classList.add('quick');
+  document.title = QUICK[1] + ' erfassen';
+  document.querySelector('meta[name="apple-mobile-web-app-title"]').content = QUICK[1];
+  for(const rel of ['apple-touch-icon', 'icon']) document.head.append(Object.assign(document.createElement('link'), { rel, href: `icons/erfassen-${quickKey}.png` }));
+}
+</script>
 <script src="vendor/chart-4.4.0.umd.min.js"></script>
 <style>
   /* ===== Design-Tokens ===== */
@@ -130,6 +143,16 @@
   /* Mobile-Kopfzeile & Tab-Leiste (nur auf kleinen Screens sichtbar) */
   .mobile-header { display: none; }
   .tabbar { display: none; }
+  /* Erfassungs-Links (?erfassen=…): ohne Navigation und Analysen, oben nur der Weg zurück ins Dashboard */
+  html.quick .sidebar, html.quick .tabbar, html.quick .page-switch, html.quick .mobile-actions,
+  html.quick .subnav-btn[onclick*="'analytics'"], html.quick .subnav:not(.subnav-tiles):has(> [onclick*="'analytics'"]) { display: none !important; }
+  html.quick .app { flex-direction: column; }
+  @media (min-width: 768px) { html.quick .mobile-header { padding: 12px clamp(24px, 3vw, 40px) 0; } } /* iPhone behält Padding inkl. Notch-Abstand */
+  html.quick .main { margin-left: auto; margin-right: auto; padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+  html.quick .mobile-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  html.quick .mobile-header .logo { display: none; }
+  .quick-home { display: none; }
+  html.quick .quick-home { order: -1; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--accent); font-size: 15px; font-weight: 600; text-decoration: none; }
 
   /* ===== Liquid Glass: Navigation & Bedienelemente ===== */
   .sidebar, .mobile-header, .tabbar, .subnav, .seg, .btn-secondary, .review-link, .toast, .modal, .mobile-actions .btn {
@@ -1313,6 +1336,7 @@
     <div class="logo"><span class="logo-mark"><svg class="i"><use href="#i-activity"/></svg></span><span>Dashboard</span></div>
     <div class="mobile-sync sync-status" data-sync-status>Lädt…</div>
   </div>
+  <a class="quick-home" href="/"><svg class="i"><use href="#i-chevron-left"/></svg>Dashboard</a>
   <div class="mobile-actions">
     <button class="btn btn-secondary theme-btn" onclick="toggleTheme()" title="Design wechseln"><svg class="i"><use href="#i-sun"/></svg></button>
     <button class="btn btn-primary" onclick="exportAll()" title="Speichern"><svg class="i"><use href="#i-save"/></svg></button>
@@ -7247,19 +7271,22 @@ pullState().then(() => {
   syncSpracheHabit();
   syncMedizinHabit();
   renderOverview();
-  // Direktlink auf eine Seite, z. B. …/#ernaehrung
-  const page = location.hash.slice(1);
+  // Erfassungs-Link oder Direktlink auf eine Seite, z. B. …/#ernaehrung
+  const page = QUICK ? QUICK[0] : location.hash.slice(1);
   if(page && page !== 'overview' && document.getElementById('page-' + page)) nav(page);
 });
 
 // Werte vom Health-Kurzbefehl landen nur in der Cloud: beim Zurückholen der App neu laden,
 // sonst überschreibt ein seit gestern offener Tab sie mit seinem alten Stand
 document.addEventListener('visibilitychange', () => {
+  // App wird verlassen (etwa ein Erfassungs-Link gleich nach dem Speichern): Wartendes sofort senden
+  if(document.visibilityState === 'hidden' && syncTimer) { clearTimeout(syncTimer); syncTimer = null; pushState(); }
   // ungesendete eigene Änderung nicht mit dem Cloud-Stand überschreiben
   if(document.visibilityState !== 'visible' || Date.now() - lastLocalChange < 5000) return;
-  const before = localStorage.getItem('health');
+  // sync_base ändert sich beim Abholen nur, wenn ein Wert neu kam – auch aus den Erfassungs-Links
+  const before = localStorage.getItem('sync_base');
   pullState().then(() => {
-    if(localStorage.getItem('health') === before) return; // nichts Neues – Ansicht nicht zurücksetzen
+    if(localStorage.getItem('sync_base') === before) return; // nichts Neues – Ansicht nicht zurücksetzen
     const active = document.querySelector('.page.active')?.id.replace('page-', '');
     nav(active || 'overview');
   });
