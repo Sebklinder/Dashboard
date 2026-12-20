@@ -13,7 +13,17 @@
 <script>
 // Eigene Erfassungs-Links mit Icon (wie die CRM-Schnellerfassung), je einmal „Zum Home-Bildschirm“:
 // /?erfassen=sport|mental|ernaehrung|vital zeigt nur den Erfassungsteil; gespeichert wird wie sonst, der Sync bringt es ins Dashboard
-const QUICK_PAGES = { sport: ['sport', 'Training'], mental: ['journal', 'Mental'], ernaehrung: ['ernaehrung', 'Ernährung'], vital: ['health', 'Vitaldaten'] };
+// [Seite, Name auf dem Home-Bildschirm, Überschrift, Unterzeile]
+const QUICK_PAGES = {
+  sport: ['sport', 'Training', 'Training eintragen', 'Einheit wählen, Werte eintragen, fertig.'],
+  mental: ['journal', 'Mental', 'Tages-Check', 'Morgens ausrichten, abends kurz zurückschauen.'],
+  ernaehrung: ['ernaehrung', 'Ernährung', 'Ernährung eintragen', 'Essen, Wasser, Gewicht und Fasten, Daily Dozen und 21 Optimierungen.'],
+  vital: ['health', 'Vitaldaten', 'Vitaldaten eintragen', 'Schlaf, Bewegung, Blutdruck, Puls, Temperatur und Gewicht.'],
+};
+// Links aus „Erfassungs-Links“ tragen den Sync-Schlüssel als #k=…: der Teil nach # geht nie an den Server,
+// bleibt aber in der Home-Bildschirm-Adresse – so muss ihn keine der Apps einzeln abfragen (jede hat auf dem iPhone eigenen Speicher)
+const linkKey = location.hash.match(/^#k=([^&]+)$/);
+if(linkKey) try { localStorage.setItem('sync_key', decodeURIComponent(linkKey[1])); } catch (e) {}
 const quickKey = new URLSearchParams(location.search).get('erfassen');
 const QUICK = Object.hasOwn(QUICK_PAGES, quickKey) ? QUICK_PAGES[quickKey] : null;
 if(QUICK) {
@@ -158,6 +168,11 @@ if(QUICK) {
   html.quick .mobile-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   html.quick .mobile-header .logo { display: none; }
   .quick-home { display: none; }
+  .quick-links { display: grid; gap: 8px; }
+  .quick-link { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border-radius: 14px; background: var(--surface2); color: var(--text); text-decoration: none; font-weight: 600; }
+  .quick-link img { border-radius: 9px; }
+  .quick-link span { flex: 1; }
+  .quick-link .i { color: var(--muted); }
   html.quick .quick-home { order: -1; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--accent); font-size: 15px; font-weight: 600; text-decoration: none; }
 
   /* ===== Liquid Glass: Navigation & Bedienelemente ===== */
@@ -1308,6 +1323,7 @@ if(QUICK) {
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
   <symbol id="i-euro" viewBox="0 0 24 24"><path d="M4 10h12"/><path d="M4 14h9"/><path d="M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
 </svg>
 <div class="app">
 
@@ -1332,6 +1348,7 @@ if(QUICK) {
     <div id="syncStatus" class="sync-status" style="margin-bottom:8px">Lädt…</div>
     <button class="btn btn-primary btn-sm" onclick="exportAll()"><svg class="i"><use href="#i-save"/></svg>Speichern</button>
     <button class="btn btn-secondary btn-sm" onclick="importData()"><svg class="i"><use href="#i-upload"/></svg>Importieren</button>
+    <button class="btn btn-secondary btn-sm" onclick="openQuickLinks()"><svg class="i"><use href="#i-link"/></svg>Erfassungs-Links</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(event)">
   </div>
 </nav>
@@ -1347,6 +1364,7 @@ if(QUICK) {
     <button class="btn btn-secondary theme-btn" onclick="toggleTheme()" title="Design wechseln"><svg class="i"><use href="#i-sun"/></svg></button>
     <button class="btn btn-primary" onclick="exportAll()" title="Speichern"><svg class="i"><use href="#i-save"/></svg></button>
     <button class="btn btn-secondary" onclick="importData()" title="Importieren"><svg class="i"><use href="#i-upload"/></svg></button>
+    <button class="btn btn-secondary" onclick="openQuickLinks()" title="Erfassungs-Links" aria-label="Erfassungs-Links"><svg class="i"><use href="#i-link"/></svg></button>
   </div>
 </header>
 
@@ -1493,8 +1511,9 @@ if(QUICK) {
     <div class="entry-tile" onclick="openModal('hrvModal','healthRhr')"><span class="entry-tile-icon tone-red"><svg class="i"><use href="#i-activity"/></svg></span><span class="entry-tile-label">Puls &amp; HRV</span></div>
     <div class="entry-tile" onclick="openModal('tempModal','healthTemp')"><span class="entry-tile-icon tone-red"><svg class="i"><use href="#i-thermo"/></svg></span><span class="entry-tile-label">Temperatur</span></div>
     <div class="entry-tile" onclick="openSick()"><span class="entry-tile-icon tone-amber"><svg class="i"><use href="#i-alert"/></svg></span><span class="entry-tile-label">Krankheit &amp; Medikamente</span></div>
+    <div class="entry-tile" onclick="openModal('weightModal','healthWeight')"><span class="entry-tile-icon tone-indigo"><svg class="i"><use href="#i-scale"/></svg></span><span class="entry-tile-label">Gewicht</span></div>
   </div>
-  <div class="table-hint" style="margin:-4px 0 16px">Kalorien und Gewicht erfasst du jetzt unter <a href="#ernaehrung" onclick="event.preventDefault();openTracker()">Ernährung → Tracker</a>.</div>
+  <div class="table-hint" style="margin:-4px 0 16px">Kalorien erfasst du unter <a href="#ernaehrung" onclick="event.preventDefault();openTracker()">Ernährung → Tracker</a>, Gewicht hier oder dort.</div>
 
   <div class="card">
     <div class="section-header">
@@ -2255,6 +2274,35 @@ if(QUICK) {
   </div>
 </div>
 
+<div class="modal-overlay" id="weightModal">
+  <div class="modal">
+    <div class="modal-title"><span class="modal-icon"><svg class="i"><use href="#i-scale"/></svg></span>Gewicht – Neuer Eintrag</div>
+    <div class="form-group">
+      <label class="form-label" for="weightDate">Datum</label>
+      <input type="date" class="form-input" id="weightDate">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="healthWeight">Gewicht (kg)</label>
+      <input type="number" step="0.1" min="20" max="400" inputmode="decimal" class="form-input" id="healthWeight" required placeholder="75.5" onkeydown="if(event.key==='Enter')saveHealthWeight()">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('weightModal')">Abbrechen</button>
+      <button class="btn btn-primary" onclick="saveHealthWeight()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="quickLinksModal">
+  <div class="modal">
+    <div class="modal-title"><span class="modal-icon"><svg class="i"><use href="#i-link"/></svg></span>Erfassungs-Links</div>
+    <div class="form-hint" style="margin-bottom:12px">Auf dem iPhone in Safari einen Link öffnen, dann <b>Teilen → Zum Home-Bildschirm</b>. Der Sync-Schlüssel steckt im Link, keine App fragt mehr danach. Links deshalb nicht weitergeben.</div>
+    <div id="quickLinksList" class="quick-links"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('quickLinksModal')">Schließen</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="stepsModal">
   <div class="modal">
     <div class="modal-title"><span class="modal-icon"><svg class="i"><use href="#i-steps"/></svg></span>Schritte – Neuer Eintrag</div>
@@ -2565,17 +2613,24 @@ let syncKeyAsked = false;
 async function pushState() {
   try {
     const changes = syncChanges(localStorage, readSyncBase(localStorage));
-    if(Object.keys(changes).length) {
+    const sent = Object.keys(changes).length > 0;
+    if(sent) {
       const res = await syncFetch({ method: 'POST', body: JSON.stringify(changes) });
-      if(res.status === 401) return setSyncStatus('Sync-Schlüssel fehlt', 'warn');
+      if(res.status === 401) {
+        if(QUICK) toast('Nicht im Dashboard: Sync-Schlüssel fehlt');
+        return setSyncStatus('Sync-Schlüssel fehlt', 'warn');
+      }
       if(!res.ok) throw new Error('HTTP ' + res.status); // abgelehnte Speicherung nicht als Erfolg melden
       syncMarkSent(localStorage, changes);
+      if(QUICK) toast('Im Dashboard ✓'); // Erfassungs-Links: zeigen, dass der Eintrag angekommen ist
     }
     setSyncStatus('Synchronisiert · ' + new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}), 'ok');
   } catch (e) {
+    if(QUICK) toast('Auf dem Handy gespeichert – geht ans Dashboard, sobald Netz da ist');
     setSyncStatus('Sync fehlgeschlagen', 'warn');
   }
 }
+window.addEventListener('online', () => pushState()); // ohne Netz Gespeichertes nachsenden
 async function pullState() {
   try {
     let res = await syncFetch();
@@ -4801,7 +4856,7 @@ function applyRating(el, rating) {
   el.className = 'stat-delta';
 }
 function renderHealth() {
-  ['sleepDate','stepsDate','meditDate','bpDate','hrvDate','tempDate','sickDate'].forEach(id=>document.getElementById(id).value = today());
+  ['sleepDate','weightDate','stepsDate','meditDate','bpDate','hrvDate','tempDate','sickDate'].forEach(id=>document.getElementById(id).value = today());
   const data = DB.get('health', []);
 
   // Table
@@ -4954,6 +5009,29 @@ function saveSleep() {
   renderHealth();
   closeModal('sleepModal');
   toast('Schlaf gespeichert ✓');
+}
+
+// Gewicht aus Vitaldaten: derselbe Speicher wie im Ernährungs-Tracker (ern_weight je Tag)
+function saveHealthWeight() {
+  const date = document.getElementById('weightDate').value || ddToday();
+  const kg = Math.round(parseFloat(document.getElementById('healthWeight').value) * 10) / 10;
+  if(!(kg >= 20 && kg <= 400)) { toast('Bitte ein gültiges Gewicht eingeben'); return; }
+  const all = DB.get('ern_weight', {});
+  all[date] = kg;
+  DB.set('ern_weight', all);
+  document.getElementById('healthWeight').value = '';
+  closeModal('weightModal');
+  toast('Gewicht gespeichert ✓');
+}
+
+// Erfassungs-Links samt Sync-Schlüssel (#k=…) zum Ablegen auf dem Home-Bildschirm
+function openQuickLinks() {
+  const key = localStorage.getItem('sync_key');
+  const k = key ? '#k=' + encodeURIComponent(key) : '';
+  const rows = [['', 'Dashboard', 'icons/dashboard.png'], ...Object.entries(QUICK_PAGES).map(([id, p]) => ['?erfassen=' + id, p[1], `icons/erfassen-${id}.png`])];
+  document.getElementById('quickLinksList').innerHTML = (key ? '' : '<div class="form-hint" style="color:var(--red)">Auf diesem Gerät ist noch kein Sync-Schlüssel hinterlegt – die Links fragen dann beim ersten Öffnen danach.</div>')
+    + rows.map(([q, name, icon]) => `<a class="quick-link" href="/${q}${k}"><img src="${icon}" alt="" width="40" height="40"><span>${name}</span><svg class="i"><use href="#i-chevron"/></svg></a>`).join('');
+  openModal('quickLinksModal');
 }
 
 function saveSteps() {
@@ -7272,6 +7350,11 @@ document.addEventListener('click', e => {
 
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // Offline-Fallback
 
+if(QUICK) { // eigene Überschrift je Erfassungs-Link statt der Dashboard-Texte
+  const pg = document.getElementById('page-' + QUICK[0]);
+  pg.querySelector('.page-title').textContent = QUICK[2];
+  pg.querySelector('.page-sub').textContent = QUICK[3];
+}
 pullState().then(() => {
   syncKcalHabitFromNutrition();
   syncSpracheHabit();
