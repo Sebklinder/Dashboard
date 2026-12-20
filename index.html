@@ -145,7 +145,10 @@ if(QUICK) {
   .tabbar { display: none; }
   /* Erfassungs-Links (?erfassen=…): ohne Navigation und Analysen, oben nur der Weg zurück ins Dashboard */
   html.quick .sidebar, html.quick .tabbar, html.quick .page-switch, html.quick .mobile-actions,
-  html.quick .subnav-btn[onclick*="'analytics'"], html.quick .subnav:not(.subnav-tiles):has(> [onclick*="'analytics'"]) { display: none !important; }
+  html.quick .subnav-btn[onclick*="'analytics'"], html.quick .subnav:not(.subnav-tiles):has(> [onclick*="'analytics'"]),
+  html.quick .subnav-btn[onclick*="'rezepte'"], html.quick #health-entry > .card, html.quick #health-entry > .table-hint,
+  html.quick #sport-entry > .card, html.quick #page-journal .grid-2 > .card:not(.check-card) { display: none !important; } /* nur Eingabe, kein Verlauf/Protokoll */
+  html.quick #page-journal .grid-2 { grid-template-columns: minmax(0, 1fr); }
   html.quick .app { flex-direction: column; }
   @media (min-width: 768px) { html.quick .mobile-header { padding: 12px clamp(24px, 3vw, 40px) 0; } } /* iPhone behält Padding inkl. Notch-Abstand */
   html.quick .main { margin-left: auto; margin-right: auto; padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
