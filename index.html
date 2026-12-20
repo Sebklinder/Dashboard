@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dashboard">
+<link rel="apple-touch-icon" href="icons/dashboard.png">
+<link rel="icon" href="icons/dashboard.png">
 <title>Mein Dashboard</title>
 <script>
 // Eigene Erfassungs-Links mit Icon (wie die CRM-Schnellerfassung), je einmal „Zum Home-Bildschirm“:
@@ -18,7 +20,8 @@ if(QUICK) {
   document.documentElement.classList.add('quick');
   document.title = QUICK[1] + ' erfassen';
   document.querySelector('meta[name="apple-mobile-web-app-title"]').content = QUICK[1];
-  for(const rel of ['apple-touch-icon', 'icon']) document.head.append(Object.assign(document.createElement('link'), { rel, href: `icons/erfassen-${quickKey}.png` }));
+  // vorhandene Icon-Links umstellen statt weitere anzuhängen – sonst ist offen, welches Safari für den Home-Bildschirm nimmt
+  document.querySelectorAll('link[rel="apple-touch-icon"], link[rel="icon"]').forEach(l => l.href = `icons/erfassen-${quickKey}.png`);
 }
 </script>
 <script src="vendor/chart-4.4.0.umd.min.js"></script>
