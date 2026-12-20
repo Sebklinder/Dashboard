@@ -23,7 +23,12 @@ const QUICK_PAGES = {
 // Links aus „Erfassungs-Links“ tragen den Sync-Schlüssel als #k=…: der Teil nach # geht nie an den Server,
 // bleibt aber in der Home-Bildschirm-Adresse – so muss ihn keine der Apps einzeln abfragen (jede hat auf dem iPhone eigenen Speicher)
 const linkKey = location.hash.match(/^#k=([^&]+)$/);
-if(linkKey) try { localStorage.setItem('sync_key', decodeURIComponent(linkKey[1])); } catch (e) {}
+// Einen vorhandenen, anderen Schlüssel nie stillschweigend ersetzen (fremder Link würde sonst den Sync lahmlegen).
+// Der Teil nach # bleibt stehen: die Home-Bildschirm-App startet mit leerem Speicher und braucht ihn beim ersten Start.
+if(linkKey) try {
+  const newKey = decodeURIComponent(linkKey[1]), cur = localStorage.getItem('sync_key');
+  if(!cur || (cur !== newKey && confirm('Sync-Schlüssel aus diesem Link übernehmen? Nur bei deinen eigenen Links bestätigen.'))) localStorage.setItem('sync_key', newKey);
+} catch (e) {}
 const quickKey = new URLSearchParams(location.search).get('erfassen');
 const QUICK = Object.hasOwn(QUICK_PAGES, quickKey) ? QUICK_PAGES[quickKey] : null;
 if(QUICK) {
