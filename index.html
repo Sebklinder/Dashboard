@@ -212,6 +212,26 @@ if(QUICK) {
   .card-title .i { color: var(--accent); }
   .section-header .card-title { margin-bottom: 0; }
   .card-foot { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  details.card-foot summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 4px; }
+  details.card-foot summary::-webkit-details-marker { display: none; }
+  details.card-foot summary .i { width: 13px; height: 13px; }
+  details.card-foot[open] summary { margin-bottom: 6px; }
+  .more-menu { position: relative; }
+  .more-menu summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; }
+  .more-menu summary::-webkit-details-marker { display: none; }
+  .more-list { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; min-width: 220px; padding: 6px; border-radius: 16px; background: var(--glass-strong, var(--surface)); border: 1px solid var(--border); box-shadow: var(--shadow-lg); display: flex; flex-direction: column; }
+  .more-list button { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: none; border-radius: 10px; background: transparent; color: var(--text); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+  .more-list button:hover, .more-list button:focus-visible { background: var(--surface2); }
+  .more-list .i { width: 17px; height: 17px; color: var(--text-2); }
+  .card-add { margin-left: 4px; }
+  .toast-undo { margin-left: 6px; padding: 4px 10px; border: none; border-radius: 999px; background: var(--surface2); color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+  .toast.has-undo { pointer-events: auto; }
+  .year-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 11px); grid-auto-columns: 11px; gap: 3px; overflow-x: auto; padding-bottom: 4px; }
+  .year-grid span { border-radius: 3px; background: var(--surface2); }
+  .year-grid span.l1 { background: var(--c); opacity: .4; }
+  .year-grid span.l2 { background: var(--c); opacity: .7; }
+  .year-grid span.l3 { background: var(--c); }
+  .year-grid span.out { visibility: hidden; }
   .gap-hint { margin: -8px 0 16px; font-size: 12px; color: var(--yellow); }
   .gap-hint[hidden] { display: none; }
   /* Wochenrückblick (montags oben auf der Übersicht) */
@@ -1309,6 +1329,9 @@ if(QUICK) {
   <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8"/><path d="M11 8v8"/><path d="M14 8v8"/><path d="M17 8v8"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="10"/></symbol>
@@ -1351,8 +1374,8 @@ if(QUICK) {
       <button onclick="toggleTheme()" id="themeBtn" class="icon-btn theme-btn" title="Design wechseln" style="color:var(--text-2)"><svg class="i"><use href="#i-sun"/></svg></button>
     </div>
     <div id="syncStatus" class="sync-status" style="margin-bottom:8px">Lädt…</div>
-    <button class="btn btn-primary btn-sm" onclick="exportAll()"><svg class="i"><use href="#i-save"/></svg>Speichern</button>
-    <button class="btn btn-secondary btn-sm" onclick="importData()"><svg class="i"><use href="#i-upload"/></svg>Importieren</button>
+    <button class="btn btn-secondary btn-sm" onclick="exportAll()" title="Alles wird automatisch synchronisiert – das hier lädt zusätzlich eine Sicherungsdatei herunter"><svg class="i"><use href="#i-save"/></svg>Backup herunterladen</button>
+    <button class="btn btn-secondary btn-sm" onclick="importData()"><svg class="i"><use href="#i-upload"/></svg>Backup importieren</button>
     <button class="btn btn-secondary btn-sm" onclick="openQuickLinks()"><svg class="i"><use href="#i-link"/></svg>Erfassungs-Links</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(event)">
   </div>
@@ -1365,12 +1388,16 @@ if(QUICK) {
     <div class="mobile-sync sync-status" data-sync-status>Lädt…</div>
   </div>
   <a class="quick-home" href="/"><svg class="i"><use href="#i-chevron-left"/></svg>Dashboard</a>
-  <div class="mobile-actions">
-    <button class="btn btn-secondary theme-btn" onclick="toggleTheme()" title="Design wechseln"><svg class="i"><use href="#i-sun"/></svg></button>
-    <button class="btn btn-primary" onclick="exportAll()" title="Speichern"><svg class="i"><use href="#i-save"/></svg></button>
-    <button class="btn btn-secondary" onclick="importData()" title="Importieren"><svg class="i"><use href="#i-upload"/></svg></button>
-    <button class="btn btn-secondary" onclick="openQuickLinks()" title="Erfassungs-Links" aria-label="Erfassungs-Links"><svg class="i"><use href="#i-link"/></svg></button>
-  </div>
+  <!-- Selten gebraucht → hinter einem Menü statt vier Knöpfen in der Kopfzeile -->
+  <details class="mobile-actions more-menu">
+    <summary class="btn btn-secondary" aria-label="Weitere Aktionen" title="Weitere Aktionen"><svg class="i"><use href="#i-more"/></svg></summary>
+    <div class="more-list" onclick="if(event.target.closest('button')) this.parentElement.open = false">
+      <button type="button" class="theme-btn" onclick="toggleTheme()"><svg class="i"><use href="#i-sun"/></svg>Design wechseln</button>
+      <button type="button" onclick="openQuickLinks()"><svg class="i"><use href="#i-link"/></svg>Erfassungs-Links</button>
+      <button type="button" onclick="exportAll()"><svg class="i"><use href="#i-save"/></svg>Backup herunterladen</button>
+      <button type="button" onclick="importData()"><svg class="i"><use href="#i-upload"/></svg>Backup importieren</button>
+    </div>
+  </details>
 </header>
 
 <!-- OVERVIEW -->
@@ -1391,12 +1418,12 @@ if(QUICK) {
       </div>
     </div>
     <div id="weekReviewBody"></div>
-    <div class="card-foot">Mittelwerte der Woche (Mo–So) im Vergleich zur Woche davor. Training: Kraft, Ausdauer und Schiedsrichter-Einsätze. Sprachtrainer: Wochenziel = an 5 Tagen je 20 Antworten. Alkohol: 1 Glas ≈ 10 g. Linie neben dem Namen = Verlauf der letzten 8 Wochen. Medizinischer Check: Blutdruck-Grenzwert für Heimmessung 135/85, Ruhepuls und HRV gegen deinen eigenen Normalwert der 4 Wochen davor.</div>
+    <details class="card-foot"><summary><svg class="i"><use href="#i-info"/></svg>So wird gerechnet</summary>Mittelwerte der Woche (Mo–So) im Vergleich zur Woche davor. Training: Kraft, Ausdauer und Schiedsrichter-Einsätze. Sprachtrainer: Wochenziel = an 5 Tagen je 20 Antworten. Alkohol: 1 Glas ≈ 10 g. Linie neben dem Namen = Verlauf der letzten 8 Wochen. Medizinischer Check: Blutdruck-Grenzwert für Heimmessung 135/85, Ruhepuls und HRV gegen deinen eigenen Normalwert der 4 Wochen davor.</details>
   </div>
 
   <div class="overview-groups" style="margin-bottom:16px">
     <div class="card kpi-card">
-      <div class="card-title"><svg class="i"><use href="#i-bed"/></svg>Schlaf <span class="card-sub">Ø 7 Tage · h:min</span><button type="button" class="card-link" onclick="openAnalytics('health')" aria-label="Schlaf-Verlauf öffnen">Verlauf<svg class="i"><use href="#i-chevron"/></svg></button></div>
+      <div class="card-title"><svg class="i"><use href="#i-bed"/></svg>Schlaf <span class="card-sub">Ø 7 Tage · h:min</span><button type="button" class="card-link" onclick="openAnalytics('health')" aria-label="Schlaf-Verlauf öffnen">Verlauf<svg class="i"><use href="#i-chevron"/></svg></button><button type="button" class="icon-btn card-add" onclick="openModal('sleepModal','healthSleepH')" aria-label="Schlaf eintragen" title="Schlaf eintragen"><svg class="i"><use href="#i-plus"/></svg></button></div>
       <div class="stat-group-3">
         <div class="stat mini">
           <div class="stat-value" id="statSleep">—</div>
@@ -1431,7 +1458,7 @@ if(QUICK) {
 
   <div class="overview-bottom" style="margin-bottom:16px">
     <div class="card kpi-card">
-      <div class="card-title"><svg class="i"><use href="#i-steps"/></svg>Schritte<button type="button" class="card-link" onclick="openAnalytics('health')" aria-label="Schritte-Verlauf öffnen">Verlauf<svg class="i"><use href="#i-chevron"/></svg></button></div>
+      <div class="card-title"><svg class="i"><use href="#i-steps"/></svg>Schritte<button type="button" class="card-link" onclick="openAnalytics('health')" aria-label="Schritte-Verlauf öffnen">Verlauf<svg class="i"><use href="#i-chevron"/></svg></button><button type="button" class="icon-btn card-add" onclick="openModal('stepsModal','healthSteps')" aria-label="Schritte eintragen" title="Schritte eintragen"><svg class="i"><use href="#i-plus"/></svg></button></div>
       <div class="stat mini">
         <div class="stat-value" id="statSteps">—</div>
           <div class="stat-sub" id="statSteps7"></div>
@@ -1441,7 +1468,7 @@ if(QUICK) {
       <div class="spark" id="sparkSteps"></div>
     </div>
     <div class="card kpi-card">
-      <div class="card-title"><svg class="i"><use href="#i-steth"/></svg>Blutdruck<button type="button" class="card-link" onclick="openAnalytics('health')" aria-label="Blutdruck-Verlauf öffnen">Verlauf<svg class="i"><use href="#i-chevron"/></svg></button></div>
+      <div class="card-title"><svg class="i"><use href="#i-steth"/></svg>Blutdruck<button type="button" class="card-link" onclick="openAnalytics('health')" aria-label="Blutdruck-Verlauf öffnen">Verlauf<svg class="i"><use href="#i-chevron"/></svg></button><button type="button" class="icon-btn card-add" onclick="openModal('bpModal','healthBpSys')" aria-label="Blutdruck eintragen" title="Blutdruck eintragen"><svg class="i"><use href="#i-plus"/></svg></button></div>
       <div class="stat mini">
         <div class="stat-value" id="statBp">—</div>
           <div class="stat-sub" id="statBp7"></div>
@@ -1451,10 +1478,11 @@ if(QUICK) {
       <div class="spark" id="sparkBp"></div>
     </div>
     <div class="card kpi-card">
-      <div class="card-title"><svg class="i"><use href="#i-scale"/></svg>Gewicht &amp; BMI<button type="button" class="card-link" onclick="openTracker()" aria-label="Gewichts-Verlauf unter Ernährung öffnen">Verlauf<svg class="i"><use href="#i-chevron"/></svg></button></div>
+      <div class="card-title"><svg class="i"><use href="#i-scale"/></svg>Gewicht &amp; BMI<button type="button" class="card-link" onclick="openTracker()" aria-label="Gewichts-Verlauf unter Ernährung öffnen">Verlauf<svg class="i"><use href="#i-chevron"/></svg></button><button type="button" class="icon-btn card-add" onclick="openModal('weightModal','healthWeight')" aria-label="Gewicht eintragen" title="Gewicht eintragen"><svg class="i"><use href="#i-plus"/></svg></button></div>
       <div class="stat-group-2">
         <div class="stat mini">
           <div class="stat-value" id="statWeight">—</div>
+          <div class="stat-sub" id="statWeightNone"></div>
           <div class="stat-label">Gewicht (kg) <span class="as-of" id="statWeightAsOf"></span></div>
           <div class="stat-delta" id="statWeightDelta"></div>
         </div>
@@ -1490,9 +1518,14 @@ if(QUICK) {
     <div id="habitList"></div>
   </div>
 
-  <div class="card">
+  <div class="card" style="margin-bottom:16px">
     <div class="card-title"><svg class="i"><use href="#i-chart"/></svg>Verlauf <span style="color:var(--muted);font-weight:500">letzte 14 Tage</span></div>
     <div id="habitHistory"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><svg class="i"><use href="#i-chart"/></svg>Jahresüberblick <span style="color:var(--muted);font-weight:500">Anteil erledigter Habits je Tag</span></div>
+    <div id="habitYear"></div>
   </div>
 </div>
 
@@ -1535,6 +1568,13 @@ if(QUICK) {
   </div>
 
   <div id="health-analytics" class="subpage">
+    <div class="card" style="margin-bottom:16px">
+      <div class="section-header">
+        <span class="card-title"><svg class="i"><use href="#i-chart"/></svg>Zusammenhänge <span class="card-sub">letzte 8 Wochen</span></span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="printDoctorReport()"><svg class="i"><use href="#i-print"/></svg>Arztbericht</button>
+      </div>
+      <div id="healthInsights"></div>
+    </div>
     <div class="analytics-grid">
       <div class="card">
         <div class="card-title">Schlafverlauf</div>
@@ -1654,6 +1694,10 @@ if(QUICK) {
   </div>
 
   <div id="sport-analytics" class="subpage">
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title"><svg class="i"><use href="#i-chart"/></svg>Trainingstage <span class="card-sub">letzte 12 Monate · Kraft, Ausdauer, Schiri</span></div>
+      <div id="sportYear"></div>
+    </div>
     <div class="card" style="margin-bottom:16px">
       <div class="section-header">
         <span class="card-title"><svg class="i"><use href="#i-dumbbell"/></svg>Kraft – Übungsanalyse</span>
@@ -2027,6 +2071,14 @@ if(QUICK) {
       </div>
       <input type="range" class="prof-range" id="profWeightGoal" min="45" max="150" step="0.5" oninput="profInput()" style="--c:var(--accent2)">
       <div class="form-hint">Erscheint als Ziellinie im Gewichtsverlauf (Analytics).</div>
+    </section>
+    <section class="prof-sec">
+      <div class="prof-row">
+        <label class="prof-label" for="profHeight">Körpergröße</label>
+        <output class="prof-out" id="profHeightOut" for="profHeight"></output>
+      </div>
+      <input type="range" class="prof-range" id="profHeight" min="140" max="210" step="1" oninput="profInput()" style="--c:var(--accent2)">
+      <div class="form-hint">Für den BMI auf der Übersicht und im Wochenrückblick.</div>
     </section>
     <section class="prof-sec">
       <div class="prof-row">
@@ -2704,8 +2756,16 @@ function switchSubtab(page, tab, btn) {
 
 // ===== TOAST =====
 let toastTimer = null;
-function toast(msg) {
+function toast(msg, undo) {
   const t = document.getElementById('toast');
+  t.querySelector('.toast-undo')?.remove();
+  t.classList.toggle('has-undo', !!undo);
+  if(undo) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'toast-undo'; b.textContent = 'Rückgängig';
+    b.onclick = () => { t.classList.remove('show', 'has-undo'); undo(); };
+    t.appendChild(b);
+  }
   // Emojis/Häkchen aus den Meldungen entfernen – das Icon kommt aus dem Toast selbst
   const clean = msg.replace(/^(\p{Extended_Pictographic}\uFE0F?\s*)+/u, '').replace(/\s*✓$/, '');
   const isSuccess = /✓$/.test(msg);
@@ -2714,7 +2774,7 @@ function toast(msg) {
   t.querySelector('.toast-icon use').setAttribute('href', isSuccess ? '#i-check' : '#i-alert');
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  toastTimer = setTimeout(() => t.classList.remove('show', 'has-undo'), undo ? 6000 : 2600);
 }
 
 // Dezimalzahlen im deutschen Format (82,4 statt 82.4)
@@ -2758,6 +2818,45 @@ function emptyState(title, text, ctaLabel, ctaJs) {
   return `<div class="empty"><div class="empty-title">${title}</div><div class="empty-text">${text}</div>${ctaLabel ? `<button type="button" class="btn btn-secondary btn-sm" onclick="${ctaJs.replace(/"/g, '&quot;')}"><svg class="i"><use href="#i-plus"/></svg>${ctaLabel}</button>` : ''}</div>`;
 }
 
+// ===== JAHRES-RASTER =====
+// Ein Kästchen je Tag der letzten 53 Wochen (Spalte = Woche Mo–So). valueOf(datum) → 0…1 oder null = nichts.
+function renderYearGrid(id, valueOf, color, countLabel) {
+  const td = today(), start = addDays(weekStart(td), -52 * 7);
+  let html = '', n = 0;
+  for(let d = start; d <= addDays(weekStart(td), 6); d = addDays(d, 1)) {
+    const v = d > td ? null : valueOf(d);
+    if(v > 0) n++;
+    const lvl = d > td ? 'out' : v == null || v <= 0 ? '' : v < .5 ? 'l1' : v < 1 ? 'l2' : 'l3';
+    html += `<span class="${lvl}" title="${fmtDate(d)}${v > 0 ? ' · ' + Math.round(v * 100) + ' %' : ''}"></span>`;
+  }
+  document.getElementById(id).innerHTML = `<div class="year-grid" style="--c:${color}" role="img" aria-label="${countLabel(n)} in den letzten 12 Monaten">${html}</div><div class="chart-caption">${countLabel(n)} in den letzten 12 Monaten · dunkler = mehr erledigt</div>`;
+  const g = document.getElementById(id).firstElementChild; g.scrollLeft = g.scrollWidth; // schmale Bildschirme: neueste Wochen zuerst sichtbar
+}
+
+// ===== LÖSCHEN MIT RÜCKGÄNGIG =====
+// Statt Rückfrage sofort löschen und 6 s lang „Rückgängig“ anbieten. Merkt sich dafür den ganzen lokalen
+// Stand davor; Rückgängig schreibt die geänderten Schlüssel zurück und synct sie wie jede andere Änderung.
+// shortcut: nimmt auch andere Eingaben dieser 6 s mit zurück; reicht, solange niemand parallel tippt und löscht.
+function undoDelete(title) {
+  const snap = {};
+  for(let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if(!SYNC_LOCAL_ONLY.includes(k)) snap[k] = localStorage.getItem(k); }
+  const msg = title.replace(/ löschen\?$/, ' gelöscht').replace(/ verwerfen\?$/, ' verworfen');
+  // erst nach dem Löschen des Aufrufers zeigen, damit dessen eigene Meldung den Knopf nicht überdeckt
+  setTimeout(() => toast(msg, () => {
+    for(let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if(!SYNC_LOCAL_ONLY.includes(k) && !(k in snap)) localStorage.removeItem(k); }
+    for(const [k, v] of Object.entries(snap)) if(localStorage.getItem(k) !== v) localStorage.setItem(k, v);
+    queueSync();
+    rerenderActive();
+    toast('Wiederhergestellt ✓');
+  }));
+  return true;
+}
+function rerenderActive() {
+  const page = document.querySelector('.page.active')?.id.replace('page-', '');
+  ({ overview: renderOverview, habits: renderHabits, health: renderHealth, journal: renderJournal, sport: renderSport, schiri: renderSchiri,
+     ernaehrung: () => { renderTracker(); renderRezepte(); } })[page]?.();
+}
+
 // ===== LÖSCHEN BESTÄTIGEN =====
 // Nennt das betroffene Objekt, destruktiver Button in Rot, Abbrechen hat den Fokus, Escape bricht ab.
 function confirmDelete(title, text, verb, cancelLabel = 'Abbrechen') {
@@ -2799,7 +2898,8 @@ function renderOverview() {
   // Vitaldaten-Stats: groß der Ø der letzten 7 Tage (bewertet), darunter klein der Ø aller Einträge
   const since7 = addDays(td, -6), data7 = data.filter(d => d.date >= since7);
   const avgOf = (arr, key, parse=Number) => { const v = arr.filter(d=>d[key]).map(d=>parse(d[key])); return v.length ? Math.round(avg(v)) : 0; };
-  const setAll = (id, txt) => { document.getElementById(id).textContent = txt ? `Ø gesamt: ${txt}` : ''; };
+  const setAll = (id, txt, empty = '') => { document.getElementById(id).textContent = txt ? `Ø gesamt: ${txt}` : empty; };
+  const NONE = 'Noch nichts erfasst – über + eintragen';
   const sleepAvgMin = avgOf(data7, 'sleepMin'), deepAvgMin = avgOf(data7, 'deepMin'), remAvgMin = avgOf(data7, 'remMin');
   const weights = nutritionDays().filter(d=>d.weight);
   const lastWeight = weights[weights.length - 1];
@@ -2809,8 +2909,9 @@ function renderOverview() {
 
   document.getElementById('statWeight').textContent = lastWeight ? fmtDec(lastWeight.weight) : '—';
   document.getElementById('statWeightAsOf').textContent = lastWeight ? asOf(lastWeight.date) : '';
+  document.getElementById('statWeightNone').textContent = lastWeight ? '' : NONE;
   document.getElementById('statBpAsOf').textContent = bp7.length ? `${bp7.length} Messungen` : '';
-  setAll('statSleep7', avgOf(data, 'sleepMin') ? minToHM(avgOf(data, 'sleepMin')) : '');
+  setAll('statSleep7', avgOf(data, 'sleepMin') ? minToHM(avgOf(data, 'sleepMin')) : '', NONE);
   setAll('statDeepSleep7', avgOf(data, 'deepMin') ? minToHM(avgOf(data, 'deepMin')) : '');
   setAll('statRemSleep7', avgOf(data, 'remMin') ? minToHM(avgOf(data, 'remMin')) : '');
   document.getElementById('statSleep').textContent = sleepAvgMin ? minToHM(sleepAvgMin) : '—';
@@ -2825,18 +2926,18 @@ function renderOverview() {
   applyRating(document.getElementById('statRemSleepRating'), remPct!=null ? sleepShareRating(remPct,'rem') : null);
 
   const bpAll = data.filter(d=>d.bpSys&&d.bpDia);
-  setAll('statBp7', bpAll.length ? `${avgOf(bpAll, 'bpSys', parseInt)}/${avgOf(bpAll, 'bpDia', parseInt)}` : '');
+  setAll('statBp7', bpAll.length ? `${avgOf(bpAll, 'bpSys', parseInt)}/${avgOf(bpAll, 'bpDia', parseInt)}` : '', NONE);
   document.getElementById('statBp').textContent = bp7.length ? `${bpSysAvg}/${bpDiaAvg}` : '—';
   applyRating(document.getElementById('statBpNote'), bp7.length ? bpCategory(bpSysAvg, bpDiaAvg) : null);
 
   const stepsAvg = avgOf(data7, 'steps', parseInt);
-  setAll('statSteps7', avgOf(data, 'steps', parseInt) ? avgOf(data, 'steps', parseInt).toLocaleString('de-DE') : '');
+  setAll('statSteps7', avgOf(data, 'steps', parseInt) ? avgOf(data, 'steps', parseInt).toLocaleString('de-DE') : '', NONE);
   document.getElementById('statSteps').textContent = stepsAvg ? stepsAvg.toLocaleString('de-DE') : '—';
   applyRating(document.getElementById('statStepsRating'), stepsAvg ? stepsRating(stepsAvg) : null);
 
   renderGaps(td, data, weights);
 
-  const bmi = lastWeight ? parseFloat(lastWeight.weight) / (HEIGHT_M*HEIGHT_M) : null;
+  const bmi = lastWeight ? parseFloat(lastWeight.weight) / (heightM()**2) : null;
   document.getElementById('statBmi').textContent = bmi ? fmtDec(bmi) : '—';
   applyRating(document.getElementById('statBmiRating'), bmi ? bmiRating(bmi) : null);
 
@@ -3036,6 +3137,51 @@ function alcoholEffect(from, to) {
   return { nights: drink.length, effects };
 }
 
+// Dieselben Zusammenhänge wie im Wochenrückblick, hier jederzeit für die letzten 8 Wochen bis heute
+function renderHealthInsights() {
+  const td = today(), out = weekInsights(td);
+  const alc = alcoholEffect(addDays(td, -55), td), eff = alc.effects;
+  const s = v => (Math.round(v) > 0 ? '+' : Math.round(v) < 0 ? '−' : '± ') + Math.abs(Math.round(v));
+  const parts = [eff.hrv != null && `HRV ${s(eff.hrv)} %`, eff.rhr != null && `Ruhepuls ${s(eff.rhr)}`, eff.deepMin != null && `Tiefschlaf ${s(eff.deepMin)} min`, eff.sleepMin != null && `Schlaf ${s(eff.sleepMin)} min`].filter(Boolean);
+  if(parts.length) out.push(['Alkohol & Erholung', `Nach ${alc.nights} ${alc.nights === 1 ? 'Trinktag' : 'Trinktagen'}: ${parts.join(', ')} gegenüber alkoholfreien Nächten`]);
+  document.getElementById('healthInsights').innerHTML = out.length
+    ? out.map(([k, v]) => `<div class="wr-line"><b>${k}</b><span>${v}</span></div>`).join('')
+    : '<div class="card-foot" style="margin:0">Noch zu wenig Daten. Sobald ein paar Wochen Schlaf, Training, Essen und Tages-Check zusammenkommen, erscheinen hier Vergleiche wie „Schlaf nach Trainingstagen“.</div>';
+}
+
+// Arztbericht: Blutdruck, Ruhepuls, HRV und Gewicht der letzten 90 Tage als druckbare Seite (Drucken → „Als PDF sichern“ geht auch)
+function printDoctorReport() {
+  const td = today(), from = addDays(td, -89);
+  const health = DB.get('health', []).filter(d => d.date >= from && d.date <= td);
+  const wByDate = {}; nutritionDays().filter(d => d.weight && d.date >= from).forEach(d => wByDate[d.date] = d.weight);
+  const dates = [...new Set([...health.filter(d => d.bpSys || d.rhr || d.hrv).map(d => d.date), ...Object.keys(wByDate)])].sort();
+  const byDate = {}; health.forEach(d => byDate[d.date] = d);
+  const num = (k, list = health) => list.map(d => parseFloat(d[k])).filter(v => v > 0);
+  const avgTxt = (v, f = x => Math.round(x)) => v.length ? f(mean(v)) : '—';
+  const bp = health.filter(d => d.bpSys && d.bpDia), wv = Object.values(wByDate);
+  const sum = [
+    ['Blutdruck Ø', bp.length ? `${avgTxt(num('bpSys', bp))}/${avgTxt(num('bpDia', bp))} mmHg (${bp.length} Messungen, höchster ${Math.max(...num('bpSys', bp))}/${Math.max(...num('bpDia', bp))})` : '—'],
+    ['Ruhepuls Ø', num('rhr').length ? `${avgTxt(num('rhr'))} /min` : '—'],
+    ['HRV Ø', num('hrv').length ? `${avgTxt(num('hrv'))} ms` : '—'],
+    ['Gewicht', wv.length ? `${fmtDec(wv[0])} → ${fmtDec(wv[wv.length - 1])} kg · BMI ${fmtDec(wv[wv.length - 1] / heightM() ** 2)}` : '—'],
+    ['Krankheit / Medikamente', health.filter(d => d.sick || d.meds).map(d => `${fmtDate(d.date)}: ${escHtml([d.sick, d.meds].filter(Boolean).join(', '))}`).join('<br>') || 'keine Einträge'],
+  ];
+  const rows = dates.map(d => { const h = byDate[d] || {};
+    return `<tr><td>${fmtDate(d)}</td><td>${h.bpSys && h.bpDia ? `${h.bpSys}/${h.bpDia}` : ''}</td><td>${h.rhr || ''}</td><td>${h.hrv || ''}</td><td>${wByDate[d] ? fmtDec(wByDate[d]) : ''}</td></tr>`; }).join('');
+  const w = window.open('', '_blank');
+  if(!w) return toast('Popup blockiert – bitte Popups für das Dashboard erlauben');
+  w.document.write(`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Gesundheitsbericht ${fmtDate(from)} – ${fmtDate(td)}</title>
+    <style>body{font:13px/1.45 -apple-system,system-ui,sans-serif;color:#111;margin:32px}h1{font-size:20px;margin:0 0 4px}p{color:#555;margin:0 0 20px}
+    table{border-collapse:collapse;width:100%;margin-bottom:24px}th,td{border-bottom:1px solid #ddd;padding:5px 8px;text-align:left;vertical-align:top}th{background:#f4f4f5}
+    .sum th{width:200px;background:none}@media print{body{margin:12mm}}</style></head><body>
+    <h1>Gesundheitsbericht</h1><p>${fmtDate(from)} – ${fmtDate(td)} · Heimmessungen</p>
+    <table class="sum">${sum.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</table>
+    <table><thead><tr><th>Datum</th><th>Blutdruck (mmHg)</th><th>Ruhepuls</th><th>HRV (ms)</th><th>Gewicht (kg)</th></tr></thead><tbody>${rows || '<tr><td colspan="5">Keine Messungen in diesem Zeitraum</td></tr>'}</tbody></table>
+    </body></html>`);
+  w.document.close();
+  w.focus(); w.print();
+}
+
 // Zusammenhänge über die 8 Wochen bis `to` – nur, wenn genug Daten für einen fairen Vergleich da sind
 function weekInsights(to) {
   const from = addDays(to, -55), out = [], health = {};
@@ -3049,6 +3195,14 @@ function weekInsights(to) {
   }
   if(tr.length >= 3 && rest.length >= 3)
     out.push(['Training & Schlaf', `Nach Trainingstagen ${minToHM(mean(tr))} h, nach Ruhetagen ${minToHM(mean(rest))} h (${sign(mean(tr) - mean(rest), v => Math.round(v) + ' min')})`]);
+  // 1b) Tages-Check-Bewertung nach Nächten unter bzw. ab 7 h Schlaf (Schlafwert am Datum = die Nacht davor)
+  const longN = [], shortN = [];
+  DB.get('journal', []).filter(j => j.date >= from && j.date <= to).forEach(j => {
+    const sc = checkScore(j), sl = parseFloat(health[j.date]?.sleepMin);
+    if(sc != null && sl > 0) (sl >= 420 ? longN : shortN).push(sc);
+  });
+  if(longN.length >= 3 && shortN.length >= 3)
+    out.push(['Schlaf & Tagesgefühl', `Tages-Check Ø ${fmtDec(mean(longN))} nach Nächten ab 7 h, Ø ${fmtDec(mean(shortN))} nach kürzeren Nächten`]);
   // 2) Blutdruck in Wochen mit bzw. ohne erreichtes Ausdauerziel
   const hit = [], miss = [];
   for(let k = 0; k < 8; k++) {
@@ -3193,7 +3347,7 @@ function medicalFlags(weeks, from, to) {
     const wanted = goal && (pct < 0 ? w8[0].weight > goal : w8[0].weight < goal);
     if(Math.abs(pct) >= 5 && !wanted) out.push(['watch', 'Gewicht', `${pct > 0 ? '+' : '−'}${fmtDec(Math.abs(pct))} % in ${w8.length} Wochen – abklären, falls nicht beabsichtigt.`]);
   }
-  if(cur.weight && cur.weight / (HEIGHT_M * HEIGHT_M) >= 30) out.push(['watch', 'BMI', `${fmtDec(cur.weight / (HEIGHT_M * HEIGHT_M))} – Adipositas-Bereich, erhöhtes Risiko für Blutdruck und Stoffwechsel.`]);
+  if(cur.weight && cur.weight / (heightM() ** 2) >= 30) out.push(['watch', 'BMI', `${fmtDec(cur.weight / (heightM() ** 2))} – Adipositas-Bereich, erhöhtes Risiko für Blutdruck und Stoffwechsel.`]);
   const sick = days.filter(d => d.sick).length;
   if(sick >= 3) out.push(['watch', 'Krankheit', `${sick} Krankheitstage in dieser Woche.`]);
   return out;
@@ -3281,7 +3435,7 @@ function renderWeekReview() {
 
   const weekRows = (cur, prev) => {
     const t = cur.training, tp = prev.training;
-    const bmi = cur.weight ? cur.weight / (HEIGHT_M * HEIGHT_M) : null;
+    const bmi = cur.weight ? cur.weight / (heightM() ** 2) : null;
     const pulse = w => `${w.rhr ? Math.round(w.rhr) : '—'} / ${w.hrv ? Math.round(w.hrv) + ' ms' : '—'}`;
     const extras = w => [w.games && `${w.games} ${w.games === 1 ? 'Spiel' : 'Spiele'}`, w.saunaN && `${w.saunaN}× Sauna`].filter(Boolean).join(' · ');
     return [
@@ -3469,7 +3623,11 @@ if(window.visualViewport) {
   vv.addEventListener('scroll', fitVV);
   fitVV();
 }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  // Schnellerfassung von der Übersicht: Kacheln gleich mit dem neuen Wert zeigen
+  if(document.getElementById('page-overview').classList.contains('active')) renderOverview();
+}
 function closeAllModals() { document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); }
 
 function addHabit() {
@@ -3494,7 +3652,7 @@ function toggleHabit(id) {
 
 async function deleteHabit(id) {
   const h = DB.get('habits', []).find(x => x.id === id);
-  if(!await confirmDelete(`Habit „${h ? h.name : ''}“ löschen?`, 'Alle abgehakten Tage dieses Habits gehen verloren.', 'Habit löschen')) return;
+  if(!undoDelete(`Habit „${h ? h.name : ''}“ löschen?`, 'Alle abgehakten Tage dieses Habits gehen verloren.', 'Habit löschen')) return;
   let habits = DB.get('habits', []);
   habits = habits.filter(h => h.id !== id);
   DB.set('habits', habits);
@@ -3535,6 +3693,10 @@ function renderHabits() {
   const habits = DB.get('habits', []);
   const td = today();
   document.getElementById('habitTodayDate').textContent = fmtDate(td);
+  // Jahresüberblick: Anteil der an dem Tag schon angelegten Habits, die erledigt wurden
+  const logs = habits.map(h => [h.created || '', DB.get('habit_log_' + h.id, {})]);
+  renderYearGrid('habitYear', d => { const act = logs.filter(([c]) => c <= d); const done = act.filter(([, l]) => l[d]).length; return done ? done / act.length : null; },
+    'var(--green)', n => `An ${n} Tagen mindestens ein Habit`);
 
   // Today list
   const hl = document.getElementById('habitList');
@@ -4111,6 +4273,7 @@ function renderProf() {
   document.getElementById('profBallastOut').innerHTML = `<b>${d.ballast} g</b>`;
   document.getElementById('profWaterOut').innerHTML = `<b>${fmtL(d.water)}</b>`;
   document.getElementById('profWeightGoalOut').innerHTML = `<b>${fmtDec(d.weightGoal)} kg</b>`;
+  document.getElementById('profHeightOut').innerHTML = `<b>${d.height} cm</b>`;
   // Protein je kg: Regler zeigen, Protein-Prozentregler ausblenden, Gramm aus dem letzten Gewicht
   const kg = ernLatestWeight(), pkg = d.proteinPerKg > 0;
   document.getElementById('profPkgWrap').hidden = !pkg;
@@ -4136,13 +4299,15 @@ function profInput() {
   profDraft.ballast = +document.getElementById('profBallast').value;
   profDraft.water = Math.round(+document.getElementById('profWater').value * 1000);
   profDraft.weightGoal = +document.getElementById('profWeightGoal').value;
+  profDraft.height = +document.getElementById('profHeight').value;
   if(document.getElementById('profPkgOn').checked) profDraft.proteinPerKg = +document.getElementById('profPkg').value;
   renderProf();
 }
 function openErnGoal(focus) {
   const p = ernProfile();
-  profDraft = { kcal: ernGoal(), water: ernWaterGoal(), ballast: p.ballast, meals: { ...p.meals }, macros: { ...p.macros }, weightGoal: p.weightGoal, proteinPerKg: p.proteinPerKg || 0 };
+  profDraft = { kcal: ernGoal(), water: ernWaterGoal(), ballast: p.ballast, meals: { ...p.meals }, macros: { ...p.macros }, weightGoal: p.weightGoal, height: p.height || 176, proteinPerKg: p.proteinPerKg || 0 };
   document.getElementById('profWeightGoal').value = profDraft.weightGoal;
+  document.getElementById('profHeight').value = profDraft.height;
   document.getElementById('profPkgOn').checked = profDraft.proteinPerKg > 0;
   document.getElementById('profPkg').value = profDraft.proteinPerKg || 1.8;
   document.getElementById('profKcal').value = profDraft.kcal;
@@ -4158,7 +4323,7 @@ function saveErnGoal() {
   const d = profDraft;
   DB.set('ern_goal', d.kcal);
   DB.set('ern_water_goal', d.water);
-  DB.set('ern_profile', { meals: d.meals, macros: d.macros, ballast: d.ballast, autoDD: document.getElementById('profAutoDD').checked, weightGoal: d.weightGoal, proteinPerKg: d.proteinPerKg || 0 });
+  DB.set('ern_profile', { meals: d.meals, macros: d.macros, ballast: d.ballast, autoDD: document.getElementById('profAutoDD').checked, weightGoal: d.weightGoal, height: d.height, proteinPerKg: d.proteinPerKg || 0 });
   closeModal('ernGoalModal');
   syncKcalHabitFromNutrition();
   renderTracker();
@@ -4339,7 +4504,7 @@ function saveOwnFood() {
 async function deleteOwnFood() {
   const id = document.getElementById('ownFoodId').value;
   const f = DB.get('ern_foods', []).find(x => x.id === id);
-  if(!f || !await confirmDelete(`${f.name} löschen?`, 'Bereits eingetragene Mahlzeiten bleiben erhalten.', 'Löschen')) return;
+  if(!f || !undoDelete(`${f.name} löschen?`, 'Bereits eingetragene Mahlzeiten bleiben erhalten.', 'Löschen')) return;
   DB.set('ern_foods', DB.get('ern_foods', []).filter(x => x.id !== id));
   closeModal('ownFoodModal');
   renderFoodResults(document.getElementById('foodSearch').value);
@@ -4664,7 +4829,7 @@ function saveFood() {
 async function deleteFood(id) {
   const log = DB.get('ern_log', {});
   const e = (log[ernView] || []).find(x => x.id === id);
-  if(!e || !await confirmDelete(`${e.name} löschen?`, `${Math.round(e.kcal)} kcal werden aus dem Tag entfernt.`, 'Löschen')) return;
+  if(!e || !undoDelete(`${e.name} löschen?`, `${Math.round(e.kcal)} kcal werden aus dem Tag entfernt.`, 'Löschen')) return;
   log[ernView] = log[ernView].filter(x => x.id !== id);
   if(!log[ernView].length) delete log[ernView];
   DB.set('ern_log', log);
@@ -4753,12 +4918,12 @@ function endFast() {
   toast(h >= f.goal ? `${ernHM(h)} h gefastet – Ziel erreicht ✓` : `${ernHM(h)} h gefastet – Fasten beendet ✓`);
 }
 async function cancelFast() {
-  if(!await confirmDelete('Laufendes Fasten verwerfen?', 'Es wird nicht im Verlauf gespeichert.', 'Verwerfen')) return;
+  if(!undoDelete('Laufendes Fasten verwerfen?', 'Es wird nicht im Verlauf gespeichert.', 'Verwerfen')) return;
   DB.set('ern_fasts', DB.get('ern_fasts', []).filter(f => f.end));
   renderFast();
 }
 async function deleteFast(id) {
-  if(!await confirmDelete('Fasten löschen?', 'Der Eintrag verschwindet aus dem Verlauf.', 'Löschen')) return;
+  if(!undoDelete('Fasten löschen?', 'Der Eintrag verschwindet aus dem Verlauf.', 'Löschen')) return;
   DB.set('ern_fasts', DB.get('ern_fasts', []).filter(f => f.id !== id));
   renderFast();
   toast('Fasten gelöscht ✓');
@@ -4828,8 +4993,8 @@ function bpCategory(sys, dia) {
   return {label:'Hoch', cls:'rating-bad'};
 }
 
-// Körpergröße für BMI-Berechnung
-const HEIGHT_M = 1.76;
+// Körpergröße für den BMI, im Ernährungsprofil einstellbar
+const heightM = () => (ernProfile().height || 176) / 100;
 function bmiRating(bmi) {
   if(bmi<18.5) return {emoji:'🟡', label:'Untergewicht', cls:'rating-warn'};
   if(bmi<25) return {emoji:'🟢', label:'Normalgewicht', cls:'rating-good'};
@@ -4919,7 +5084,7 @@ const HEALTH_FIELDS = {
 async function deleteHealthValue(date, field) {
   const cfg = HEALTH_FIELDS[field];
   if(!cfg) return;
-  if(!await confirmDelete(`${cfg.label} vom ${fmtDate(date)} löschen?`, 'Die übrigen Werte dieses Tages bleiben erhalten.', 'Wert löschen')) return;
+  if(!undoDelete(`${cfg.label} vom ${fmtDate(date)} löschen?`, 'Die übrigen Werte dieses Tages bleiben erhalten.', 'Wert löschen')) return;
   const data = DB.get('health', []);
   const idx = data.findIndex(d => d.date === date);
   if(idx < 0) return;
@@ -4971,7 +5136,7 @@ async function deleteValue(store, id, field) {
   const data = DB.get(store, []);
   const idx = data.findIndex(e => e.id === id);
   if(idx < 0) return;
-  if(!await confirmDelete(`${label} vom ${fmtDate(data[idx].date)} löschen?`, 'Die übrigen Angaben dieses Eintrags bleiben erhalten.', 'Wert löschen')) return;
+  if(!undoDelete(`${label} vom ${fmtDate(data[idx].date)} löschen?`, 'Die übrigen Angaben dieses Eintrags bleiben erhalten.', 'Wert löschen')) return;
   const entry = { ...data[idx] };
   delete entry[field];
   const hasValues = Object.keys(entry).some(k => !cfg.keep.includes(k) && entry[k] !== '' && entry[k] != null);
@@ -4982,7 +5147,7 @@ async function deleteValue(store, id, field) {
 }
 
 async function deleteHealthEntry(date) {
-  if(!await confirmDelete(`Alle Werte vom ${fmtDate(date)} löschen?`, 'Schlaf, Schritte, Vitalwerte und Notiz dieses Tages werden entfernt.', 'Tag löschen')) return;
+  if(!undoDelete(`Alle Werte vom ${fmtDate(date)} löschen?`, 'Schlaf, Schritte, Vitalwerte und Notiz dieses Tages werden entfernt.', 'Tag löschen')) return;
   DB.set('health', DB.get('health', []).filter(d => d.date !== date));
   renderHealth();
   toast('Eintrag gelöscht ✓');
@@ -5552,7 +5717,7 @@ function checkJournalHabit(date) {
 
 async function deleteJournal(id) {
   const j = DB.get('journal', []).find(e => e.id === id);
-  if(!await confirmDelete(`Journal-Eintrag vom ${j ? fmtDate(j.date) : ''} löschen?`, 'Alle Antworten dieses Tages werden entfernt.', 'Eintrag löschen')) return;
+  if(!undoDelete(`Journal-Eintrag vom ${j ? fmtDate(j.date) : ''} löschen?`, 'Alle Antworten dieses Tages werden entfernt.', 'Eintrag löschen')) return;
   let entries = DB.get('journal', []);
   entries = entries.filter(e=>e.id!==id);
   DB.set('journal', entries);
@@ -5616,12 +5781,13 @@ function renderTrackerCharts() {
     type:'line',
     data:{ labels:weights.map(d=>fmtDate(d.date)), datasets:[
       { label:'Gewicht', data:weights.map(d=>d.weight), ...lineDs('accent2'), fill:true },
+      { label:'Ø 7 Tage', data:weights.map(d => { const win = weights.filter(x => x.date <= d.date && x.date >= addDays(d.date, -6)); return Math.round(mean(win.map(x => x.weight)) * 10) / 10; }), borderColor:C('text'), borderWidth:2, pointRadius:0, pointHoverRadius:0, pointStyle:'line', fill:false, tension:.3 },
       refDs(`Ziel ${fmtDec(ernProfile().weightGoal)} kg`, weights.map(()=>ernProfile().weightGoal), 'green'),
       trendDs(weights.map(d=>d.weight)),
     ]},
     options:{ responsive:true, maintainAspectRatio:false, scales:{ y:{grid:{color:cGrid()},ticks:{color:cTick()}}, x:{grid:{display:false},ticks:{color:cTick(),maxRotation:0,autoSkip:true,maxTicksLimit:8}} } }
   });
-  document.getElementById('trackerWeightCaption').textContent = weights.length >= 2 ? `${weights.length} Messungen · ${fmtDec(weights[0].weight)} → ${fmtDec(lastW.weight)} kg` : '';
+  document.getElementById('trackerWeightCaption').textContent = weights.length >= 2 ? `${weights.length} Messungen · ${fmtDec(weights[0].weight)} → ${fmtDec(lastW.weight)} kg · durchgezogene Linie = Ø der letzten 7 Tage, glättet Wasserschwankungen` : '';
 
   // Durchschnitt 7 / 30 Tage (nur Tage mit Einträgen) gegen die Ziele
   const tk = ddToday(), prof = ernProfile();
@@ -5681,6 +5847,7 @@ function renderTrackerCharts() {
 
 function renderHealthAnalytics() {
   const health = DB.get('health', []);
+  renderHealthInsights();
 
   // BP chart
   const bpData = health.filter(d=>d.bpSys&&d.bpDia).slice(-30);
@@ -5800,6 +5967,8 @@ function populateExerciseSelect(selectId, entries) {
 function renderSportAnalytics() {
   const kraft = DB.get('sport_kraft', []);
   const cardio = DB.get('sport_cardio', []);
+  const trained = new Set([...kraft, ...cardio, ...DB.get('schiri_spiele', [])].map(e => e.date));
+  renderYearGrid('sportYear', d => trained.has(d) ? 1 : null, 'var(--accent)', n => `${n} Trainingstage`);
   populateExerciseSelect('kraftAnalyticsSelect', kraft);
   populateExerciseSelect('cardioAnalyticsSelect', cardio);
   renderKraftExerciseAnalytics();
@@ -6348,7 +6517,7 @@ function saveSession(type) {
 async function deleteSession(type, trainingId) {
   const cfg = SESSION_TYPES[type];
   const rows = DB.get(cfg.store, []).filter(e => e.trainingId === trainingId);
-  if(!await confirmDelete(`${cfg.label} vom ${rows[0] ? fmtDate(rows[0].date) : ''} löschen?`, `Alle ${rows.length} Übung${rows.length === 1 ? '' : 'en'} dieser Einheit werden entfernt.`, 'Einheit löschen')) return;
+  if(!undoDelete(`${cfg.label} vom ${rows[0] ? fmtDate(rows[0].date) : ''} löschen?`, `Alle ${rows.length} Übung${rows.length === 1 ? '' : 'en'} dieser Einheit werden entfernt.`, 'Einheit löschen')) return;
   DB.set(cfg.store, DB.get(cfg.store, []).filter(e => e.trainingId !== trainingId));
   renderSport();
   toast('Einheit gelöscht ✓');
@@ -6375,21 +6544,21 @@ function saveSauna() {
 
 async function deleteSauna(id) {
   const e = DB.get('sport_sauna', []).find(x => x.id === id);
-  if(!await confirmDelete(`Sauna-Eintrag vom ${e ? fmtDate(e.date) : ''} löschen?`, '', 'Eintrag löschen')) return;
+  if(!undoDelete(`Sauna-Eintrag vom ${e ? fmtDate(e.date) : ''} löschen?`, '', 'Eintrag löschen')) return;
   DB.set('sport_sauna', DB.get('sport_sauna', []).filter(e => e.id !== id));
   renderSport();
 }
 
 async function deleteKraft(id) {
   const e = DB.get('sport_kraft', []).find(x => x.id === id);
-  if(!await confirmDelete(`Übung „${e ? e.uebung : ''}“ vom ${e ? fmtDate(e.date) : ''} löschen?`, 'Die anderen Übungen der Einheit bleiben erhalten.', 'Übung löschen')) return;
+  if(!undoDelete(`Übung „${e ? e.uebung : ''}“ vom ${e ? fmtDate(e.date) : ''} löschen?`, 'Die anderen Übungen der Einheit bleiben erhalten.', 'Übung löschen')) return;
   DB.set('sport_kraft', DB.get('sport_kraft', []).filter(e => e.id !== id));
   renderSport();
 }
 
 async function deleteCardio(id) {
   const e = DB.get('sport_cardio', []).find(x => x.id === id);
-  if(!await confirmDelete(`„${e ? e.uebung : ''}“ vom ${e ? fmtDate(e.date) : ''} löschen?`, '', 'Eintrag löschen')) return;
+  if(!undoDelete(`„${e ? e.uebung : ''}“ vom ${e ? fmtDate(e.date) : ''} löschen?`, '', 'Eintrag löschen')) return;
   DB.set('sport_cardio', DB.get('sport_cardio', []).filter(e => e.id !== id));
   renderSport();
 }
@@ -6676,7 +6845,7 @@ function openSchiriModal(id) {
 
 async function deleteSchiri(id) {
   const g = DB.get('schiri_spiele', []).find(x => x.id === id);
-  if(!await confirmDelete(`Spiel ${g ? g.heim + ' – ' + g.gast : ''} löschen?`, g ? `Einsatz vom ${fmtDate(g.date)} wird entfernt.` : '', 'Spiel löschen')) return;
+  if(!undoDelete(`Spiel ${g ? g.heim + ' – ' + g.gast : ''} löschen?`, g ? `Einsatz vom ${fmtDate(g.date)} wird entfernt.` : '', 'Spiel löschen')) return;
   DB.set('schiri_spiele', DB.get('schiri_spiele', []).filter(g => g.id !== id));
   renderSchiri();
   renderSport();
@@ -7080,7 +7249,7 @@ function saveRezept() {
 
 async function deleteRezept(id) {
   const r = DB.get('rezepte', []).find(x => x.id === id);
-  if(!await confirmDelete(`Rezept „${r ? r.name : ''}“ löschen?`, 'Zutaten und Nährwerte werden ebenfalls entfernt.', 'Rezept löschen')) return;
+  if(!undoDelete(`Rezept „${r ? r.name : ''}“ löschen?`, 'Zutaten und Nährwerte werden ebenfalls entfernt.', 'Rezept löschen')) return;
   DB.set('rezepte', DB.get('rezepte', []).filter(r => r.id !== id));
   renderRezepte();
 }
@@ -7129,7 +7298,7 @@ function handleImport(event) {
   reader.onload = async (e) => {
     try {
       const data = JSON.parse(e.target.result);
-      if(!await confirmDelete('Alle Daten durch den Import ersetzen?', 'Vorhandene Einträge werden überschrieben. Sichere sie vorher mit „Speichern“.', 'Daten ersetzen')) return;
+      if(!await confirmDelete('Alle Daten durch den Import ersetzen?', 'Vorhandene Einträge werden überschrieben. Sichere sie vorher mit „Backup herunterladen“.', 'Daten ersetzen')) return;
       if(data.habits) DB.set('habits', data.habits);
       if(data.habitLogs) Object.entries(data.habitLogs).forEach(([id,log])=>DB.set('habit_log_'+id,log));
       if(data.health) DB.set('health', data.health);
