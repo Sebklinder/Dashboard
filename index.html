@@ -444,6 +444,17 @@ if(QUICK) {
   .sport-ex-v { display: flex; flex-wrap: wrap; gap: 2px 6px; justify-content: flex-end; color: var(--text-2); }
   .sport-ex-v .dot { opacity: .5; }
   .sport-ex-v .muted { color: var(--muted); }
+  /* Zielwerte je Kraftübung: Stand, Ziel und Lücke */
+  .goal-row { padding: 12px 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .goal-row + .goal-row { border-top: 1px solid var(--border); }
+  .goal-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+  .goal-line b { font-weight: 600; }
+  .goal-line.sub { font-size: 12px; color: var(--muted); }
+  .goal-gap { color: var(--text-2); }
+  .goal-gap.done { color: var(--green); }
+  .goal-bar { height: 6px; margin: 8px 0; border-radius: 3px; background: var(--surface3); overflow: hidden; }
+  .goal-bar b { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+  .goal-bar.done b { background: var(--green); }
   .season-chip .muted { opacity: .6; font-weight: 400; }
   .sport-log-foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 16px; }
   .sport-log-foot #sportLogMore[hidden] { display: none; }
@@ -1701,12 +1712,16 @@ if(QUICK) {
       <div id="sportYear"></div>
     </div>
     <div class="card" style="margin-bottom:16px">
+      <div class="card-title"><svg class="i"><use href="#i-dumbbell"/></svg>Zielwerte <span class="card-sub">Stand = bester Satz des letzten Trainings · Balken von Start bis Ziel</span></div>
+      <div id="kraftGoals"></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
       <div class="section-header">
         <span class="card-title"><svg class="i"><use href="#i-dumbbell"/></svg>Kraft – Übungsanalyse</span>
         <select class="form-input" id="kraftAnalyticsSelect" style="width:auto;min-width:220px" onchange="renderKraftExerciseAnalytics()"></select>
       </div>
       <div id="kraftTrendBadge" style="margin-bottom:16px"></div>
-      <div class="chart-caption">Top-Gewicht &amp; geschätztes 1RM</div>
+      <div class="chart-caption" id="kraftChartCaption">Top-Gewicht &amp; geschätztes 1RM</div>
       <div class="chart-wrap"><canvas id="chartKraftWeight"></canvas></div>
     </div>
 
@@ -5950,6 +5965,7 @@ function classifyTrend(values, {higherIsBetter=true} = {}) {
   return { cls:'plateau', label:'Plateau', icon:'<svg class="i"><use href="#i-right"/></svg>', pct: totalChangePct };
 }
 function renderTrendBadge(elId, trend, contextLabel) {
+  contextLabel = escHtml(contextLabel || '');
   const el = document.getElementById(elId);
   if(trend.cls==='nodata') { el.innerHTML = `<span class="trend-badge nodata">${trend.icon} ${trend.label}${contextLabel?(' '+contextLabel):''}</span>`; return; }
   const sign = trend.pct>=0?'+':'';
@@ -5957,11 +5973,12 @@ function renderTrendBadge(elId, trend, contextLabel) {
 }
 
 // Übungsauswahl (Dropdown) mit den bisher geloggten Übungsnamen befüllen
-function populateExerciseSelect(selectId, entries) {
-  const names = [...new Set(entries.map(e=>e.uebung))].sort();
+// extra: Übungen mit Zielwert, die auch ohne Eintrag wählbar sind (hinten, damit zuerst eine mit Daten erscheint)
+function populateExerciseSelect(selectId, entries, extra = []) {
+  const names = [...new Set([...entries.map(e=>e.uebung).sort(), ...extra])];
   const sel = document.getElementById(selectId);
   const prev = sel.value;
-  sel.innerHTML = names.map(n=>`<option value="${n}">${n}</option>`).join('') || '<option value="">Keine Daten</option>';
+  sel.innerHTML = names.map(n=>`<option value="${escAttr(n)}">${escHtml(n)}</option>`).join('') || '<option value="">Keine Daten</option>';
   if(names.includes(prev)) sel.value = prev;
 }
 
@@ -5971,16 +5988,45 @@ function renderSportAnalytics() {
   const cardio = DB.get('sport_cardio', []);
   const trained = new Set([...kraft, ...cardio, ...DB.get('schiri_spiele', [])].map(e => e.date));
   renderYearGrid('sportYear', d => trained.has(d) ? 1 : null, 'var(--accent)', n => `${n} Trainingstage`);
-  populateExerciseSelect('kraftAnalyticsSelect', kraft);
+  populateExerciseSelect('kraftAnalyticsSelect', kraft, Object.keys(RULES.EXERCISE_GOALS));
+  renderKraftGoals(kraft);
   populateExerciseSelect('cardioAnalyticsSelect', cardio);
   renderKraftExerciseAnalytics();
   renderCardioExerciseAnalytics();
 }
 
+// Einheit des Felds „Wdh.“: Farmers Walk in Metern, Einbeinstand in Sekunden
+const repUnit = uebung => uebung === 'Einbeinstand (Augen offen)' ? 'Sek. je Bein' : (RULES.EXERCISE_GOALS[uebung] || {}).unit || 'Wdh.';
+const countsReps = uebung => !/^(m|Sek)/.test(repUnit(uebung)); // Meter und Sekunden ergeben weder Volumen noch 1RM
+const fmtKg = v => `${Number(v).toLocaleString('de-DE')} kg`;
+
+function renderKraftGoals(kraft) {
+  document.getElementById('kraftGoals').innerHTML = Object.entries(RULES.EXERCISE_GOALS).map(([name, g]) => {
+    const st = RULES.goalStatus(g, kraft.filter(e => e.uebung === name));
+    const load = kg => Number(kg) ? (g.hand ? '2 × ' : '') + fmtKg(kg) : (g.kg ? 'ohne Gewicht' : '');
+    const reps = (sets, n) => !n ? '' : g.unit ? `${sets ? sets + ' × ' : ''}${n} ${g.unit}` : `${sets || '—'} × ${n}`;
+    const join = (...parts) => parts.filter(Boolean).join(' · ');
+    const target = reps(g.sets, g.reps);
+    const gap = st.done ? 'Ziel erreicht ✓'
+      : st.kg ? `noch ${fmtKg(st.kg)}${g.hand ? ' je Hand' : ''}`
+      : g.kg ? `Gewicht erreicht, ${target} noch offen`
+      : `noch ${g.reps - (st.cur ? parseFloat(st.cur.wdh) || 0 : 0)} ${g.unit}`;
+    const now = st.cur ? `Jetzt ${join(load(st.cur.gewicht), reps(st.cur.saetze, st.cur.wdh))} (${fmtDate(st.cur.date)})` : 'Noch kein Eintrag';
+    const done = st.done ? ' done' : '';
+    return `<div class="goal-row">
+      <div class="goal-line"><b>${escHtml(name)}</b><span class="goal-gap${done}">${escHtml(gap)}</span></div>
+      <div class="goal-bar${done}" aria-hidden="true"><b style="width:${st.pct}%"></b></div>
+      <div class="goal-line sub"><span>${escHtml(now)}</span><span>Start ${join(load(g.start), g.startNote)} → Ziel ${join(load(g.kg), target, g.goalNote)}</span></div>
+    </div>`;
+  }).join('');
+}
+
 function renderKraftExerciseAnalytics() {
   const kraft = DB.get('sport_kraft', []);
   const uebung = document.getElementById('kraftAnalyticsSelect').value;
-  const entries = kraft.filter(e=>e.uebung===uebung && e.gewicht).sort((a,b)=>a.date.localeCompare(b.date));
+  const goal = RULES.EXERCISE_GOALS[uebung];
+  const byReps = repUnit(uebung).startsWith('Sek'); // Einbeinstand: Verlauf in Sekunden statt Gewicht
+  const entries = kraft.filter(e=>e.uebung===uebung && (e.gewicht || ((byReps || (goal && !goal.start)) && e.wdh))).sort((a,b)=>a.date.localeCompare(b.date));
 
   if(charts.kw) charts.kw.destroy();
   if(!entries.length) {
@@ -5989,15 +6035,19 @@ function renderKraftExerciseAnalytics() {
   }
 
   const labels = entries.map(e=>fmtDate(e.date));
-  const weights = entries.map(e=>parseFloat(e.gewicht));
+  const weights = entries.map(e=>parseFloat(byReps ? e.wdh : e.gewicht) || 0);
   // Geschätztes 1RM nach Epley-Formel: Gewicht * (1 + Wdh/30)
-  const est1rms = entries.map(e => e.wdh ? parseFloat(e.gewicht)*(1+parseInt(e.wdh)/30) : parseFloat(e.gewicht));
+  const has1rm = countsReps(uebung);
+  const est1rms = entries.map((e, i) => has1rm && e.wdh ? weights[i]*(1+parseInt(e.wdh)/30) : weights[i]);
+  const goalValue = goal && (goal.kg || goal.reps);
+  document.getElementById('kraftChartCaption').textContent = byReps ? 'Sekunden je Bein' : has1rm ? 'Top-Gewicht & geschätztes 1RM' : 'Top-Gewicht';
 
   charts.kw = new Chart(document.getElementById('chartKraftWeight'), {
     type:'line',
     data:{ labels, datasets:[
-      { label:'Top-Gewicht (kg)', data:weights, ...lineDs('accent'), fill:true },
-      { label:'Geschätztes 1RM (kg)', data:est1rms, ...lineDs('accent2'), borderDash:[5,3] },
+      { label: byReps ? 'Sekunden je Bein' : 'Top-Gewicht (kg)', data:weights, ...lineDs('accent'), fill:true },
+      ...(has1rm ? [{ label:'Geschätztes 1RM (kg)', data:est1rms, ...lineDs('accent2'), borderDash:[5,3] }] : []),
+      ...(goal ? [refDs(byReps ? `Ziel ${goalValue} Sek.` : `Ziel ${fmtKg(goalValue)}`, labels.map(() => goalValue), 'green')] : []),
       trendDs(est1rms),
     ]},
     options:{ responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false}, plugins:{
@@ -6005,8 +6055,8 @@ function renderKraftExerciseAnalytics() {
       tooltip:{ callbacks:{ afterBody: items => {
         const e = entries[items[0].dataIndex];
         const lines = [];
-        if(e.saetze || e.wdh) lines.push(`Sätze × Wdh: ${e.saetze||'—'} × ${e.wdh||'—'}`);
-        if(e.gewicht && e.saetze && e.wdh) lines.push(`Volumen: ${(parseFloat(e.gewicht)*parseInt(e.saetze)*parseInt(e.wdh)).toLocaleString('de-DE')} kg`);
+        if(e.saetze || e.wdh) lines.push(`Sätze × ${repUnit(uebung)}: ${e.saetze||'—'} × ${e.wdh||'—'}`);
+        if(has1rm && e.gewicht && e.saetze && e.wdh) lines.push(`Volumen: ${(parseFloat(e.gewicht)*parseInt(e.saetze)*parseInt(e.wdh)).toLocaleString('de-DE')} kg`);
         return lines;
       } } }
     }, scales:{ y:{grid:{color:cGrid()},ticks:{color:cTick()}}, x:{grid:{display:false},ticks:{color:cTick(),maxTicksLimit:8}} } }
@@ -6061,7 +6111,7 @@ function fmtMinSec(totalMin) {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 }
 
-const DEFAULT_KRAFT_EXERCISES = ['Bankdrücken','Schrägbankdrücken','Butterfly','Trizepsdrücken','Bizepscurls','Preacher Curls','Schulterdrücken','Seitheben','Rudern Kabel','Langhantelrudern','Kurzhantel Rudern','T-Bar Rudern','Lattziehen','Überzieher','Duales Lattziehen','Hyperextensions','RDLs','Kreuzheben','Kniebeuge','Beinpress','Beinstrecker','Beinbeuger','Wadenheben','Bauchpresse','Kettlebell','Wallballs','Schlichten ziehen','Schlichten schieben','Farmers Walk','Farmers Carry'];
+const DEFAULT_KRAFT_EXERCISES = ['Bankdrücken','Schrägbankdrücken','Butterfly','Trizepsdrücken','Bizepscurls','Preacher Curls','Schulterdrücken','Seitheben','Rudern Kabel','Langhantelrudern','Kurzhantel Rudern','T-Bar Rudern','Lattziehen','Überzieher','Duales Lattziehen','Hyperextensions','RDLs','Kreuzheben','Kniebeuge','Beinpress','Beinstrecker','Beinbeuger','Wadenheben','Bauchpresse','Kettlebell','Wallballs','Schlichten ziehen','Schlichten schieben','Farmers Walk','Farmers Carry','Step-ups','Ausfallschritte','Einbeinstand (Augen offen)','Einbeinstand (Augen zu)'];
 const DEFAULT_CARDIO_EXERCISES = ['Joggen Laufband','Joggen draußen','Basketball','SkiErg','RuderErg','AirBike','Wandern','Radfahren drinnen','Radfahren draußen'];
 
 // Merkt sich neu eingegebene Übungen, damit sie künftig im Dropdown vorgeschlagen werden.
@@ -6140,7 +6190,7 @@ function renderSportLog() {
   }
   const shown = list.slice(0, sportLogLimit);
   const openKey = sportLogOpen ?? shown[0].key;
-  const volOf = e => e.gewicht && e.saetze && e.wdh ? parseFloat(e.gewicht) * parseInt(e.saetze) * parseInt(e.wdh) : 0;
+  const volOf = e => countsReps(e.uebung) && e.gewicht && e.saetze && e.wdh ? parseFloat(e.gewicht) * parseInt(e.saetze) * parseInt(e.wdh) : 0;
   const months = [];
   shown.forEach(x => {
     const key = x.date.slice(0, 7);
@@ -6166,7 +6216,7 @@ function renderSportLog() {
         if(x.dauer) meta.push(`${escHtml(x.dauer)} min`);
         sum = total ? total.toLocaleString('de-DE') + ' kg' : (x.dauer ? `${escHtml(x.dauer)} min` : '');
         details = x.items.map(e => {
-          const vals = [e.gewicht ? sportCell('sport_kraft', e.id, 'gewicht', escHtml(e.gewicht) + ' kg') : '', e.saetze ? sportCell('sport_kraft', e.id, 'saetze', escHtml(e.saetze) + ' Sätze') : '', e.wdh ? sportCell('sport_kraft', e.id, 'wdh', escHtml(e.wdh) + ' Wdh.') : ''].filter(Boolean);
+          const vals = [e.gewicht ? sportCell('sport_kraft', e.id, 'gewicht', escHtml(e.gewicht) + ' kg') : '', e.saetze ? sportCell('sport_kraft', e.id, 'saetze', escHtml(e.saetze) + ' Sätze') : '', e.wdh ? sportCell('sport_kraft', e.id, 'wdh', escHtml(e.wdh) + ' ' + repUnit(e.uebung)) : ''].filter(Boolean);
           const vol = volOf(e);
           return `<div class="sport-ex"><span class="sport-ex-n">${escHtml(e.uebung)}</span><span class="sport-ex-v">${vals.join('<span class="dot">·</span>') || '—'}${vol ? `<span class="dot">·</span><span class="muted">${vol.toLocaleString('de-DE')} kg</span>` : ''}</span>
             <button class="icon-btn" title="Übung löschen" aria-label="${escAttr(e.uebung)} löschen" onclick="deleteKraft('${jsId(e.id)}')"><svg class="i"><use href="#i-x"/></svg></button></div>`;
@@ -6383,9 +6433,9 @@ function lastHint(type, uebung) {
   const last = lastExerciseValues(type, uebung);
   if(!last) return '';
   const vals = type === 'kraft'
-    ? [last.gewicht ? `${fmtDec(last.gewicht, last.gewicht % 1 ? 1 : 0)} kg` : '', last.saetze && last.wdh ? `${last.saetze} × ${last.wdh}` : (last.saetze ? `${last.saetze} Sätze` : last.wdh ? `${last.wdh} Wdh.` : '')]
+    ? [last.gewicht ? `${fmtDec(last.gewicht, last.gewicht % 1 ? 1 : 0)} kg` : '', last.saetze && last.wdh ? `${last.saetze} × ${last.wdh}${repUnit(uebung) === 'Wdh.' ? '' : ' ' + repUnit(uebung)}` : (last.saetze ? `${last.saetze} Sätze` : last.wdh ? `${last.wdh} ${repUnit(uebung)}` : '')]
     : [last.min ? `${last.min} min` : '', last.km ? `${fmtDec(last.km)} km` : ''];
-  return `<div class="last-hint">Zuletzt ${fmtDate(last.date)}: ${vals.filter(Boolean).join(' · ')}</div>`;
+  return `<div class="last-hint">Zuletzt ${fmtDate(last.date)}: ${escHtml(vals.filter(Boolean).join(' · '))}</div>`;
 }
 
 // Standardübungen + selbst ergänzte, in der Reihenfolge der Anlage
@@ -6407,6 +6457,14 @@ function groupSessions(entries) {
     g.items.push(e);
   });
   return groups;
+}
+
+// Beschriftung je Übung: Gewicht „je Hand“ bzw. Meter/Sekunden statt Wdh.
+function fieldLabel(f, uebung) {
+  const g = RULES.EXERCISE_GOALS[uebung];
+  if(f.key === 'gewicht' && g && g.hand) return 'kg je Hand';
+  if(f.key === 'wdh') return ({ m: 'Strecke (m)', 'je Bein': 'Wdh. je Bein' })[repUnit(uebung)] || repUnit(uebung);
+  return f.label;
 }
 
 function renderSessionRows(type) {
@@ -6432,7 +6490,7 @@ function renderSessionRows(type) {
     </div>
     ${r.custom ? `<input type="text" class="form-input" placeholder="Name der neuen Übung" value="${escAttr(r.uebung)}" oninput="setSessionRow('${type}',${i},'uebung',this.value)" style="margin-bottom:8px">` : ''}
     <div class="form-row-3" style="grid-template-columns:repeat(${cfg.fields.length},1fr)">
-      ${cfg.fields.map(f => `<div class="form-group"><label class="form-label">${f.label}</label><input type="${f.type}"${f.step?` step="${f.step}"`:''}${f.pattern?` pattern="${f.pattern}"`:''} class="form-input" placeholder="${escAttr((last && last[f.key]) || f.ph)}" value="${escAttr(r[f.key] || '')}" oninput="setSessionRow('${type}',${i},'${f.key}',this.value)"></div>`).join('')}
+      ${cfg.fields.map(f => `<div class="form-group"><label class="form-label">${fieldLabel(f, r.uebung)}</label><input type="${f.type}"${f.step?` step="${f.step}"`:''}${f.pattern?` pattern="${f.pattern}"`:''} class="form-input" placeholder="${escAttr((last && last[f.key]) || f.ph)}" value="${escAttr(r[f.key] || '')}" oninput="setSessionRow('${type}',${i},'${f.key}',this.value)"></div>`).join('')}
     </div>
     ${lastHint(type, r.uebung)}
   </div>`;
@@ -6569,7 +6627,7 @@ function exportSport() {
   const kraft = DB.get('sport_kraft', []);
   const csv = ['Datum,Trainingszeit (min),Übung,Gewicht (kg),Sätze,Wdh.,Volumen (kg)']
     .concat(kraft.map(e => {
-      const vol = e.gewicht && e.saetze && e.wdh ? parseFloat(e.gewicht)*parseInt(e.saetze)*parseInt(e.wdh) : '';
+      const vol = countsReps(e.uebung) && e.gewicht && e.saetze && e.wdh ? parseFloat(e.gewicht)*parseInt(e.saetze)*parseInt(e.wdh) : '';
       return `${e.date},${e.dauer||''},"${e.uebung}",${e.gewicht||''},${e.saetze||''},${e.wdh||''},${vol}`;
     })).join('\n');
   download('kraft-training.csv', 'text/csv', csv);
