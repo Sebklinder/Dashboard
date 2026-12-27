@@ -1493,13 +1493,18 @@ if(QUICK) {
       <div class="spark" id="sparkBp"></div>
     </div>
     <div class="card kpi-card">
-      <div class="card-title"><svg class="i"><use href="#i-scale"/></svg>Gewicht &amp; BMI<button type="button" class="card-link" onclick="openTracker()" aria-label="Gewichts-Verlauf unter Ernährung öffnen">Verlauf<svg class="i"><use href="#i-chevron"/></svg></button><button type="button" class="icon-btn card-add" onclick="openModal('weightModal','healthWeight')" aria-label="Gewicht eintragen" title="Gewicht eintragen"><svg class="i"><use href="#i-plus"/></svg></button></div>
-      <div class="stat-group-2">
+      <div class="card-title"><svg class="i"><use href="#i-scale"/></svg>Gewicht &amp; Bauch<button type="button" class="card-link" onclick="openTracker()" aria-label="Gewichts-Verlauf unter Ernährung öffnen">Verlauf<svg class="i"><use href="#i-chevron"/></svg></button><button type="button" class="icon-btn card-add" onclick="openModal('weightModal','healthWeight')" aria-label="Gewicht oder Bauchumfang eintragen" title="Gewicht oder Bauchumfang eintragen"><svg class="i"><use href="#i-plus"/></svg></button></div>
+      <div class="stat-group-3" style="grid-template-columns:minmax(min-content,1fr) minmax(min-content,1fr) auto">
         <div class="stat mini">
           <div class="stat-value" id="statWeight">—</div>
           <div class="stat-sub" id="statWeightNone"></div>
           <div class="stat-label">Gewicht (kg) <span class="as-of" id="statWeightAsOf"></span></div>
           <div class="stat-delta" id="statWeightDelta"></div>
+        </div>
+        <div class="stat mini">
+          <div class="stat-value" id="statWaist">—</div>
+          <div class="stat-label">Bauch (cm) <span class="as-of" id="statWaistAsOf"></span></div>
+          <div class="stat-delta" id="statWaistDelta"></div>
         </div>
         <div class="stat mini">
           <div class="stat-value" id="statBmi">—</div>
@@ -2970,18 +2975,20 @@ function renderOverview() {
   document.getElementById('statBmi').textContent = bmi ? fmtDec(bmi) : '—';
   applyRating(document.getElementById('statBmiRating'), bmi ? bmiRating(bmi) : null);
 
-  const weightDeltaEl = document.getElementById('statWeightDelta');
-  if(lastWeight && prevWeight) {
-    // Neutral eingefärbt: ob Zu- oder Abnahme gut ist, hängt vom Ziel ab – Grün/Rot würde hier werten.
-    const diff = Math.round((parseFloat(lastWeight.weight) - parseFloat(prevWeight.weight)) * 10) / 10;
-    weightDeltaEl.textContent = (diff > 0 ? '↑ +' : diff < 0 ? '↓ −' : '± ') + fmtDec(Math.abs(diff)) + ' kg';
-    weightDeltaEl.dataset.tip = 'Veränderung zur vorherigen Messung';
-    weightDeltaEl.className = 'stat-delta neutral';
-  } else {
-    weightDeltaEl.textContent = '';
-    weightDeltaEl.className = 'stat-delta';
-    delete weightDeltaEl.dataset.tip;
-  }
+  // Neutral eingefärbt: ob Zu- oder Abnahme gut ist, hängt vom Ziel ab – Grün/Rot würde hier werten.
+  const showDelta = (id, cur, prev, unit) => {
+    const el = document.getElementById(id);
+    if(cur == null || prev == null) { el.textContent = ''; el.className = 'stat-delta'; delete el.dataset.tip; return; }
+    const diff = Math.round((cur - prev) * 10) / 10;
+    el.textContent = (diff > 0 ? '↑ +' : diff < 0 ? '↓ −' : '± ') + fmtDec(Math.abs(diff)) + ' ' + unit;
+    el.dataset.tip = 'Veränderung zur vorherigen Messung';
+    el.className = 'stat-delta neutral';
+  };
+  showDelta('statWeightDelta', lastWeight?.weight, prevWeight?.weight, 'kg');
+  const [prevWaist, lastWaist] = [undefined, undefined, ...nutritionDays().filter(d => d.waist)].slice(-2);
+  document.getElementById('statWaist').textContent = lastWaist ? fmtDec(lastWaist.waist) : '—';
+  document.getElementById('statWaistAsOf').textContent = lastWaist ? asOf(lastWaist.date) : '';
+  showDelta('statWaistDelta', lastWaist?.waist, prevWaist?.waist, 'cm');
 
   // Trendlinien der letzten 14 Einträge
   const series = (key, parse=parseFloat) => getLast(data.filter(d=>d[key]), 14).map(d=>({ date: d.date, v: parse(d[key]) }));
