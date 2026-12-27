@@ -5965,6 +5965,7 @@ function classifyTrend(values, {higherIsBetter=true} = {}) {
   return { cls:'plateau', label:'Plateau', icon:'<svg class="i"><use href="#i-right"/></svg>', pct: totalChangePct };
 }
 function renderTrendBadge(elId, trend, contextLabel) {
+  contextLabel = escHtml(contextLabel || '');
   const el = document.getElementById(elId);
   if(trend.cls==='nodata') { el.innerHTML = `<span class="trend-badge nodata">${trend.icon} ${trend.label}${contextLabel?(' '+contextLabel):''}</span>`; return; }
   const sign = trend.pct>=0?'+':'';
@@ -5977,7 +5978,7 @@ function populateExerciseSelect(selectId, entries, extra = []) {
   const names = [...new Set([...entries.map(e=>e.uebung).sort(), ...extra])];
   const sel = document.getElementById(selectId);
   const prev = sel.value;
-  sel.innerHTML = names.map(n=>`<option value="${n}">${n}</option>`).join('') || '<option value="">Keine Daten</option>';
+  sel.innerHTML = names.map(n=>`<option value="${escAttr(n)}">${escHtml(n)}</option>`).join('') || '<option value="">Keine Daten</option>';
   if(names.includes(prev)) sel.value = prev;
 }
 
@@ -6434,7 +6435,7 @@ function lastHint(type, uebung) {
   const vals = type === 'kraft'
     ? [last.gewicht ? `${fmtDec(last.gewicht, last.gewicht % 1 ? 1 : 0)} kg` : '', last.saetze && last.wdh ? `${last.saetze} × ${last.wdh}${repUnit(uebung) === 'Wdh.' ? '' : ' ' + repUnit(uebung)}` : (last.saetze ? `${last.saetze} Sätze` : last.wdh ? `${last.wdh} ${repUnit(uebung)}` : '')]
     : [last.min ? `${last.min} min` : '', last.km ? `${fmtDec(last.km)} km` : ''];
-  return `<div class="last-hint">Zuletzt ${fmtDate(last.date)}: ${vals.filter(Boolean).join(' · ')}</div>`;
+  return `<div class="last-hint">Zuletzt ${fmtDate(last.date)}: ${escHtml(vals.filter(Boolean).join(' · '))}</div>`;
 }
 
 // Standardübungen + selbst ergänzte, in der Reihenfolge der Anlage
