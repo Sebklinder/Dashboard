@@ -18,7 +18,7 @@ const QUICK_PAGES = {
   sport: ['sport', 'Training', 'Training eintragen', 'Einheit wählen, Werte eintragen, fertig.'],
   mental: ['journal', 'Mental', 'Tages-Check', 'Morgens ausrichten, abends kurz zurückschauen.'],
   ernaehrung: ['ernaehrung', 'Ernährung', 'Ernährung eintragen', 'Essen, Wasser, Gewicht und Fasten, Daily Dozen und 21 Optimierungen.'],
-  vital: ['health', 'Vitaldaten', 'Vitaldaten eintragen', 'Schlaf, Bewegung, Blutdruck, Puls, Temperatur und Gewicht.'],
+  vital: ['health', 'Vitaldaten', 'Vitaldaten eintragen', 'Schlaf, Bewegung, Blutdruck, Puls, Temperatur, Gewicht und Bauchumfang.'],
 };
 // Links aus „Erfassungs-Links“ tragen den Sync-Schlüssel als #k=…: der Teil nach # geht nie an den Server,
 // bleibt aber in der Home-Bildschirm-Adresse – so muss ihn keine der Apps einzeln abfragen (jede hat auf dem iPhone eigenen Speicher)
@@ -1195,7 +1195,9 @@ if(QUICK) {
     .page-switch { display: block; margin-bottom: 16px; }
     .page-switch .subnav { display: flex; width: 100%; margin-bottom: 0; }
     .page-switch .subnav-btn { flex: 1; }
-    body { padding-bottom: env(safe-area-inset-bottom); }
+    /* body scrollt statt des Fensters: iOS verschiebt sonst nach Tastatur/Auswahl alle fixierten Elemente (Kopfzeile, Tab-Leiste) mit nach oben */
+    html { height: 100%; overflow: hidden; }
+    body { position: fixed; inset: 0; min-height: 0; overflow-y: auto; padding-bottom: env(safe-area-inset-bottom); }
     .app { display: block; }
 
     /* Sidebar ausblenden – Navigation wandert nach unten */
@@ -1562,9 +1564,9 @@ if(QUICK) {
     <div class="entry-tile" onclick="openModal('hrvModal','healthRhr')"><span class="entry-tile-icon tone-red"><svg class="i"><use href="#i-activity"/></svg></span><span class="entry-tile-label">Puls &amp; HRV</span></div>
     <div class="entry-tile" onclick="openModal('tempModal','healthTemp')"><span class="entry-tile-icon tone-red"><svg class="i"><use href="#i-thermo"/></svg></span><span class="entry-tile-label">Temperatur</span></div>
     <div class="entry-tile" onclick="openSick()"><span class="entry-tile-icon tone-amber"><svg class="i"><use href="#i-alert"/></svg></span><span class="entry-tile-label">Krankheit &amp; Medikamente</span></div>
-    <div class="entry-tile" onclick="openModal('weightModal','healthWeight')"><span class="entry-tile-icon tone-indigo"><svg class="i"><use href="#i-scale"/></svg></span><span class="entry-tile-label">Gewicht</span></div>
+    <div class="entry-tile" onclick="openModal('weightModal','healthWeight')"><span class="entry-tile-icon tone-indigo"><svg class="i"><use href="#i-scale"/></svg></span><span class="entry-tile-label">Gewicht &amp; Bauch</span></div>
   </div>
-  <div class="table-hint" style="margin:-4px 0 16px">Kalorien erfasst du unter <a href="#ernaehrung" onclick="event.preventDefault();openTracker()">Ernährung → Tracker</a>, Gewicht hier oder dort.</div>
+  <div class="table-hint" style="margin:-4px 0 16px">Kalorien erfasst du unter <a href="#ernaehrung" onclick="event.preventDefault();openTracker()">Ernährung → Tracker</a>, Gewicht und Bauchumfang hier oder dort.</div>
 
   <div class="card">
     <div class="section-header">
@@ -1774,6 +1776,11 @@ if(QUICK) {
         <div class="card-title">Gewichtsverlauf (gesamt)</div>
         <div class="chart-wrap"><canvas id="chartNutritionWeight" aria-label="Gewichtsverlauf"></canvas></div>
         <div class="chart-caption" id="trackerWeightCaption"></div>
+      </div>
+      <div class="card" id="trackerWaistCard">
+        <div class="card-title">Bauchumfang (gesamt)</div>
+        <div class="chart-wrap"><canvas id="chartNutritionWaist" aria-label="Verlauf Bauchumfang"></canvas></div>
+        <div class="chart-caption" id="trackerWaistCaption"></div>
       </div>
       <div class="card">
         <div class="card-title">Daily Dozen &amp; 21 Optimierungen (30 Tage)</div>
@@ -2350,14 +2357,19 @@ if(QUICK) {
 
 <div class="modal-overlay" id="weightModal">
   <div class="modal">
-    <div class="modal-title"><span class="modal-icon"><svg class="i"><use href="#i-scale"/></svg></span>Gewicht – Neuer Eintrag</div>
+    <div class="modal-title"><span class="modal-icon"><svg class="i"><use href="#i-scale"/></svg></span>Gewicht &amp; Bauchumfang – Neuer Eintrag</div>
     <div class="form-group">
       <label class="form-label" for="weightDate">Datum</label>
       <input type="date" class="form-input" id="weightDate">
     </div>
     <div class="form-group">
       <label class="form-label" for="healthWeight">Gewicht (kg)</label>
-      <input type="number" step="0.1" min="20" max="400" inputmode="decimal" class="form-input" id="healthWeight" required placeholder="75.5" onkeydown="if(event.key==='Enter')saveHealthWeight()">
+      <input type="number" step="0.1" min="20" max="400" inputmode="decimal" class="form-input" id="healthWeight" placeholder="75.5" onkeydown="if(event.key==='Enter')saveHealthWeight()">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="healthWaist">Bauchumfang (cm)</label>
+      <input type="number" step="0.1" min="40" max="250" inputmode="decimal" class="form-input" id="healthWaist" placeholder="90" onkeydown="if(event.key==='Enter')saveHealthWeight()">
+      <div class="form-hint">Du kannst auch nur einen der beiden Werte eintragen.</div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('weightModal')">Abbrechen</button>
@@ -2741,7 +2753,7 @@ function nav(page) {
     on ? n.setAttribute('aria-current', 'page') : n.removeAttribute('aria-current');
   });
   mark('.nav-item', page); mark('.tab-item', tabPage);
-  window.scrollTo({ top: 0 });
+  window.scrollTo({ top: 0 }); document.body.scrollTo({ top: 0 }); // am Handy scrollt body
   if(page === 'health' || page === 'sport' || page === 'ernaehrung') resetSubtab(page);
   if(page === 'overview') renderOverview();
   if(page === 'habits') renderHabits();
@@ -3639,6 +3651,10 @@ if(window.visualViewport) {
   vv.addEventListener('resize', fitVV);
   vv.addEventListener('scroll', fitVV);
   fitVV();
+  // Tastatur zu: von iOS hochgeschobenes Fenster zurücksetzen (am Handy scrollt nur body)
+  document.addEventListener('focusout', () => setTimeout(() => {
+    if(matchMedia('(max-width: 767.98px)').matches && !document.activeElement?.matches('input, textarea, select')) window.scrollTo(0, 0);
+  }, 100));
 }
 function closeModal(id) {
   document.getElementById(id).classList.remove('open');
@@ -3937,7 +3953,7 @@ function renderDD(kind) {
 // ===== ERNÄHRUNG → TRACKER: Mahlzeiten, Gewicht und Fasten =====
 // ern_log:    { 'YYYY-MM-DD': [{ id, meal, name, kcal, protein?, fett?, kh?, amount?, unit?, base? }] }
 //             base = Nährwerte je `per` Einheit (100 g oder 1 Portion), damit sich die Menge später ändern lässt
-// ern_weight: { 'YYYY-MM-DD': kg }
+// ern_weight: { 'YYYY-MM-DD': kg }, ern_waist: { 'YYYY-MM-DD': cm }
 // ern_fasts:  [{ id, start, end?, goal }] – Zeiten als ISO-String, ohne end läuft das Fasten gerade
 // ern_goal:   Kalorien-Tagesziel
 // ern_water:  { 'YYYY-MM-DD': ml }, Ziel in ern_water_goal (ml)
@@ -4028,6 +4044,7 @@ function nutritionDays() {
   });
   Object.entries(DB.get('ern_log', {})).forEach(([d, list]) => { if(list.length) { const e = at(d); e.kcal = Math.round(ernSum(list, 'kcal')); e.tracked = true; } });
   Object.entries(DB.get('ern_weight', {})).forEach(([d, kg]) => { if(kg) at(d).weight = Number(kg); });
+  Object.entries(DB.get('ern_waist', {})).forEach(([d, cm]) => { if(cm) at(d).waist = Number(cm); });
   DB.get('ern_fasts', []).filter(f => f.end).forEach(f => {
     const e = at(ddLocalKey(new Date(f.end))), h = ernFastHours(f);
     if(!(e.fastingHours >= h)) { e.fastingHours = h; e.fastingReached = h >= f.goal; }
@@ -4960,31 +4977,46 @@ setInterval(() => {
 function renderWeightCard() {
   const weights = nutritionDays().filter(d => d.weight);
   const lastW = weights[weights.length - 1], prevW = weights[weights.length - 2];
-  const dayW = DB.get('ern_weight', {})[ernView];
+  const dayW = DB.get('ern_weight', {})[ernView], dayWaist = DB.get('ern_waist', {})[ernView];
+  const waists = nutritionDays().filter(d => d.waist), lastC = waists[waists.length - 1], prevC = waists[waists.length - 2];
+  const cd = lastC && prevC ? Math.round((lastC.waist - prevC.waist) * 10) / 10 : null;
   const wd = lastW && prevW ? Math.round((lastW.weight - prevW.weight) * 10) / 10 : null;
   const dayLabel = ernView === ddToday() ? 'heute' : new Date(ernView + 'T12:00:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
-  document.getElementById('trackerWeightCard').innerHTML = `<div class="card-title"><svg class="i"><use href="#i-scale"/></svg>Gewicht</div>
+  document.getElementById('trackerWeightCard').innerHTML = `<div class="card-title"><svg class="i"><use href="#i-scale"/></svg>Gewicht &amp; Bauchumfang</div>
     ${lastW ? `<div class="ern-weight-now"><span class="dd-num">${fmtDec(lastW.weight)}</span><span class="dd-of">kg · ${asOf(lastW.date)}</span>${wd == null ? '' : `<span class="dd-of">${wd > 0 ? '↑ +' : wd < 0 ? '↓ −' : '± '}${fmtDec(Math.abs(wd))} kg</span>`}</div>` : ''}
+    ${lastC ? `<div class="ern-weight-now"><span class="dd-num">${fmtDec(lastC.waist)}</span><span class="dd-of">cm Bauchumfang · ${asOf(lastC.date)}</span>${cd == null ? '' : `<span class="dd-of">${cd > 0 ? '↑ +' : cd < 0 ? '↓ −' : '± '}${fmtDec(Math.abs(cd))} cm</span>`}</div>` : ''}
     <div class="ern-row">
       <div class="form-group"><label class="form-label" for="ernWeightInput">Gewicht ${dayLabel} (kg)</label><input type="number" step="0.1" min="20" class="form-input" id="ernWeightInput" value="${dayW ?? ''}" placeholder="${lastW ? fmtDec(lastW.weight).replace(',', '.') : '75.5'}" onkeydown="if(event.key==='Enter')saveErnWeight()"></div>
+      <div class="form-group"><label class="form-label" for="ernWaistInput">Bauchumfang ${dayLabel} (cm)</label><input type="number" step="0.1" min="40" max="250" inputmode="decimal" class="form-input" id="ernWaistInput" value="${escAttr(dayWaist ?? '')}" placeholder="${lastC ? lastC.waist : '90'}" onkeydown="if(event.key==='Enter')saveErnWeight()"></div>
       <button type="button" class="btn btn-secondary" onclick="saveErnWeight()"><svg class="i"><use href="#i-save"/></svg>Speichern</button>
     </div>`;
 }
 function saveErnWeight() {
-  const raw = document.getElementById('ernWeightInput').value;
-  const all = DB.get('ern_weight', {});
-  if(raw === '') {
-    if(all[ernView] == null) { toast('Bitte ein Gewicht eingeben'); return; }
-    delete all[ernView];
-  } else {
-    const kg = Math.round(parseFloat(raw) * 10) / 10;
-    if(!(kg >= 20 && kg <= 400)) { toast('Bitte ein gültiges Gewicht eingeben'); return; }
-    all[ernView] = kg;
-  }
-  DB.set('ern_weight', all);
+  if(!saveBodyValues(ernView, document.getElementById('ernWeightInput').value, document.getElementById('ernWaistInput').value, true)) return;
   renderWeightCard();
   renderTrackerCharts();
-  toast(raw === '' ? 'Gewicht entfernt ✓' : 'Gewicht gespeichert ✓');
+}
+// Gewicht (ern_weight) und Bauchumfang (ern_waist) je Tag; leeres Feld bleibt unverändert, mit clearEmpty wird der Tageswert entfernt
+function saveBodyValues(date, weightRaw, waistRaw, clearEmpty = false) {
+  const saved = [], removed = [], writes = [];
+  for(const [key, label, raw, min, max] of [['ern_weight', 'Gewicht', weightRaw, 20, 400], ['ern_waist', 'Bauchumfang', waistRaw, 40, 250]]) {
+    const all = DB.get(key, {});
+    if(raw === '') {
+      if(!clearEmpty || all[date] == null) continue;
+      delete all[date];
+      removed.push(label);
+    } else {
+      const v = Math.round(parseFloat(raw) * 10) / 10;
+      if(!(v >= min && v <= max)) { toast(`${label}: bitte einen Wert von ${min} bis ${max} eingeben`); return false; }
+      all[date] = v;
+      saved.push(label);
+    }
+    writes.push([key, all]);
+  }
+  if(!writes.length) { toast('Bitte Gewicht oder Bauchumfang eingeben'); return false; }
+  writes.forEach(([key, all]) => DB.set(key, all)); // erst schreiben, wenn beide Werte gültig sind
+  toast([saved.length && saved.join(' und ') + ' gespeichert', removed.length && removed.join(' und ') + ' entfernt'].filter(Boolean).join(', ') + ' ✓');
+  return true;
 }
 
 // ===== HEALTH =====
@@ -5200,15 +5232,10 @@ function saveSleep() {
 
 // Gewicht aus Vitaldaten: derselbe Speicher wie im Ernährungs-Tracker (ern_weight je Tag)
 function saveHealthWeight() {
-  const date = document.getElementById('weightDate').value || ddToday();
-  const kg = Math.round(parseFloat(document.getElementById('healthWeight').value) * 10) / 10;
-  if(!(kg >= 20 && kg <= 400)) { toast('Bitte ein gültiges Gewicht eingeben'); return; }
-  const all = DB.get('ern_weight', {});
-  all[date] = kg;
-  DB.set('ern_weight', all);
-  document.getElementById('healthWeight').value = '';
+  const weight = document.getElementById('healthWeight'), waist = document.getElementById('healthWaist');
+  if(!saveBodyValues(document.getElementById('weightDate').value || ddToday(), weight.value, waist.value)) return;
+  weight.value = ''; waist.value = '';
   closeModal('weightModal');
-  toast('Gewicht gespeichert ✓');
 }
 
 // Erfassungs-Links samt Sync-Schlüssel (#k=…) zum Ablegen auf dem Home-Bildschirm
@@ -5768,7 +5795,7 @@ function renderTrackerCharts() {
   const days = nutritionDays();
   const weights = days.filter(d => d.weight);
   const lastW = weights[weights.length - 1];
-  const hasData = days.some(d => d.kcal || d.weight);
+  const hasData = days.some(d => d.kcal || d.weight || d.waist);
   document.getElementById('trackerCharts').hidden = !hasData;
   document.getElementById('trackerAvg').hidden = !hasData;
   document.getElementById('trackerTdee').hidden = !hasData;
@@ -5805,6 +5832,20 @@ function renderTrackerCharts() {
     options:{ responsive:true, maintainAspectRatio:false, scales:{ y:{grid:{color:cGrid()},ticks:{color:cTick()}}, x:{grid:{display:false},ticks:{color:cTick(),maxRotation:0,autoSkip:true,maxTicksLimit:8}} } }
   });
   document.getElementById('trackerWeightCaption').textContent = weights.length >= 2 ? `${weights.length} Messungen · ${fmtDec(weights[0].weight)} → ${fmtDec(lastW.weight)} kg · durchgezogene Linie = Ø der letzten 7 Tage, glättet Wasserschwankungen` : '';
+
+  // Bauchumfang: gesamter Verlauf
+  const waists = days.filter(d => d.waist);
+  document.getElementById('trackerWaistCard').hidden = !waists.length;
+  if(charts.nb) { charts.nb.destroy(); charts.nb = null; }
+  if(waists.length) charts.nb = new Chart(document.getElementById('chartNutritionWaist'), {
+    type:'line',
+    data:{ labels:waists.map(d=>fmtDate(d.date)), datasets:[
+      { label:'Bauchumfang (cm)', data:waists.map(d=>d.waist), ...lineDs('accent'), fill:true },
+      trendDs(waists.map(d=>d.waist)),
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false, scales:{ y:{grid:{color:cGrid()},ticks:{color:cTick()}}, x:{grid:{display:false},ticks:{color:cTick(),maxRotation:0,autoSkip:true,maxTicksLimit:8}} } }
+  });
+  document.getElementById('trackerWaistCaption').textContent = waists.length >= 2 ? `${waists.length} Messungen · ${fmtDec(waists[0].waist)} → ${fmtDec(waists[waists.length - 1].waist)} cm` : '';
 
   // Durchschnitt 7 / 30 Tage (nur Tage mit Einträgen) gegen die Ziele
   const tk = ddToday(), prof = ernProfile();
@@ -7338,6 +7379,7 @@ function exportAll() {
     dd_days: DB.get('dd_days', {}),
     ern_log: DB.get('ern_log', {}),
     ern_weight: DB.get('ern_weight', {}),
+    ern_waist: DB.get('ern_waist', {}),
     ern_fasts: DB.get('ern_fasts', []),
     ern_goal: DB.get('ern_goal', null),
     ern_water: DB.get('ern_water', {}),
@@ -7368,7 +7410,7 @@ function handleImport(event) {
       if(data.journal) DB.set('journal', data.journal);
       if(data.rezepte) DB.set('rezepte', data.rezepte);
       if(data.dd_days) DB.set('dd_days', data.dd_days);
-      ['ern_log', 'ern_weight', 'ern_fasts', 'ern_goal', 'ern_water', 'ern_water_goal', 'ern_foods', 'ern_profile'].forEach(k => { if(data[k] != null) DB.set(k, data[k]); });
+      ['ern_log', 'ern_weight', 'ern_waist', 'ern_fasts', 'ern_goal', 'ern_water', 'ern_water_goal', 'ern_foods', 'ern_profile'].forEach(k => { if(data[k] != null) DB.set(k, data[k]); });
       clearTimeout(syncTimer);
       pushState().then(() => { toast('Import erfolgreich ✓'); setTimeout(() => location.reload(), 600); });
     } catch(err) { alert('Fehler beim Importieren: ' + err.message); }
