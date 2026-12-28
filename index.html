@@ -2567,6 +2567,10 @@ if(QUICK) {
         <input type="number" class="form-input" id="saunaMin" placeholder="15">
       </div>
     </div>
+    <div class="form-group">
+      <label class="form-label" for="saunaTemp">Temperatur (°C)</label>
+      <input type="number" min="30" max="130" inputmode="numeric" class="form-input" id="saunaTemp" placeholder="85">
+    </div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('saunaModal')">Abbrechen</button>
       <button class="btn btn-primary" onclick="saveSauna()">Speichern</button>
@@ -3108,6 +3112,7 @@ function weekStats(from) {
     dd: mean(ddDays.map(d => ddSum('dozen', d) / ddTotalOf('dozen') * 100)), ddN: ddDays.length,
     nutriN: alc.length, alcG: alc.reduce((a, b) => a + b, 0), alcDays: alc.filter(g => g >= 1).length,
     saunaN: sauna.length, saunaMin: sauna.reduce((s, e) => s + (parseFloat(e.min) || 0), 0),
+    saunaTemp: mean(sauna.map(e => parseFloat(e.temp)).filter(Boolean)),
     games: DB.get('schiri_spiele', []).filter(g => inWeek(g.date)).length,
     lang: langWeek(from, to),
   };
@@ -3469,7 +3474,7 @@ function renderWeekReview() {
       prev: tp.cardio || tp.cardioSessions ? `${fmtDur(tp.cardio)} · ${tp.cardioSessions}×` : muted,
       delta: delta(t.cardio, tp.cardio, fmtDur, 1) },
     { key: 'Schiri & Sauna', rating: null, v: w => w.games + w.saunaN || null,
-      cur: extras(cur) ? `${extras(cur)}${cur.saunaMin ? `<span class="wr-sub">${fmtDur(cur.saunaMin)} Sauna</span>` : ''}` : muted,
+      cur: extras(cur) ? `${extras(cur)}${cur.saunaMin ? `<span class="wr-sub">${fmtDur(cur.saunaMin)} Sauna${cur.saunaTemp ? ` · Ø ${Math.round(cur.saunaTemp)} °C` : ''}</span>` : ''}` : muted,
       prev: extras(prev) || muted,
       delta: '<span class="wr-delta">—</span>' },
     { key: 'Gewicht', rating: bmi ? bmiRating(bmi) : null, v: w => w.weight,
@@ -3553,7 +3558,7 @@ function renderWeekReview() {
   const exNames = x => x.items.map(e => e.uebung).join(', ');
   // Wie trainingMinutes: alle Schiri-Spiele zählen als Ausdauer, deshalb hier direkt aus schiri_spiele
   const games = DB.get('schiri_spiele', []).filter(inCur).map(g => unit(g.date, `Schiri: ${g.heim} – ${g.gast}`, parseDur(g.dauer)));
-  const saunas = sess.filter(x => x.kind === 'sauna').map(x => unit(x.date, 'Sauna', parseFloat(x.min)));
+  const saunas = sess.filter(x => x.kind === 'sauna').map(x => unit(x.date, x.temp ? `Sauna · ${x.temp} °C` : 'Sauna', parseFloat(x.min)));
   const UNITS = {
     Krafttraining: sess.filter(x => x.kind === 'kraft').map(x => unit(x.date, exNames(x), parseFloat(x.dauer))),
     Ausdauer: [...sess.filter(x => x.kind === 'cardio' && !x.schiriId).map(x => unit(x.date, exNames(x), x.items.reduce((a, e) => a + (parseDur(e.min) || 0), 0))), ...games],
@@ -6164,7 +6169,7 @@ function sportSessions() {
   }));
   const kraft = groupSessions(DB.get('sport_kraft', [])).map(g => ({ ...g, kind: 'kraft' }));
   const cardio = groupSessions([...DB.get('sport_cardio', []), ...schiriCardio]).map(g => ({ ...g, kind: 'cardio', schiriId: g.items[0] && g.items[0].fromSchiri }));
-  const sauna = DB.get('sport_sauna', []).map(e => ({ key: 'sauna-' + e.id, date: e.date, kind: 'sauna', id: e.id, min: e.min, items: [] }));
+  const sauna = DB.get('sport_sauna', []).map(e => ({ key: 'sauna-' + e.id, date: e.date, kind: 'sauna', id: e.id, min: e.min, temp: e.temp, items: [] }));
   // Neueste oben; am selben Tag die zuletzt angelegte zuerst (IDs sind Zeitstempel)
   const stamp = x => Number(String(x.trainingId || x.id || (x.items[0] && x.items[0].id) || '').replace(/\D/g, '')) || 0;
   return [...kraft, ...cardio, ...sauna].sort((a, b) => b.date.localeCompare(a.date) || stamp(b) - stamp(a));
@@ -6216,6 +6221,7 @@ function renderSportLog() {
     let title, meta = [], sum = '', details = '', actions = '';
     if(x.kind === 'sauna') {
       title = 'Sauna';
+      if(x.temp) meta.push(`${escHtml(x.temp)} °C`);
       sum = x.min ? `${escHtml(x.min)} min` : '—';
       actions = `<button class="icon-btn" title="Eintrag löschen" aria-label="Sauna-Eintrag löschen" onclick="deleteSauna('${jsId(x.id)}')"><svg class="i"><use href="#i-trash"/></svg></button>`;
     } else {
@@ -6598,16 +6604,20 @@ async function deleteSession(type, trainingId) {
 function saveSauna() {
   const min = document.getElementById('saunaMin').value;
   if(!min) { toast('Bitte Minuten eingeben!'); return; }
+  const tempRaw = document.getElementById('saunaTemp').value, temp = Math.round(parseFloat(tempRaw));
+  if(tempRaw && !(temp >= 30 && temp <= 130)) { toast('Bitte eine Temperatur von 30 bis 130 °C eingeben'); return; }
   const entry = {
     id: Date.now().toString(),
     date: document.getElementById('saunaDate').value || today(),
     min,
+    ...(tempRaw && { temp }), // freiwillig
   };
   const data = DB.get('sport_sauna', []);
   data.push(entry);
   data.sort((a,b) => a.date.localeCompare(b.date));
   DB.set('sport_sauna', data);
   document.getElementById('saunaMin').value = '';
+  document.getElementById('saunaTemp').value = '';
   renderSport();
   closeModal('saunaModal');
   toast('Sauna-Eintrag gespeichert ✓');
