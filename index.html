@@ -444,17 +444,6 @@ if(QUICK) {
   .sport-ex-v { display: flex; flex-wrap: wrap; gap: 2px 6px; justify-content: flex-end; color: var(--text-2); }
   .sport-ex-v .dot { opacity: .5; }
   .sport-ex-v .muted { color: var(--muted); }
-  /* Zielwerte je Kraftübung: Stand, Ziel und Lücke */
-  .goal-row { padding: 12px 0; font-size: 14px; font-variant-numeric: tabular-nums; }
-  .goal-row + .goal-row { border-top: 1px solid var(--border); }
-  .goal-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
-  .goal-line b { font-weight: 600; }
-  .goal-line.sub { font-size: 12px; color: var(--muted); }
-  .goal-gap { color: var(--text-2); }
-  .goal-gap.done { color: var(--green); }
-  .goal-bar { height: 6px; margin: 8px 0; border-radius: 3px; background: var(--surface3); overflow: hidden; }
-  .goal-bar b { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
-  .goal-bar.done b { background: var(--green); }
   .season-chip .muted { opacity: .6; font-weight: 400; }
   .sport-log-foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 16px; }
   .sport-log-foot #sportLogMore[hidden] { display: none; }
@@ -1493,13 +1482,18 @@ if(QUICK) {
       <div class="spark" id="sparkBp"></div>
     </div>
     <div class="card kpi-card">
-      <div class="card-title"><svg class="i"><use href="#i-scale"/></svg>Gewicht &amp; BMI<button type="button" class="card-link" onclick="openTracker()" aria-label="Gewichts-Verlauf unter Ernährung öffnen">Verlauf<svg class="i"><use href="#i-chevron"/></svg></button><button type="button" class="icon-btn card-add" onclick="openModal('weightModal','healthWeight')" aria-label="Gewicht eintragen" title="Gewicht eintragen"><svg class="i"><use href="#i-plus"/></svg></button></div>
-      <div class="stat-group-2">
+      <div class="card-title"><svg class="i"><use href="#i-scale"/></svg>Gewicht &amp; Bauch<button type="button" class="card-link" onclick="openTracker()" aria-label="Gewichts-Verlauf unter Ernährung öffnen">Verlauf<svg class="i"><use href="#i-chevron"/></svg></button><button type="button" class="icon-btn card-add" onclick="openModal('weightModal','healthWeight')" aria-label="Gewicht oder Bauchumfang eintragen" title="Gewicht oder Bauchumfang eintragen"><svg class="i"><use href="#i-plus"/></svg></button></div>
+      <div class="stat-group-3" style="grid-template-columns:minmax(min-content,1fr) minmax(min-content,1fr) auto">
         <div class="stat mini">
           <div class="stat-value" id="statWeight">—</div>
           <div class="stat-sub" id="statWeightNone"></div>
           <div class="stat-label">Gewicht (kg) <span class="as-of" id="statWeightAsOf"></span></div>
           <div class="stat-delta" id="statWeightDelta"></div>
+        </div>
+        <div class="stat mini">
+          <div class="stat-value" id="statWaist">—</div>
+          <div class="stat-label">Bauch (cm) <span class="as-of" id="statWaistAsOf"></span></div>
+          <div class="stat-delta" id="statWaistDelta"></div>
         </div>
         <div class="stat mini">
           <div class="stat-value" id="statBmi">—</div>
@@ -1712,10 +1706,6 @@ if(QUICK) {
     <div class="card" style="margin-bottom:16px">
       <div class="card-title"><svg class="i"><use href="#i-chart"/></svg>Trainingstage <span class="card-sub">letzte 12 Monate · Kraft, Ausdauer, Schiri</span></div>
       <div id="sportYear"></div>
-    </div>
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-title"><svg class="i"><use href="#i-dumbbell"/></svg>Zielwerte <span class="card-sub">Stand = bester Satz des letzten Trainings · Balken von Start bis Ziel</span></div>
-      <div id="kraftGoals"></div>
     </div>
     <div class="card" style="margin-bottom:16px">
       <div class="section-header">
@@ -2970,18 +2960,20 @@ function renderOverview() {
   document.getElementById('statBmi').textContent = bmi ? fmtDec(bmi) : '—';
   applyRating(document.getElementById('statBmiRating'), bmi ? bmiRating(bmi) : null);
 
-  const weightDeltaEl = document.getElementById('statWeightDelta');
-  if(lastWeight && prevWeight) {
-    // Neutral eingefärbt: ob Zu- oder Abnahme gut ist, hängt vom Ziel ab – Grün/Rot würde hier werten.
-    const diff = Math.round((parseFloat(lastWeight.weight) - parseFloat(prevWeight.weight)) * 10) / 10;
-    weightDeltaEl.textContent = (diff > 0 ? '↑ +' : diff < 0 ? '↓ −' : '± ') + fmtDec(Math.abs(diff)) + ' kg';
-    weightDeltaEl.dataset.tip = 'Veränderung zur vorherigen Messung';
-    weightDeltaEl.className = 'stat-delta neutral';
-  } else {
-    weightDeltaEl.textContent = '';
-    weightDeltaEl.className = 'stat-delta';
-    delete weightDeltaEl.dataset.tip;
-  }
+  // Neutral eingefärbt: ob Zu- oder Abnahme gut ist, hängt vom Ziel ab – Grün/Rot würde hier werten.
+  const showDelta = (id, cur, prev, unit) => {
+    const el = document.getElementById(id);
+    if(cur == null || prev == null) { el.textContent = ''; el.className = 'stat-delta'; delete el.dataset.tip; return; }
+    const diff = Math.round((cur - prev) * 10) / 10;
+    el.textContent = (diff > 0 ? '↑ +' : diff < 0 ? '↓ −' : '± ') + fmtDec(Math.abs(diff)) + ' ' + unit;
+    el.dataset.tip = 'Veränderung zur vorherigen Messung';
+    el.className = 'stat-delta neutral';
+  };
+  showDelta('statWeightDelta', lastWeight?.weight, prevWeight?.weight, 'kg');
+  const [prevWaist, lastWaist] = [undefined, undefined, ...nutritionDays().filter(d => d.waist)].slice(-2);
+  document.getElementById('statWaist').textContent = lastWaist ? fmtDec(lastWaist.waist) : '—';
+  document.getElementById('statWaistAsOf').textContent = lastWaist ? asOf(lastWaist.date) : '';
+  showDelta('statWaistDelta', lastWaist?.waist, prevWaist?.waist, 'cm');
 
   // Trendlinien der letzten 14 Einträge
   const series = (key, parse=parseFloat) => getLast(data.filter(d=>d[key]), 14).map(d=>({ date: d.date, v: parse(d[key]) }));
@@ -6030,7 +6022,6 @@ function renderSportAnalytics() {
   const trained = new Set([...kraft, ...cardio, ...DB.get('schiri_spiele', [])].map(e => e.date));
   renderYearGrid('sportYear', d => trained.has(d) ? 1 : null, 'var(--accent)', n => `${n} Trainingstage`);
   populateExerciseSelect('kraftAnalyticsSelect', kraft, Object.keys(RULES.EXERCISE_GOALS));
-  renderKraftGoals(kraft);
   populateExerciseSelect('cardioAnalyticsSelect', cardio);
   renderKraftExerciseAnalytics();
   renderCardioExerciseAnalytics();
@@ -6040,27 +6031,6 @@ function renderSportAnalytics() {
 const repUnit = uebung => uebung === 'Einbeinstand (Augen offen)' ? 'Sek. je Bein' : (RULES.EXERCISE_GOALS[uebung] || {}).unit || 'Wdh.';
 const countsReps = uebung => !/^(m|Sek)/.test(repUnit(uebung)); // Meter und Sekunden ergeben weder Volumen noch 1RM
 const fmtKg = v => `${Number(v).toLocaleString('de-DE')} kg`;
-
-function renderKraftGoals(kraft) {
-  document.getElementById('kraftGoals').innerHTML = Object.entries(RULES.EXERCISE_GOALS).map(([name, g]) => {
-    const st = RULES.goalStatus(g, kraft.filter(e => e.uebung === name));
-    const load = kg => Number(kg) ? (g.hand ? '2 × ' : '') + fmtKg(kg) : (g.kg ? 'ohne Gewicht' : '');
-    const reps = (sets, n) => !n ? '' : g.unit ? `${sets ? sets + ' × ' : ''}${n} ${g.unit}` : `${sets || '—'} × ${n}`;
-    const join = (...parts) => parts.filter(Boolean).join(' · ');
-    const target = reps(g.sets, g.reps);
-    const gap = st.done ? 'Ziel erreicht ✓'
-      : st.kg ? `noch ${fmtKg(st.kg)}${g.hand ? ' je Hand' : ''}`
-      : g.kg ? `Gewicht erreicht, ${target} noch offen`
-      : `noch ${g.reps - (st.cur ? parseFloat(st.cur.wdh) || 0 : 0)} ${g.unit}`;
-    const now = st.cur ? `Jetzt ${join(load(st.cur.gewicht), reps(st.cur.saetze, st.cur.wdh))} (${fmtDate(st.cur.date)})` : 'Noch kein Eintrag';
-    const done = st.done ? ' done' : '';
-    return `<div class="goal-row">
-      <div class="goal-line"><b>${escHtml(name)}</b><span class="goal-gap${done}">${escHtml(gap)}</span></div>
-      <div class="goal-bar${done}" aria-hidden="true"><b style="width:${st.pct}%"></b></div>
-      <div class="goal-line sub"><span>${escHtml(now)}</span><span>Start ${join(load(g.start), g.startNote)} → Ziel ${join(load(g.kg), target, g.goalNote)}</span></div>
-    </div>`;
-  }).join('');
-}
 
 function renderKraftExerciseAnalytics() {
   const kraft = DB.get('sport_kraft', []);
