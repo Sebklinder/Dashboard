@@ -937,6 +937,23 @@ if(QUICK) {
   .ern-fast-more summary { cursor: pointer; color: var(--text-2); min-height: 32px; display: inline-flex; align-items: center; }
   .ern-fast-more summary:hover { color: var(--accent); }
   .ern-fast-more[open] summary { margin-bottom: 8px; }
+  /* Messanleitungen (Bauchumfang, Blutdruck) */
+  .guide { margin: 0 0 16px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface2); font-size: 14px; color: var(--text-2); }
+  .guide summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; font-weight: 600; color: var(--text); }
+  .guide summary::-webkit-details-marker { display: none; }
+  .guide summary .i { width: 16px; height: 16px; color: var(--accent); }
+  .guide summary::after { content: '+'; margin-left: auto; font-size: 18px; font-weight: 400; color: var(--muted); }
+  .guide[open] summary::after { content: '−'; }
+  .guide[open] { padding-bottom: 12px; }
+  .guide svg.guide-pic { display: block; width: 100%; max-width: 340px; margin: 0 auto 12px; }
+  .guide-pic text { font-size: 12px; fill: var(--text-2); }
+  .guide-pic .hot { fill: var(--accent); font-weight: 600; }
+  .guide ol, .guide ul { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
+  .guide b { color: var(--text); font-weight: 600; }
+  .guide-h { margin: 12px 0 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .guide-check { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; cursor: pointer; }
+  .guide-check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent-fill); }
+  .guide-check:has(input:checked) { color: var(--muted); }
   @media (min-width: 1100px) { .tracker-layout { grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; } }
   .tracker-aside { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .aside-sec { padding: 20px; min-width: 0; }
@@ -2361,6 +2378,7 @@ if(QUICK) {
       <input type="number" step="0.1" min="40" max="250" inputmode="decimal" class="form-input" id="healthWaist" placeholder="90" onkeydown="if(event.key==='Enter')saveHealthWeight()">
       <div class="form-hint">Du kannst auch nur einen der beiden Werte eintragen.</div>
     </div>
+    <div data-waist-guide></div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('weightModal')">Abbrechen</button>
       <button class="btn btn-primary" onclick="saveHealthWeight()">Speichern</button>
@@ -2418,6 +2436,20 @@ if(QUICK) {
 <div class="modal-overlay" id="bpModal">
   <div class="modal">
     <div class="modal-title"><span class="modal-icon"><svg class="i"><use href="#i-steth"/></svg></span>Blutdruck – Neuer Eintrag</div>
+    <details class="guide" id="bpGuide"><summary><svg class="i"><use href="#i-check"/></svg>Checkliste für eine gültige Messung</summary>
+      <div class="guide-h">Vorher</div>
+      <label class="guide-check"><input type="checkbox"><span><b>30 Minuten vorher</b> kein Kaffee, kein Nikotin, kein Sport</span></label>
+      <label class="guide-check"><input type="checkbox"><span>Blase geleert</span></label>
+      <label class="guide-check"><input type="checkbox"><span><b>5 Minuten ruhig gesessen</b>, ohne Handy und ohne zu reden</span></label>
+      <div class="guide-h">Beim Messen</div>
+      <label class="guide-check"><input type="checkbox"><span>Rücken angelehnt, Füße flach auf dem Boden, <b>Beine nicht überkreuzt</b></span></label>
+      <label class="guide-check"><input type="checkbox"><span>Manschette in passender Größe auf dem <b>nackten Oberarm</b>, Unterrand etwa 2 cm über der Ellenbeuge</span></label>
+      <label class="guide-check"><input type="checkbox"><span>Unterarm liegt locker auf, <b>Manschette auf Herzhöhe</b></span></label>
+      <label class="guide-check"><input type="checkbox"><span>Während der Messung still sitzen und nicht sprechen</span></label>
+      <label class="guide-check"><input type="checkbox"><span><b>Zweimal messen</b>, dazwischen 1 bis 2 Minuten Pause, und den Mittelwert eintragen</span></label>
+      <div class="guide-h">Damit die Werte vergleichbar bleiben</div>
+      <ul><li>Immer derselbe Arm. Beim ersten Mal an beiden messen und künftig den mit dem höheren Wert nehmen.</li><li>Immer zur gleichen Zeit, am besten morgens vor dem Frühstück und vor der Einnahme von Medikamenten.</li><li>Einen einzelnen Ausreißer nicht überbewerten: Aussagekräftig ist der Schnitt über mehrere Tage.</li></ul>
+    </details>
     <div class="form-group">
       <label class="form-label">Datum</label>
       <input type="date" class="form-input" id="bpDate">
@@ -4971,6 +5003,31 @@ setInterval(() => {
 }, 30000);
 
 // ---- Gewicht ----
+// Messanleitung Bauchumfang (WHO-Messpunkt), im Vitaldaten-Fenster und im Tracker
+const WAIST_GUIDE = `<details class="guide"><summary><svg class="i"><use href="#i-info"/></svg>Wo und wie messe ich richtig?</summary>
+  <svg class="guide-pic" viewBox="0 0 330 236" role="img" aria-label="Oberkörper von vorn: Das Maßband liegt waagerecht in der Mitte zwischen unterster Rippe und Oberkante des Beckenkamms.">
+    <path d="M86 4 V20 Q84 30 60 34 Q40 38 36 58 L48 84 Q60 112 60 135 Q56 166 48 196 L46 234 H164 L162 196 Q154 166 150 135 Q150 112 162 84 L174 58 Q170 38 150 34 Q126 30 124 20 V4" fill="var(--surface3)" stroke="var(--muted)" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M60 112 Q88 106 105 74 Q122 106 150 112 M70 95 Q88 90 98 72 M140 95 Q122 90 112 72" fill="none" stroke="var(--text-2)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M57 168 Q62 156 74 159 Q88 166 94 186 M153 168 Q148 156 136 159 Q122 166 116 186" fill="none" stroke="var(--text-2)" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="105" cy="148" rx="2" ry="3" fill="var(--muted)"/>
+    <rect x="58" y="130" width="94" height="10" rx="3" fill="var(--accent)"/>
+    <path d="M68 130v5M78 130v5M88 130v5M98 130v5M108 130v5M118 130v5M128 130v5M138 130v5" stroke="var(--surface)" stroke-width="1.5"/>
+    <g stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"><path d="M152 112H196M148 158H196"/></g>
+    <path d="M154 135H196" stroke="var(--accent)" stroke-width="1.5"/>
+    <circle cx="150" cy="112" r="3.5" fill="var(--text)"/><circle cx="146" cy="158" r="3.5" fill="var(--text)"/>
+    <text x="202" y="110">Unterste Rippe</text><text x="202" y="139" class="hot">Hier messen: Mitte</text><text x="202" y="168">Beckenkamm oben</text>
+  </svg>
+  <ol>
+    <li><b>Punkte ertasten:</b> seitlich die unterste Rippe und die Oberkante des Beckenknochens. Genau in der Mitte dazwischen liegt die Messlinie, nicht unbedingt am Bauchnabel.</li>
+    <li><b>Hinstellen:</b> aufrecht, Füße hüftbreit, Bauch frei und locker, nicht einziehen.</li>
+    <li><b>Band anlegen:</b> rundum waagerecht (im Spiegel prüfen), eng anliegend, ohne einzuschneiden.</li>
+    <li><b>Ablesen:</b> am Ende eines normalen Ausatmens.</li>
+    <li><b>Zweimal messen</b> und den Mittelwert eintragen. Liegen die Werte mehr als 1 cm auseinander, noch einmal messen.</li>
+  </ol>
+  <div class="guide-h">Damit die Werte vergleichbar bleiben</div>
+  <ul><li>Immer morgens, nüchtern und nach dem Toilettengang.</li><li>Immer dasselbe Maßband und dieselbe Stelle.</li><li>Einmal pro Woche genügt, von Tag zu Tag schwankt der Wert.</li></ul>
+</details>`;
+document.querySelector('[data-waist-guide]').innerHTML = WAIST_GUIDE;
 function renderWeightCard() {
   const weights = nutritionDays().filter(d => d.weight);
   const lastW = weights[weights.length - 1], prevW = weights[weights.length - 2];
@@ -4986,7 +5043,8 @@ function renderWeightCard() {
       <div class="form-group"><label class="form-label" for="ernWeightInput">Gewicht ${dayLabel} (kg)</label><input type="number" step="0.1" min="20" class="form-input" id="ernWeightInput" value="${dayW ?? ''}" placeholder="${lastW ? fmtDec(lastW.weight).replace(',', '.') : '75.5'}" onkeydown="if(event.key==='Enter')saveErnWeight()"></div>
       <div class="form-group"><label class="form-label" for="ernWaistInput">Bauchumfang ${dayLabel} (cm)</label><input type="number" step="0.1" min="40" max="250" inputmode="decimal" class="form-input" id="ernWaistInput" value="${escAttr(dayWaist ?? '')}" placeholder="${lastC ? lastC.waist : '90'}" onkeydown="if(event.key==='Enter')saveErnWeight()"></div>
       <button type="button" class="btn btn-secondary" onclick="saveErnWeight()"><svg class="i"><use href="#i-save"/></svg>Speichern</button>
-    </div>`;
+    </div>
+    <div style="margin-top:16px">${WAIST_GUIDE}</div>`;
 }
 function saveErnWeight() {
   if(!saveBodyValues(ernView, document.getElementById('ernWeightInput').value, document.getElementById('ernWaistInput').value, true)) return;
@@ -5262,6 +5320,7 @@ function saveBp() {
     bpDia: document.getElementById('healthBpDia').value,
   });
   ['healthBpSys','healthBpDia'].forEach(id=>document.getElementById(id).value='');
+  document.querySelectorAll('#bpGuide input').forEach(c => c.checked = false); // nächste Messung startet mit leerer Checkliste
   renderHealth();
   closeModal('bpModal');
   toast('Blutdruck gespeichert ✓');
