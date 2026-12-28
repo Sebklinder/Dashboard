@@ -444,17 +444,6 @@ if(QUICK) {
   .sport-ex-v { display: flex; flex-wrap: wrap; gap: 2px 6px; justify-content: flex-end; color: var(--text-2); }
   .sport-ex-v .dot { opacity: .5; }
   .sport-ex-v .muted { color: var(--muted); }
-  /* Zielwerte je Kraftübung: Stand, Ziel und Lücke */
-  .goal-row { padding: 12px 0; font-size: 14px; font-variant-numeric: tabular-nums; }
-  .goal-row + .goal-row { border-top: 1px solid var(--border); }
-  .goal-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
-  .goal-line b { font-weight: 600; }
-  .goal-line.sub { font-size: 12px; color: var(--muted); }
-  .goal-gap { color: var(--text-2); }
-  .goal-gap.done { color: var(--green); }
-  .goal-bar { height: 6px; margin: 8px 0; border-radius: 3px; background: var(--surface3); overflow: hidden; }
-  .goal-bar b { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
-  .goal-bar.done b { background: var(--green); }
   .season-chip .muted { opacity: .6; font-weight: 400; }
   .sport-log-foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 16px; }
   .sport-log-foot #sportLogMore[hidden] { display: none; }
@@ -1717,10 +1706,6 @@ if(QUICK) {
     <div class="card" style="margin-bottom:16px">
       <div class="card-title"><svg class="i"><use href="#i-chart"/></svg>Trainingstage <span class="card-sub">letzte 12 Monate · Kraft, Ausdauer, Schiri</span></div>
       <div id="sportYear"></div>
-    </div>
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-title"><svg class="i"><use href="#i-dumbbell"/></svg>Zielwerte <span class="card-sub">Stand = bester Satz des letzten Trainings · Balken von Start bis Ziel</span></div>
-      <div id="kraftGoals"></div>
     </div>
     <div class="card" style="margin-bottom:16px">
       <div class="section-header">
@@ -6037,7 +6022,6 @@ function renderSportAnalytics() {
   const trained = new Set([...kraft, ...cardio, ...DB.get('schiri_spiele', [])].map(e => e.date));
   renderYearGrid('sportYear', d => trained.has(d) ? 1 : null, 'var(--accent)', n => `${n} Trainingstage`);
   populateExerciseSelect('kraftAnalyticsSelect', kraft, Object.keys(RULES.EXERCISE_GOALS));
-  renderKraftGoals(kraft);
   populateExerciseSelect('cardioAnalyticsSelect', cardio);
   renderKraftExerciseAnalytics();
   renderCardioExerciseAnalytics();
@@ -6047,27 +6031,6 @@ function renderSportAnalytics() {
 const repUnit = uebung => uebung === 'Einbeinstand (Augen offen)' ? 'Sek. je Bein' : (RULES.EXERCISE_GOALS[uebung] || {}).unit || 'Wdh.';
 const countsReps = uebung => !/^(m|Sek)/.test(repUnit(uebung)); // Meter und Sekunden ergeben weder Volumen noch 1RM
 const fmtKg = v => `${Number(v).toLocaleString('de-DE')} kg`;
-
-function renderKraftGoals(kraft) {
-  document.getElementById('kraftGoals').innerHTML = Object.entries(RULES.EXERCISE_GOALS).map(([name, g]) => {
-    const st = RULES.goalStatus(g, kraft.filter(e => e.uebung === name));
-    const load = kg => Number(kg) ? (g.hand ? '2 × ' : '') + fmtKg(kg) : (g.kg ? 'ohne Gewicht' : '');
-    const reps = (sets, n) => !n ? '' : g.unit ? `${sets ? sets + ' × ' : ''}${n} ${g.unit}` : `${sets || '—'} × ${n}`;
-    const join = (...parts) => parts.filter(Boolean).join(' · ');
-    const target = reps(g.sets, g.reps);
-    const gap = st.done ? 'Ziel erreicht ✓'
-      : st.kg ? `noch ${fmtKg(st.kg)}${g.hand ? ' je Hand' : ''}`
-      : g.kg ? `Gewicht erreicht, ${target} noch offen`
-      : `noch ${g.reps - (st.cur ? parseFloat(st.cur.wdh) || 0 : 0)} ${g.unit}`;
-    const now = st.cur ? `Jetzt ${join(load(st.cur.gewicht), reps(st.cur.saetze, st.cur.wdh))} (${fmtDate(st.cur.date)})` : 'Noch kein Eintrag';
-    const done = st.done ? ' done' : '';
-    return `<div class="goal-row">
-      <div class="goal-line"><b>${escHtml(name)}</b><span class="goal-gap${done}">${escHtml(gap)}</span></div>
-      <div class="goal-bar${done}" aria-hidden="true"><b style="width:${st.pct}%"></b></div>
-      <div class="goal-line sub"><span>${escHtml(now)}</span><span>Start ${join(load(g.start), g.startNote)} → Ziel ${join(load(g.kg), target, g.goalNote)}</span></div>
-    </div>`;
-  }).join('');
-}
 
 function renderKraftExerciseAnalytics() {
   const kraft = DB.get('sport_kraft', []);
