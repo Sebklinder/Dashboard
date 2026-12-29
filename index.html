@@ -767,6 +767,7 @@ if(QUICK) {
   /* Hintergrund steht still, solange ein Fenster offen ist (sonst scrollt iOS die Seite mit) */
   html:has(.modal-overlay.open), html:has(.modal-overlay.open) body { overflow: hidden; }
   .modal { overscroll-behavior: contain; }
+  .modal > .btn { flex-shrink: 0; } /* sonst in langen Fenstern zusammengedrückt */
   .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin: 24px -24px -24px; padding: 16px 24px; border-top: 1px solid var(--border); background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border-radius: 0 0 28px 28px; }
 
   /* Eingabe-Kacheln: Klick öffnet das jeweilige Eingabe-Modal */
@@ -6482,10 +6483,11 @@ const SESSION_TYPES = {
 };
 // Feste Trainingsvorlagen (Push/Pull/Legs) aus den bestehenden Kraft-Übungen –
 // laden die Übungszeilen vor; die zuletzt genutzten Werte stehen hellgrau als Platzhalter darin.
+const KRAFT_TEMPLATE_ALL = ['Farmers Walk','Ausfallschritte','Step-ups','Einbeinstand (Augen zu)']; // am Ende jeder Vorlage
 const KRAFT_TEMPLATES = {
-  push: { label: 'Push-Day', exercises: ['Butterfly','Bankdrücken','Schrägbankdrücken','Trizepsdrücken','Seitheben','Schulterdrücken'] },
-  pull: { label: 'Pull-Day', exercises: ['Lattziehen','Rudern Kabel','Langhantelrudern','T-Bar Rudern','Bizepscurls','Überzieher','Hyperextensions'] },
-  legs: { label: 'Leg-Day', exercises: ['Beinpress','Kniebeuge','RDLs','Kreuzheben','Hyperextensions'] },
+  push: { label: 'Push-Day', exercises: ['Butterfly','Bankdrücken','Schrägbankdrücken','Trizepsdrücken','Seitheben','Schulterdrücken',...KRAFT_TEMPLATE_ALL] },
+  pull: { label: 'Pull-Day', exercises: ['Lattziehen','Rudern Kabel','Langhantelrudern','T-Bar Rudern','Bizepscurls','Überzieher','Hyperextensions',...KRAFT_TEMPLATE_ALL] },
+  legs: { label: 'Leg-Day', exercises: ['Beinpress','Kniebeuge','RDLs','Kreuzheben','Hyperextensions','Wadenheben',...KRAFT_TEMPLATE_ALL] },
 };
 
 async function startKraftTemplate(key) {
