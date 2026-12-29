@@ -1488,7 +1488,7 @@ if(QUICK) {
 
   <div class="overview-bottom" style="margin-bottom:16px">
     <div class="card kpi-card">
-      <div class="card-title"><svg class="i"><use href="#i-steps"/></svg>Schritte<button type="button" class="card-link" onclick="openAnalytics('health')" aria-label="Schritte-Verlauf öffnen">Verlauf<svg class="i"><use href="#i-chevron"/></svg></button><button type="button" class="icon-btn card-add" onclick="openModal('stepsModal','healthSteps')" aria-label="Schritte eintragen" title="Schritte eintragen"><svg class="i"><use href="#i-plus"/></svg></button></div>
+      <div class="card-title"><svg class="i"><use href="#i-steps"/></svg>Schritte<button type="button" class="card-link" onclick="openAnalytics('health')" aria-label="Schritte-Verlauf öffnen">Verlauf<svg class="i"><use href="#i-chevron"/></svg></button><button type="button" class="icon-btn card-add" onclick="openModal('stepsModal','healthSteps')" aria-label="Bewegung eintragen" title="Bewegung eintragen"><svg class="i"><use href="#i-plus"/></svg></button></div>
       <div class="stat mini">
         <div class="stat-value" id="statSteps">—</div>
           <div class="stat-sub" id="statSteps7"></div>
@@ -1578,7 +1578,7 @@ if(QUICK) {
 
   <div class="entry-tiles">
     <div class="entry-tile" onclick="openModal('sleepModal','healthSleepH')"><span class="entry-tile-icon tone-indigo"><svg class="i"><use href="#i-bed"/></svg></span><span class="entry-tile-label">Schlaf</span></div>
-    <div class="entry-tile" onclick="openModal('stepsModal','healthSteps')"><span class="entry-tile-icon tone-green"><svg class="i"><use href="#i-steps"/></svg></span><span class="entry-tile-label">Schritte</span></div>
+    <div class="entry-tile" onclick="openModal('stepsModal','healthSteps')"><span class="entry-tile-icon tone-green"><svg class="i"><use href="#i-steps"/></svg></span><span class="entry-tile-label">Bewegung</span></div>
     <div class="entry-tile" onclick="openModal('meditModal','healthMedit')"><span class="entry-tile-icon tone-green"><svg class="i"><use href="#i-leaf"/></svg></span><span class="entry-tile-label">Meditation</span></div>
     <div class="entry-tile" onclick="openModal('bpModal','healthBpSys')"><span class="entry-tile-icon tone-red"><svg class="i"><use href="#i-steth"/></svg></span><span class="entry-tile-label">Blutdruck</span></div>
     <div class="entry-tile" onclick="openModal('hrvModal','healthRhr')"><span class="entry-tile-icon tone-red"><svg class="i"><use href="#i-activity"/></svg></span><span class="entry-tile-label">Puls &amp; HRV</span></div>
@@ -2413,15 +2413,16 @@ if(QUICK) {
 
 <div class="modal-overlay" id="stepsModal">
   <div class="modal">
-    <div class="modal-title"><span class="modal-icon"><svg class="i"><use href="#i-steps"/></svg></span>Schritte – Neuer Eintrag</div>
+    <div class="modal-title"><span class="modal-icon"><svg class="i"><use href="#i-steps"/></svg></span>Bewegung – Neuer Eintrag</div>
     <div class="form-group">
       <label class="form-label">Datum</label>
       <input type="date" class="form-input" id="stepsDate">
     </div>
     <div class="form-group">
       <label class="form-label">Schritte</label>
-      <input type="number" min="0" class="form-input" id="healthSteps" required placeholder="12000">
+      <input type="number" min="0" class="form-input" id="healthSteps" placeholder="12000">
     </div>
+    <label class="prof-check prof-check-inline" style="margin-bottom:16px"><input type="checkbox" id="healthOutside"><span>Draußen unterwegs</span></label>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('stepsModal')">Abbrechen</button>
       <button class="btn btn-primary" onclick="saveSteps()">Speichern</button>
@@ -3191,10 +3192,10 @@ function balanceWheel(w) {
   const mob = DB.get('sport_mobility', []).filter(inWeek), mobMin = mob.reduce((s, e) => s + (parseFloat(e.min) || 0), 0);
   const count = (...lists) => new Set(lists.flat().map(e => e.date)).size;
   const medit = DB.get('health', []).filter(d => inWeek(d) && parseFloat(d.medit) > 0);
-  // Nur Social/Draußen angetippt ist noch kein Tages-Check
+  // Nur Social angetippt ist noch kein Tages-Check
   const checks = journal.filter(e => CHECK_FIELDS.some(f => e[f.id] && !CHECK_DAILY.includes(f)));
   const mental = count(medit, checks), social = count(journal.filter(e => e.social));
-  const outside = count(journal.filter(e => e.outside), DB.get('sport_cardio', []).filter(e => inWeek(e) && /draußen|wander|spazier/i.test(e.uebung)));
+  const outside = count(DB.get('health', []).filter(d => inWeek(d) && d.outside), DB.get('sport_cardio', []).filter(e => inWeek(e) && /draußen|wander|spazier/i.test(e.uebung)));
   const days = n => `${n} ${n === 1 ? 'Tag' : 'Tage'}`, sess = (min, n) => n ? `${fmtDur(min)} · ${n}×` : '';
   // Ernährung: je Tag ein Punkt fürs Kalorienziel und einer für volle Daily Dozen; nur erfasst zählt minimal
   const food = w.kcalIn + (w.ddN ? w.dd * w.ddN / 100 : 0) || (w.kcalN ? 0.1 : 0);
@@ -5213,7 +5214,7 @@ function renderHealth() {
   // Table
   const tbody = document.getElementById('healthTable');
   // Gewicht/Kalorien gehören jetzt zu Ernährung → Tage nur mit diesen Werten hier ausblenden
-  const VITAL_KEYS = ['bpSys','rhr','hrv','temp','steps','medit','sleepMin','deepMin','remMin','sick','meds','note'];
+  const VITAL_KEYS = ['bpSys','rhr','hrv','temp','steps','outside','medit','sleepMin','deepMin','remMin','sick','meds','note'];
   const rows = [...data].filter(d => VITAL_KEYS.some(k => d[k])).reverse().slice(0,20);
   // Einzelwert-Zelle: Klick löscht genau diesen Wert
   const cell = (date, field, html) => `<span class="cell-val" title="Wert löschen" onclick="deleteHealthValue('${date}','${field}')">${html}</span>`;
@@ -5223,7 +5224,7 @@ function renderHealth() {
     <td>${d.rhr ? cell(d.date,'rhr',d.rhr) : '—'}</td>
     <td>${d.hrv ? cell(d.date,'hrv',d.hrv + ' ms') : '—'}</td>
     <td>${d.temp ? cell(d.date,'temp',`<span style="color:${parseFloat(d.temp)>=38 ? 'var(--red)' : 'inherit'}">${d.temp}°</span>`) : '—'}</td>
-    <td>${d.steps ? cell(d.date,'steps',d.steps) : '—'}</td>
+    <td>${[d.steps && cell(d.date,'steps',d.steps), d.outside && cell(d.date,'outside','draußen')].filter(Boolean).join('<br>') || '—'}</td>
     <td>${d.medit ? cell(d.date,'medit',d.medit + ' min') : '—'}</td>
     <td>${d.sleepMin ? cell(d.date,'sleepMin',fmtMin(d.sleepMin)) : '—'}</td>
     <td>${d.deepMin ? cell(d.date,'deepMin',fmtMin(d.deepMin)) : '—'}</td>
@@ -5250,6 +5251,7 @@ const HEALTH_FIELDS = {
   hrv:      { label: 'HRV',           keys: ['hrv'] },
   temp:     { label: 'Temperatur',    keys: ['temp'] },
   steps:    { label: 'Schritte',      keys: ['steps'] },
+  outside:  { label: 'Draußen',       keys: ['outside'] },
   kcal:     { label: 'Kalorien',      keys: ['kcal'] },
   medit:    { label: 'Meditation',    keys: ['medit'] },
   sleepMin: { label: 'Schlaf gesamt', keys: ['sleepMin'] },
@@ -5382,12 +5384,15 @@ function openQuickLinks() {
 
 function saveSteps() {
   const date = document.getElementById('stepsDate').value || today();
-  const entry = saveHealthEntry(date, { steps: document.getElementById('healthSteps').value });
+  const steps = document.getElementById('healthSteps').value, outside = document.getElementById('healthOutside').checked;
+  if(!steps && !outside) { toast('Bitte Schritte eingeben oder „Draußen“ anklicken!'); return; }
+  const entry = saveHealthEntry(date, { steps, outside: outside || '' });
   document.getElementById('healthSteps').value = '';
+  document.getElementById('healthOutside').checked = false;
   if(entry.steps) checkStepsHabit(date, parseInt(entry.steps));
   renderHealth();
   closeModal('stepsModal');
-  toast('Schritte gespeichert ✓');
+  toast('Bewegung gespeichert ✓');
 }
 
 function saveBp() {
@@ -5612,7 +5617,7 @@ function syncKcalHabitFromNutrition() {
 
 function exportHealth() {
   const data = DB.get('health', []);
-  const csv = ['Datum,Gewicht,BP sys,BP dia,Ruhepuls (bpm),HRV (ms),Temperatur (°C),Schritte,Kalorien (kcal),Meditation (min),Schlaf gesamt (min),Tiefschlaf (min),REM (min),Krankheit,Medikamente,Notiz'].concat(data.map(d=>`${d.date},${d.weight||''},${d.bpSys||''},${d.bpDia||''},${d.rhr||''},${d.hrv||''},${d.temp||''},${d.steps||''},${d.kcal||''},${d.medit||''},${d.sleepMin||''},${d.deepMin||''},${d.remMin||''},"${d.sick||''}","${d.meds||''}","${d.note||''}"`)).join('\n');
+  const csv = ['Datum,Gewicht,BP sys,BP dia,Ruhepuls (bpm),HRV (ms),Temperatur (°C),Schritte,Kalorien (kcal),Meditation (min),Schlaf gesamt (min),Tiefschlaf (min),REM (min),Krankheit,Medikamente,Notiz,Draußen'].concat(data.map(d=>`${d.date},${d.weight||''},${d.bpSys||''},${d.bpDia||''},${d.rhr||''},${d.hrv||''},${d.temp||''},${d.steps||''},${d.kcal||''},${d.medit||''},${d.sleepMin||''},${d.deepMin||''},${d.remMin||''},"${d.sick||''}","${d.meds||''}","${d.note||''}",${d.outside?'ja':''}`)).join('\n');
   download('gesundheitsdaten.csv', 'text/csv', csv);
 }
 
@@ -5634,7 +5639,6 @@ const CHECK_RATINGS = [
 // Zum Antippen, zählt in der Spinnenmatrix des Wochenrückblicks
 const CHECK_DAILY = [
   { id: 'social', label: 'Social' },
-  { id: 'outside', label: 'Draußen' },
 ];
 // Fragen des alten Journals – nur noch zur Anzeige älterer Einträge
 const JOURNAL_QUESTIONS = [
