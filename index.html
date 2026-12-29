@@ -1715,6 +1715,7 @@ if(QUICK) {
     <div class="entry-tile" onclick="startKraftTemplate('push')"><span class="entry-tile-icon tone-indigo"><svg class="i"><use href="#i-dumbbell"/></svg></span><span class="entry-tile-label">Push-Day</span></div>
     <div class="entry-tile" onclick="startKraftTemplate('pull')"><span class="entry-tile-icon tone-cyan"><svg class="i"><use href="#i-dumbbell"/></svg></span><span class="entry-tile-label">Pull-Day</span></div>
     <div class="entry-tile" onclick="startKraftTemplate('legs')"><span class="entry-tile-icon tone-green"><svg class="i"><use href="#i-dumbbell"/></svg></span><span class="entry-tile-label">Leg-Day</span></div>
+    <div class="entry-tile" onclick="startKraftTemplate('core')"><span class="entry-tile-icon tone-amber"><svg class="i"><use href="#i-dumbbell"/></svg></span><span class="entry-tile-label">Core-Workout</span></div>
   </div>
 
   <!-- Sport-Verlauf: Kraft, Ausdauer, Sauna und Mobility in einer Liste, neueste Einheit oben -->
@@ -6189,8 +6190,17 @@ function renderSportAnalytics() {
   renderCardioExerciseAnalytics();
 }
 
-// Einheit des Felds „Wdh.“: Farmers Walk in Metern, Einbeinstand in Sekunden
-const repUnit = uebung => uebung === 'Einbeinstand (Augen offen)' ? 'Sek. je Bein' : (RULES.EXERCISE_GOALS[uebung] || {}).unit || 'Wdh.';
+// Core-Workout: Übung → [Einheit des Felds „Wdh.“, Richtwert je Satz als Platzhalter]
+const CORE_EXERCISES = {
+  'Dead Bug': ['je Seite', 8],
+  'Plank': ['Sek.', 45],
+  'Seitplank Bein anziehen': ['je Seite', 8], // unteres Bein
+  'Russian Twist': ['je Seite', 12],
+  'Beinheben': ['Wdh.', 10],
+  'Bird Dog': ['je Seite', 8],
+};
+// Einheit des Felds „Wdh.“: Farmers Walk in Metern, Einbeinstand und Plank in Sekunden
+const repUnit = uebung => uebung === 'Einbeinstand (Augen offen)' ? 'Sek. je Bein' : CORE_EXERCISES[uebung]?.[0] || (RULES.EXERCISE_GOALS[uebung] || {}).unit || 'Wdh.';
 const countsReps = uebung => !/^(m|Sek)/.test(repUnit(uebung)); // Meter und Sekunden ergeben weder Volumen noch 1RM
 const fmtKg = v => `${Number(v).toLocaleString('de-DE')} kg`;
 
@@ -6198,7 +6208,7 @@ function renderKraftExerciseAnalytics() {
   const kraft = DB.get('sport_kraft', []);
   const uebung = document.getElementById('kraftAnalyticsSelect').value;
   const goal = RULES.EXERCISE_GOALS[uebung];
-  const byReps = repUnit(uebung).startsWith('Sek'); // Einbeinstand: Verlauf in Sekunden statt Gewicht
+  const byReps = repUnit(uebung).startsWith('Sek'); // Einbeinstand, Plank: Verlauf in Sekunden statt Gewicht
   const entries = kraft.filter(e=>e.uebung===uebung && (e.gewicht || ((byReps || (goal && !goal.start)) && e.wdh))).sort((a,b)=>a.date.localeCompare(b.date));
 
   if(charts.kw) charts.kw.destroy();
@@ -6213,12 +6223,12 @@ function renderKraftExerciseAnalytics() {
   const has1rm = countsReps(uebung);
   const est1rms = entries.map((e, i) => has1rm && e.wdh ? weights[i]*(1+parseInt(e.wdh)/30) : weights[i]);
   const goalValue = goal && (goal.kg || goal.reps);
-  document.getElementById('kraftChartCaption').textContent = byReps ? 'Sekunden je Bein' : has1rm ? 'Top-Gewicht & geschätztes 1RM' : 'Top-Gewicht';
+  document.getElementById('kraftChartCaption').textContent = byReps ? repUnit(uebung).replace('Sek.', 'Sekunden') : has1rm ? 'Top-Gewicht & geschätztes 1RM' : 'Top-Gewicht';
 
   charts.kw = new Chart(document.getElementById('chartKraftWeight'), {
     type:'line',
     data:{ labels, datasets:[
-      { label: byReps ? 'Sekunden je Bein' : 'Top-Gewicht (kg)', data:weights, ...lineDs('accent'), fill:true },
+      { label: byReps ? repUnit(uebung).replace('Sek.', 'Sekunden') : 'Top-Gewicht (kg)', data:weights, ...lineDs('accent'), fill:true },
       ...(has1rm ? [{ label:'Geschätztes 1RM (kg)', data:est1rms, ...lineDs('accent2'), borderDash:[5,3] }] : []),
       ...(goal ? [refDs(byReps ? `Ziel ${goalValue} Sek.` : `Ziel ${fmtKg(goalValue)}`, labels.map(() => goalValue), 'green')] : []),
       trendDs(est1rms),
@@ -6284,7 +6294,7 @@ function fmtMinSec(totalMin) {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 }
 
-const DEFAULT_KRAFT_EXERCISES = ['Bankdrücken','Schrägbankdrücken','Butterfly','Trizepsdrücken','Bizepscurls','Preacher Curls','Schulterdrücken','Seitheben','Rudern Kabel','Langhantelrudern','Kurzhantel Rudern','T-Bar Rudern','Lattziehen','Überzieher','Duales Lattziehen','Hyperextensions','RDLs','Kreuzheben','Kniebeuge','Beinpress','Beinstrecker','Beinbeuger','Wadenheben','Bauchpresse','Kettlebell','Wallballs','Schlichten ziehen','Schlichten schieben','Farmers Walk','Farmers Carry','Step-ups','Ausfallschritte','Einbeinstand (Augen offen)','Einbeinstand (Augen zu)'];
+const DEFAULT_KRAFT_EXERCISES = ['Bankdrücken','Schrägbankdrücken','Butterfly','Trizepsdrücken','Bizepscurls','Preacher Curls','Schulterdrücken','Seitheben','Rudern Kabel','Langhantelrudern','Kurzhantel Rudern','T-Bar Rudern','Lattziehen','Überzieher','Duales Lattziehen','Hyperextensions','RDLs','Kreuzheben','Kniebeuge','Beinpress','Beinstrecker','Beinbeuger','Wadenheben','Bauchpresse','Kettlebell','Wallballs','Schlichten ziehen','Schlichten schieben','Farmers Walk','Farmers Carry','Step-ups','Ausfallschritte','Einbeinstand (Augen offen)','Einbeinstand (Augen zu)',...Object.keys(CORE_EXERCISES)];
 const DEFAULT_CARDIO_EXERCISES = ['Joggen Laufband','Joggen draußen','Basketball','SkiErg','RuderErg','AirBike','Wandern','Radfahren drinnen','Radfahren draußen'];
 
 // Merkt sich neu eingegebene Übungen, damit sie künftig im Dropdown vorgeschlagen werden.
@@ -6481,13 +6491,14 @@ const SESSION_TYPES = {
     ],
   },
 };
-// Feste Trainingsvorlagen (Push/Pull/Legs) aus den bestehenden Kraft-Übungen –
+// Feste Trainingsvorlagen (Push/Pull/Legs/Core) aus den bestehenden Kraft-Übungen –
 // laden die Übungszeilen vor; die zuletzt genutzten Werte stehen hellgrau als Platzhalter darin.
-const KRAFT_TEMPLATE_ALL = ['Farmers Walk','Ausfallschritte','Step-ups','Einbeinstand (Augen zu)']; // am Ende jeder Vorlage
+const KRAFT_TEMPLATE_ALL = ['Farmers Walk','Ausfallschritte','Step-ups','Einbeinstand (Augen zu)']; // am Ende von Push, Pull und Legs
 const KRAFT_TEMPLATES = {
   push: { label: 'Push-Day', exercises: ['Butterfly','Bankdrücken','Schrägbankdrücken','Trizepsdrücken','Seitheben','Schulterdrücken',...KRAFT_TEMPLATE_ALL] },
   pull: { label: 'Pull-Day', exercises: ['Lattziehen','Rudern Kabel','Langhantelrudern','T-Bar Rudern','Bizepscurls','Überzieher','Hyperextensions',...KRAFT_TEMPLATE_ALL] },
   legs: { label: 'Leg-Day', exercises: ['Beinpress','Kniebeuge','RDLs','Kreuzheben','Hyperextensions','Wadenheben',...KRAFT_TEMPLATE_ALL] },
+  core: { label: 'Core-Workout', exercises: Object.keys(CORE_EXERCISES) },
 };
 
 async function startKraftTemplate(key) {
@@ -6498,7 +6509,7 @@ async function startKraftTemplate(key) {
   const dauer = document.getElementById('kraftDauer').value;
   if(filled || dauer) {
     const what = [filled ? `${filled} Wert${filled === 1 ? '' : 'e'}` : '', dauer ? `${dauer} min Trainingszeit` : ''].filter(Boolean).join(' und ');
-    if(!await confirmDelete('Angefangenes Training ersetzen?', `Du hast schon ein Krafttraining angefangen (${what} eingetragen). Wenn du den ${tpl.label} startest, wird diese Eingabe gelöscht.`, `${tpl.label} starten`, 'Angefangenes fortsetzen')) { openModal('kraftModal'); return; }
+    if(!await confirmDelete('Angefangenes Training ersetzen?', `Du hast schon ein Krafttraining angefangen (${what} eingetragen). Wenn du „${tpl.label}“ startest, wird diese Eingabe gelöscht.`, `${tpl.label} starten`, 'Angefangenes fortsetzen')) { openModal('kraftModal'); return; }
   }
   discardSessionDraft('kraft');
   sessionRows.kraft = tpl.exercises.map(uebung => ({ ...SESSION_TYPES.kraft.emptyRow(), uebung }));
@@ -6614,7 +6625,7 @@ function lastHint(type, uebung) {
     ? [last.gewicht ? `${fmtDec(last.gewicht, last.gewicht % 1 ? 1 : 0)} kg` : '', last.saetze && last.wdh ? `${last.saetze} × ${last.wdh}${repUnit(uebung) === 'Wdh.' ? '' : ' ' + repUnit(uebung)}` : (last.saetze ? `${last.saetze} Sätze` : last.wdh ? `${last.wdh} ${repUnit(uebung)}` : '')]
     : [last.min ? `${last.min} min` : '', last.km ? `${fmtDec(last.km)} km` : ''];
   // 3 Sätze à 10 Wdh. geschafft → mehr Gewicht; beim Bearbeiten alter Einheiten kein Hinweis
-  const increase = type === 'kraft' && !editingSession.kraft && countsReps(uebung) && last.saetze >= 3 && last.wdh >= 10;
+  const increase = type === 'kraft' && !editingSession.kraft && countsReps(uebung) && (last.gewicht || !CORE_EXERCISES[uebung]) && last.saetze >= 3 && last.wdh >= 10;
   return `<div class="last-hint">Zuletzt ${fmtDate(last.date)}: ${escHtml(vals.filter(Boolean).join(' · '))}</div>`
     + (increase ? `<div class="last-hint increase-hint"><svg class="i"><use href="#i-up"/></svg>${escHtml(last.saetze)} × ${escHtml(last.wdh)} geschafft – heute kannst du das Gewicht steigern</div>` : '');
 }
@@ -6644,10 +6655,12 @@ function groupSessions(entries) {
 function fieldLabel(f, uebung) {
   const g = RULES.EXERCISE_GOALS[uebung];
   if(f.key === 'gewicht' && g && g.hand) return 'kg je Hand';
-  if(f.key === 'wdh') return ({ m: 'Strecke (m)', 'je Bein': 'Wdh. je Bein' })[repUnit(uebung)] || repUnit(uebung);
+  if(f.key === 'wdh') return ({ m: 'Strecke (m)', 'je Bein': 'Wdh. je Bein', 'je Seite': 'Wdh. je Seite' })[repUnit(uebung)] || repUnit(uebung);
   return f.label;
 }
 
+// Core-Übungen gehen meist ohne Gewicht: Strich statt „80“, dazu der Richtwert
+const corePh = (uebung, key) => CORE_EXERCISES[uebung] && ({ gewicht: '–', wdh: CORE_EXERCISES[uebung][1] })[key];
 function renderSessionRows(type) {
   const cfg = SESSION_TYPES[type];
   const wrap = document.getElementById(cfg.rowsEl);
@@ -6671,7 +6684,7 @@ function renderSessionRows(type) {
     </div>
     ${r.custom ? `<input type="text" class="form-input" placeholder="Name der neuen Übung" value="${escAttr(r.uebung)}" oninput="setSessionRow('${type}',${i},'uebung',this.value)" style="margin-bottom:8px">` : ''}
     <div class="form-row-3" style="grid-template-columns:repeat(${cfg.fields.length},1fr)">
-      ${cfg.fields.map(f => `<div class="form-group"><label class="form-label">${fieldLabel(f, r.uebung)}</label><input type="${f.type}"${f.step?` step="${f.step}"`:''}${f.pattern?` pattern="${f.pattern}"`:''} class="form-input" placeholder="${escAttr((last && last[f.key]) || f.ph)}" value="${escAttr(r[f.key] || '')}" oninput="setSessionRow('${type}',${i},'${f.key}',this.value)"></div>`).join('')}
+      ${cfg.fields.map(f => `<div class="form-group"><label class="form-label">${fieldLabel(f, r.uebung)}</label><input type="${f.type}"${f.step?` step="${f.step}"`:''}${f.pattern?` pattern="${f.pattern}"`:''} class="form-input" placeholder="${escAttr((last && last[f.key]) || corePh(r.uebung, f.key) || f.ph)}" value="${escAttr(r[f.key] || '')}" oninput="setSessionRow('${type}',${i},'${f.key}',this.value)"></div>`).join('')}
     </div>
     ${lastHint(type, r.uebung)}
   </div>`;
