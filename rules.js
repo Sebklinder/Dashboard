@@ -17,6 +17,8 @@ globalThis.RULES = {
     'Ausfallschritte': { start: 0, kg: 12.5, reps: 8, unit: 'je Bein', hand: true },
     'Einbeinstand (Augen zu)': { reps: 30, unit: 'Sek. je Bein' },
   },
+  // Punkte 0–10 für die Spinnenmatrix: 10 erst bei erreichtem Ziel, 0 nur bei „gar nicht“ (1e-9 gegen Rundungsfehler)
+  points10: (v, goal) => v > 0 ? Math.min(10, Math.max(1, Math.floor(v * 10 / goal + 1e-9))) : 0,
   // Dauer-Eingaben in Dezimalminuten – "mm:ss" oder reine Minutenzahl (Alt-Einträge); leer/ungültig = null
   parseDur(v) {
     if (v === undefined || v === null || v === '') return null;

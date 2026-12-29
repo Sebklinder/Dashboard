@@ -318,6 +318,13 @@ if(QUICK) {
   .wr-flag.alert { background: var(--red-soft); } .wr-flag.alert .i, .wr-flag.alert b { color: var(--red); }
   .wr-flag.good { background: var(--green-soft); } .wr-flag.good .i { color: var(--green); }
   /* Kennzahl-Kacheln: Farbe am linken Rand + Bewertungspille, damit es nicht nur über Farbe läuft */
+  .wr-wheel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 24px; align-items: center; }
+  .wr-wheel-chart { position: relative; height: 320px; min-width: 0; }
+  .wr-wheel ul { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+  .wr-wheel li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 0; }
+  .wr-wheel li + li { border-top: 1px solid color-mix(in srgb, var(--border) 50%, transparent); }
+  .wr-wheel li b { font-variant-numeric: tabular-nums; }
+  @media (max-width: 600px) { .wr-wheel { grid-template-columns: minmax(0, 1fr); } .wr-wheel-chart { height: 290px; } }
   .wr-tiles-head { margin: 4px 0 8px; }
   .wr-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
   .wr-tile { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px; border-radius: var(--radius-sm); background: var(--surface2); border: 1px solid var(--border); border-top: 3px solid var(--border-strong); }
@@ -1441,7 +1448,7 @@ if(QUICK) {
       </div>
     </div>
     <div id="weekReviewBody"></div>
-    <details class="card-foot"><summary><svg class="i"><use href="#i-info"/></svg>So wird gerechnet</summary>Mittelwerte der Woche (Mo–So) im Vergleich zur Woche davor. Training: Kraft, Ausdauer und Schiedsrichter-Einsätze. Sprachtrainer: Wochenziel = an 5 Tagen je 20 Antworten. Alkohol: 1 Glas ≈ 10 g. Linie neben dem Namen = Verlauf der letzten 8 Wochen. Medizinischer Check: Blutdruck-Grenzwert für Heimmessung 135/85, Ruhepuls und HRV gegen deinen eigenen Normalwert der 4 Wochen davor.</details>
+    <details class="card-foot"><summary><svg class="i"><use href="#i-info"/></svg>So wird gerechnet</summary>Spinnenmatrix: 10 Punkte gibt es für Kalorienziel und volle Daily Dozen an 7 Tagen, je 120 min Kraft und Cardio, 60 min Mobility, 7 Tage mit Meditation oder Tages-Check, 3 Tage Social, Ø 7:30 h Schlaf, 3 Tage draußen und 2× Sauna. Einmal gemacht zählt mindestens 1 Punkt. Kennzahlen: Mittelwerte der Woche (Mo–So) im Vergleich zur Woche davor. Training: Kraft, Ausdauer und Schiedsrichter-Einsätze. Sprachtrainer: Wochenziel = an 5 Tagen je 20 Antworten. Alkohol: 1 Glas ≈ 10 g. Linie neben dem Namen = Verlauf der letzten 8 Wochen. Medizinischer Check: Blutdruck-Grenzwert für Heimmessung 135/85, Ruhepuls und HRV gegen deinen eigenen Normalwert der 4 Wochen davor.</details>
   </div>
 
   <div class="overview-groups" style="margin-bottom:16px">
@@ -1657,6 +1664,10 @@ if(QUICK) {
 
       <div class="check-sec"><svg class="i"><use href="#i-moon"/></svg>Abends</div>
       <div class="form-group">
+        <div class="form-label" id="checkDailyLabel">Heute dabei</div>
+        <div class="season-chips" id="checkDaily" role="group" aria-labelledby="checkDailyLabel" style="margin-bottom:0"></div>
+      </div>
+      <div class="form-group">
         <label class="form-label" for="checkGood">Was lief heute gut – und warum?</label>
         <textarea class="form-input" id="checkGood" rows="2" placeholder="z. B. Training durchgezogen, weil ich es fest eingeplant hatte" oninput="queueCheckSave()"></textarea>
       </div>
@@ -1695,6 +1706,7 @@ if(QUICK) {
     <div class="entry-tile" onclick="openModal('kraftModal')"><span class="entry-tile-icon tone-indigo"><svg class="i"><use href="#i-dumbbell"/></svg></span><span class="entry-tile-label">Krafttraining</span></div>
     <div class="entry-tile" onclick="openModal('cardioModal')"><span class="entry-tile-icon tone-red"><svg class="i"><use href="#i-activity"/></svg></span><span class="entry-tile-label">Ausdauer</span></div>
     <div class="entry-tile" onclick="openModal('saunaModal','saunaMin')"><span class="entry-tile-icon tone-amber"><svg class="i"><use href="#i-flame"/></svg></span><span class="entry-tile-label">Sauna</span></div>
+    <div class="entry-tile" onclick="openModal('mobilityModal','mobilityMin')"><span class="entry-tile-icon tone-green"><svg class="i"><use href="#i-leaf"/></svg></span><span class="entry-tile-label">Mobility</span></div>
   </div>
 
   <div class="table-hint" style="margin-bottom:8px">Trainingsvorlagen – Übungen sind vorausgewählt, nur noch Gewicht/Sätze/Wdh. eintragen.</div>
@@ -1704,7 +1716,7 @@ if(QUICK) {
     <div class="entry-tile" onclick="startKraftTemplate('legs')"><span class="entry-tile-icon tone-green"><svg class="i"><use href="#i-dumbbell"/></svg></span><span class="entry-tile-label">Leg-Day</span></div>
   </div>
 
-  <!-- Sport-Verlauf: Kraft, Ausdauer und Sauna in einer Liste, neueste Einheit oben -->
+  <!-- Sport-Verlauf: Kraft, Ausdauer, Sauna und Mobility in einer Liste, neueste Einheit oben -->
   <div class="card">
     <div class="section-header games-head">
       <span class="card-title"><svg class="i"><use href="#i-list"/></svg>Verlauf <span class="card-sub" id="sportLogSub"></span></span>
@@ -2612,6 +2624,26 @@ if(QUICK) {
   </div>
 </div>
 
+<div class="modal-overlay" id="mobilityModal">
+  <div class="modal">
+    <div class="modal-title"><span class="modal-icon"><svg class="i"><use href="#i-leaf"/></svg></span>Mobility – Neuer Eintrag</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="mobilityDate">Datum</label>
+        <input type="date" class="form-input" id="mobilityDate">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="mobilityMin">Minuten</label>
+        <input type="number" min="1" inputmode="numeric" class="form-input" id="mobilityMin" placeholder="20">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('mobilityModal')">Abbrechen</button>
+      <button class="btn btn-primary" onclick="saveMobility()">Speichern</button>
+    </div>
+  </div>
+</div>
+
 <!-- Wochenrückblick: Einheiten einer Trainings-Kachel -->
 <div class="modal-overlay" id="wrUnitsModal" role="dialog" aria-modal="true" aria-labelledby="wrUnitsTitle">
   <div class="modal">
@@ -3152,6 +3184,43 @@ function weekStats(from) {
   };
 }
 
+// Spinnenmatrix: neun Bereiche der Woche mit 0–10 Punkten. Einmal gemacht = mindestens 1 Punkt (RULES.points10).
+function balanceWheel(w) {
+  const inWeek = e => e.date >= w.from && e.date <= w.to;
+  const journal = DB.get('journal', []).filter(inWeek), t = w.training;
+  const mob = DB.get('sport_mobility', []).filter(inWeek), mobMin = mob.reduce((s, e) => s + (parseFloat(e.min) || 0), 0);
+  const count = (...lists) => new Set(lists.flat().map(e => e.date)).size;
+  const medit = DB.get('health', []).filter(d => inWeek(d) && parseFloat(d.medit) > 0);
+  // Nur Social/Draußen angetippt ist noch kein Tages-Check
+  const checks = journal.filter(e => CHECK_FIELDS.some(f => e[f.id] && !CHECK_DAILY.includes(f)));
+  const mental = count(medit, checks), social = count(journal.filter(e => e.social));
+  const outside = count(journal.filter(e => e.outside), DB.get('sport_cardio', []).filter(e => inWeek(e) && /draußen|wander|spazier/i.test(e.uebung)));
+  const days = n => `${n} ${n === 1 ? 'Tag' : 'Tage'}`, sess = (min, n) => n ? `${fmtDur(min)} · ${n}×` : '';
+  // Ernährung: je Tag ein Punkt fürs Kalorienziel und einer für volle Daily Dozen; nur erfasst zählt minimal
+  const food = w.kcalIn + (w.ddN ? w.dd * w.ddN / 100 : 0) || (w.kcalN ? 0.1 : 0);
+  // [Bereich, Wert, Wert für 10 Punkte, Anzeige]; Einheiten ohne Dauer zählen über ihre Anzahl
+  return [
+    ['Ernährung', food, 14, [w.kcalN && `kcal-Ziel an ${days(w.kcalIn).replace('Tage', 'Tagen')}`, w.ddN && `Daily Dozen Ø ${Math.round(w.dd)} %`].filter(Boolean).join(' · ')],
+    ['Krafttraining', t.kraft || t.kraftSessions, TRAINING_GOALS.kraft, sess(t.kraft, t.kraftSessions)],
+    ['Cardio', t.cardio || t.cardioSessions, TRAINING_GOALS.cardio, sess(t.cardio, t.cardioSessions)],
+    ['Mobility', mobMin, 60, sess(mobMin, mob.length)],
+    ['Mental Health', mental, 7, mental ? days(mental) : ''],
+    ['Social', social, 3, social ? days(social) : ''],
+    ['Schlaf', w.sleep, 450, w.sleepN ? `Ø ${minToHM(w.sleep)} h` : ''],
+    ['Draußen', outside, 3, [outside && days(outside), w.stepsN && `Ø ${Math.round(w.steps).toLocaleString('de-DE')} Schritte`].filter(Boolean).join(' · ')],
+    ['Sauna', w.saunaN, 2, w.saunaN ? `${w.saunaN}×` : ''],
+  ].map(([label, v, goal, txt]) => ({ label, pts: RULES.points10(v, goal), txt: txt || 'nichts erfasst' }));
+}
+function drawBalanceWheel(wheel) {
+  charts.wheel = new Chart(document.getElementById('chartWheel'), {
+    type: 'radar',
+    data: { labels: wheel.map(a => a.label), datasets: [{ label: 'Punkte', data: wheel.map(a => a.pts), borderColor: C('accent'), backgroundColor: C('accent', .2), borderWidth: 2, fill: true, tension: 0, cubicInterpolationMode: 'default', pointRadius: 4, pointBackgroundColor: C('accent') }] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.raw} von 10 · ${wheel[c.dataIndex].txt}` } } },
+      scales: { r: { min: 0, max: 10, ticks: { stepSize: 2, display: false }, border: { dash: [] }, grid: { color: cGrid() }, angleLines: { color: cGrid() }, pointLabels: { color: C('text-2'), font: { size: 12 } } } } },
+  });
+}
+
 // Sprachtrainer-Tage (gleiches Datumsformat) aus dessen localStorage-Stand zusammenfassen
 function langWeek(from, to) {
   let st = null;
@@ -3559,8 +3628,9 @@ function renderWeekReview() {
     ].filter(r => r.rating || r.cur !== muted || r.prev !== muted);
   };
 
-  const rows = weekRows(cur, prev);
-  if(!rows.some(r => r.cur !== muted)) {
+  const rows = weekRows(cur, prev), wheel = balanceWheel(cur);
+  if(charts.wheel) { charts.wheel.destroy(); charts.wheel = null; }
+  if(!rows.some(r => r.cur !== muted) && !wheel.some(a => a.pts)) {
     document.getElementById('weekReviewBody').innerHTML = emptyState('Keine Daten in dieser Woche', 'Für diese Woche sind weder Training noch Vitalwerte erfasst.');
     return;
   }
@@ -3601,7 +3671,11 @@ function renderWeekReview() {
   const unitsOf = r => (UNITS[r.key] || []).sort((a, b) => a.date.localeCompare(b.date));
   wrUnits = { range: `KW ${isoWeek(from)} · ${dm(from)}–${dm(cur.to)}`, ...UNITS };
 
-  document.getElementById('weekReviewBody').innerHTML = lifestyleHtml(weeks, from, cur.to, { ...sc, diff: sp.of ? sc.good - sp.good : null })
+  document.getElementById('weekReviewBody').innerHTML = `<div class="wr-summary"><div class="wr-head">Spinnenmatrix KW ${isoWeek(from)} · 0 bis 10 Punkte</div><div class="wr-wheel">
+      <div class="wr-wheel-chart"><canvas id="chartWheel" role="img" aria-label="Spinnenmatrix, Werte in der Liste daneben"></canvas></div>
+      <ul>${wheel.map(a => `<li><span>${a.label}<span class="wr-sub">${a.txt}</span></span><b>${a.pts}</b></li>`).join('')}</ul>
+    </div></div>`
+    + lifestyleHtml(weeks, from, cur.to, { ...sc, diff: sp.of ? sc.good - sp.good : null })
     + (summary ? `<div class="wr-summary">${summary}</div>` : '')
     + `<div class="wr-head wr-tiles-head">Kennzahlen KW ${isoWeek(from)} · gegen Vorwoche</div>
     <div class="wr-tiles">${rows.map(r => { const u = unitsOf(r); return `<div class="wr-tile ${r.rating ? r.rating.cls.replace('rating-', 'is-') : ''}${u.length ? ' has-units' : ''}"${u.length ? ` onclick="openWrUnits('${r.key}')" aria-haspopup="dialog" aria-label="${r.key}: ${u.length} ${u.length === 1 ? 'Einheit' : 'Einheiten'} anzeigen"` : ''}>
@@ -3611,6 +3685,7 @@ function renderWeekReview() {
       <div class="wr-tile-foot"><span class="wr-tile-delta">${r.delta}</span><span>Vorwoche ${r.prev}</span></div>
     </div>`; }).join('')}</div>`
     + (insights.length ? `<div class="wr-summary wr-insights"><div class="wr-head">Zusammenhänge · letzte 8 Wochen</div>${insights.map(([k, v]) => `<div class="wr-line"><b>${k}</b><span>${v}</span></div>`).join('')}</div>` : '');
+  drawBalanceWheel(wheel);
 }
 
 // Wochenziele in Minuten (Ausdauer inkl. Schiedsrichter-Einsätze)
@@ -5556,6 +5631,11 @@ const CHECK_RATINGS = [
   { id: 'r_glueck', label: '… glücklich zu sein?', short: 'Glück' },
   { id: 'r_beziehungen', label: '… gute Beziehungen zu pflegen?', short: 'Beziehungen' },
 ];
+// Zum Antippen, zählt in der Spinnenmatrix des Wochenrückblicks
+const CHECK_DAILY = [
+  { id: 'social', label: 'Social' },
+  { id: 'outside', label: 'Draußen' },
+];
 // Fragen des alten Journals – nur noch zur Anzeige älterer Einträge
 const JOURNAL_QUESTIONS = [
   { id:'q1', label:'Was habe ich heute erreicht – was bin ich stolz auf?' },
@@ -5570,7 +5650,7 @@ const JOURNAL_QUESTIONS = [
 const CHECK_TASKS = { id: 'tasks', label: 'Weitere Aufgaben' };
 const CHECK_FOCUS_DONE = { id: 'focusDone', label: 'Wichtigstes erledigt' };
 const checkTaskList = e => (Array.isArray(e.tasks) ? e.tasks : []).map(x => typeof x === 'string' ? { t: x, d: false } : { t: String(x?.t || ''), d: !!x?.d }).filter(x => x.t);
-const CHECK_FIELDS = [...CHECK_TEXTS, CHECK_FOCUS_DONE, CHECK_TASKS, ...CHECK_RATINGS, ...JOURNAL_QUESTIONS];
+const CHECK_FIELDS = [...CHECK_TEXTS, CHECK_FOCUS_DONE, CHECK_TASKS, ...CHECK_RATINGS, ...CHECK_DAILY, ...JOURNAL_QUESTIONS];
 let checkDraft = {}, checkSaveTimer = null;
 
 const checkDate = () => document.getElementById('journalDate').value || today();
@@ -5594,6 +5674,16 @@ function loadCheck() {
   renderCheckTasks(checkTaskList(e));
   document.getElementById('checkSaved').textContent = checkDate() === today() ? 'heute' : fmtDate(checkDate());
   renderCheckRatings();
+  renderCheckDaily();
+}
+
+function renderCheckDaily() {
+  document.getElementById('checkDaily').innerHTML = CHECK_DAILY.map(f => `<button type="button" class="season-chip${checkDraft[f.id] ? ' active' : ''}" aria-pressed="${!!checkDraft[f.id]}" onclick="toggleCheckDaily('${f.id}')">${checkDraft[f.id] ? '✓ ' : ''}${f.label}</button>`).join('');
+}
+function toggleCheckDaily(id) {
+  checkDraft[id] = !checkDraft[id] || undefined;
+  renderCheckDaily();
+  saveCheck();
 }
 
 function renderCheckTasks(tasks) {
@@ -5684,7 +5774,8 @@ function renderCheckList() {
     </div>`;
   list.innerHTML = [...entries].reverse().map(e => {
     const score = checkScore(e);
-    const ratings = CHECK_RATINGS.filter(r => e[r.id]).map(r => `<span class="check-chip">${r.short} <b>${Number(e[r.id]) || '—'}</b></span>`).join('');
+    const ratings = CHECK_RATINGS.filter(r => e[r.id]).map(r => `<span class="check-chip">${r.short} <b>${Number(e[r.id]) || '—'}</b></span>`).join('')
+      + CHECK_DAILY.filter(f => e[f.id]).map(f => `<span class="check-chip">${f.label} <b>✓</b></span>`).join('');
     return `<div class="journal-entry">
       <div class="check-entry-head">
         <button type="button" class="check-entry-date" onclick="document.getElementById('journalDate').value='${jsId(e.date)}';loadCheck();document.querySelector('.check-card').scrollIntoView({behavior:'smooth'})" title="Diesen Tag bearbeiten">${fmtDate(e.date)}</button>
@@ -6202,6 +6293,7 @@ function renderSport() {
   // Datum/Trainingszeit aus einem zwischengespeicherten Entwurf übernehmen, sonst heute
   ['kraft','cardio'].forEach(type => { const d = readSessionDraft(type); document.getElementById(SESSION_TYPES[type].dateEl).value = (d.savedAt && d.date) || today(); });
   document.getElementById('saunaDate').value = today();
+  document.getElementById('mobilityDate').value = today();
   { const d = readSessionDraft('kraft'); if(d.dauer) document.getElementById('kraftDauer').value = d.dauer; }
   ['kraft','cardio'].forEach(type => { const d = readSessionDraft(type); if(d.kcal && !editingSession[type]) document.getElementById(SESSION_TYPES[type].kcalEl).value = d.kcal; });
   renderSessionRows('kraft');
@@ -6211,13 +6303,14 @@ function renderSport() {
 }
 
 // ---- Sport-Verlauf ----
-// Alle Einheiten (Kraft, Ausdauer, Sauna) in einer Liste – neueste oben, nach Monat gruppiert.
+// Alle Einheiten (Kraft, Ausdauer, Sauna, Mobility) in einer Liste – neueste oben, nach Monat gruppiert.
 // Filter nach Sportart und Suche nach Übung; eine Einheit klappt per Klick auf und zeigt ihre Übungen.
 const SPORT_LOG_STEP = 15;
 const SPORT_KINDS = {
   kraft: { n: 'Kraft', c: 'var(--accent)', icon: 'i-dumbbell' },
   cardio: { n: 'Ausdauer', c: 'var(--red)', icon: 'i-activity' },
   sauna: { n: 'Sauna', c: 'var(--yellow)', icon: 'i-flame' },
+  mobility: { n: 'Mobility', c: 'var(--green)', icon: 'i-leaf' },
 };
 let sportLogFilter = 'alle', sportLogLimit = SPORT_LOG_STEP;
 let sportLogOpen = null; // Schlüssel der aufgeklappten Einheit; null = die neueste ist offen
@@ -6231,9 +6324,10 @@ function sportSessions() {
   const kraft = groupSessions(DB.get('sport_kraft', [])).map(g => ({ ...g, kind: 'kraft' }));
   const cardio = groupSessions([...DB.get('sport_cardio', []), ...schiriCardio]).map(g => ({ ...g, kind: 'cardio', schiriId: g.items[0] && g.items[0].fromSchiri }));
   const sauna = DB.get('sport_sauna', []).map(e => ({ key: 'sauna-' + e.id, date: e.date, kind: 'sauna', id: e.id, min: e.min, temp: e.temp, items: [] }));
+  const mobility = DB.get('sport_mobility', []).map(e => ({ key: 'mobility-' + e.id, date: e.date, kind: 'mobility', id: e.id, min: e.min, items: [] }));
   // Neueste oben; am selben Tag die zuletzt angelegte zuerst (IDs sind Zeitstempel)
   const stamp = x => Number(String(x.trainingId || x.id || (x.items[0] && x.items[0].id) || '').replace(/\D/g, '')) || 0;
-  return [...kraft, ...cardio, ...sauna].sort((a, b) => b.date.localeCompare(a.date) || stamp(b) - stamp(a));
+  return [...kraft, ...cardio, ...sauna, ...mobility].sort((a, b) => b.date.localeCompare(a.date) || stamp(b) - stamp(a));
 }
 
 function setSportLogFilter(f) { sportLogFilter = f; sportLogLimit = SPORT_LOG_STEP; renderSportLog(); }
@@ -6255,7 +6349,7 @@ function renderSportLog() {
     .map(([k, n]) => `<button type="button" class="season-chip${sportLogFilter === k ? ' active' : ''}" aria-pressed="${sportLogFilter === k}" onclick="setSportLogFilter('${k}')">${n} <span class="muted">${counts[k]}</span></button>`).join('');
 
   let list = sportLogFilter === 'alle' ? all : all.filter(x => x.kind === sportLogFilter);
-  if(q) list = list.filter(x => (x.kind === 'sauna' ? 'sauna' : x.items.map(e => e.uebung).join(' ')).toLowerCase().includes(q));
+  if(q) list = list.filter(x => (x.items.length ? x.items.map(e => e.uebung).join(' ') : SPORT_KINDS[x.kind].n).toLowerCase().includes(q));
   document.getElementById('sportLogSub').textContent = list.length ? `${list.length} Einheit${list.length === 1 ? '' : 'en'}` : '';
   const more = document.getElementById('sportLogMore');
   more.hidden = list.length <= sportLogLimit;
@@ -6278,13 +6372,13 @@ function renderSportLog() {
   const row = x => {
     const kind = SPORT_KINDS[x.kind], d = new Date(x.date + 'T12:00:00');
     // Bei der Suche alle Treffer aufklappen, sonst nur die gewählte bzw. neueste Einheit
-    const open = x.kind !== 'sauna' && (q ? true : x.key === openKey);
+    const open = x.items.length > 0 && (q ? true : x.key === openKey);
     let title, meta = [], sum = '', details = '', actions = '';
-    if(x.kind === 'sauna') {
-      title = 'Sauna';
+    if(!x.items.length) { // Sauna und Mobility: nur Minuten, keine Übungen
+      title = kind.n;
       if(x.temp) meta.push(`${escHtml(x.temp)} °C`);
       sum = x.min ? `${escHtml(x.min)} min` : '—';
-      actions = `<button class="icon-btn" title="Eintrag löschen" aria-label="Sauna-Eintrag löschen" onclick="deleteSauna('${jsId(x.id)}')"><svg class="i"><use href="#i-trash"/></svg></button>`;
+      actions = `<button class="icon-btn" title="Eintrag löschen" aria-label="${kind.n}-Eintrag löschen" onclick="${x.kind === 'sauna' ? 'deleteSauna' : 'deleteMobility'}('${jsId(x.id)}')"><svg class="i"><use href="#i-trash"/></svg></button>`;
     } else {
       const names = x.items.map(e => e.uebung);
       title = names.slice(0, 3).join(', ') + (names.length > 3 ? ` +${names.length - 3}` : '');
@@ -6324,7 +6418,7 @@ function renderSportLog() {
     const main = `<div class="game-teams">${escHtml(title)}</div><div class="game-meta">${[tag, ...meta].join('<span class="dot">·</span>')}</div>`;
     return `<div class="game sport-sess${open ? ' open' : ''}" data-key="${jsId(x.key)}">
       <div class="game-date" aria-label="${fmtDate(x.date)}"><b>${d.getDate()}</b><span>${MONATE_KURZ[d.getMonth()]}</span></div>
-      ${x.kind === 'sauna' ? `<div class="game-main">${main}</div>`
+      ${!x.items.length ? `<div class="game-main">${main}</div>`
         : `<button type="button" class="game-main sport-sess-toggle" aria-expanded="${open}" onclick="toggleSportLog('${jsId(x.key)}')">${main}</button>`}
       <div class="game-side">
         <div class="game-sum">${sum}</div>
@@ -6691,6 +6785,26 @@ async function deleteSauna(id) {
   const e = DB.get('sport_sauna', []).find(x => x.id === id);
   if(!undoDelete(`Sauna-Eintrag vom ${e ? fmtDate(e.date) : ''} löschen?`, '', 'Eintrag löschen')) return;
   DB.set('sport_sauna', DB.get('sport_sauna', []).filter(e => e.id !== id));
+  renderSport();
+}
+
+function saveMobility() {
+  const min = document.getElementById('mobilityMin').value;
+  if(!(parseFloat(min) > 0)) { toast('Bitte Minuten eingeben!'); return; }
+  const data = DB.get('sport_mobility', []);
+  data.push({ id: Date.now().toString(), date: document.getElementById('mobilityDate').value || today(), min });
+  data.sort((a,b) => a.date.localeCompare(b.date));
+  DB.set('sport_mobility', data);
+  document.getElementById('mobilityMin').value = '';
+  renderSport();
+  closeModal('mobilityModal');
+  toast('Mobility-Eintrag gespeichert ✓');
+}
+
+async function deleteMobility(id) {
+  const e = DB.get('sport_mobility', []).find(x => x.id === id);
+  if(!undoDelete(`Mobility-Eintrag vom ${e ? fmtDate(e.date) : ''} löschen?`, '', 'Eintrag löschen')) return;
+  DB.set('sport_mobility', DB.get('sport_mobility', []).filter(e => e.id !== id));
   renderSport();
 }
 
@@ -7418,6 +7532,7 @@ function exportAll() {
     sport_kraft: DB.get('sport_kraft', []),
     sport_cardio: DB.get('sport_cardio', []),
     sport_sauna: DB.get('sport_sauna', []),
+    sport_mobility: DB.get('sport_mobility', []),
     journal: DB.get('journal', []),
     rezepte: DB.get('rezepte', []),
     dd_days: DB.get('dd_days', {}),
@@ -7451,6 +7566,7 @@ function handleImport(event) {
       if(data.sport_kraft) DB.set('sport_kraft', data.sport_kraft);
       if(data.sport_cardio) DB.set('sport_cardio', data.sport_cardio);
       if(data.sport_sauna) DB.set('sport_sauna', data.sport_sauna);
+      if(data.sport_mobility) DB.set('sport_mobility', data.sport_mobility);
       if(data.journal) DB.set('journal', data.journal);
       if(data.rezepte) DB.set('rezepte', data.rezepte);
       if(data.dd_days) DB.set('dd_days', data.dd_days);
