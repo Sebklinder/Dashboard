@@ -6190,7 +6190,7 @@ function renderSportAnalytics() {
   renderCardioExerciseAnalytics();
 }
 
-// Core-Workout: Übung → [Einheit des Felds „Wdh.“, Richtwert je Satz als Platzhalter]
+// Core-Übungen ohne Gerät (alle wählbar, die Vorlage nutzt eine Auswahl): Übung → [Einheit des Felds „Wdh.“, Richtwert je Satz als Platzhalter]
 const CORE_EXERCISES = {
   'Dead Bug': ['je Seite', 8],
   'Plank': ['Sek.', 45],
@@ -6498,7 +6498,7 @@ const KRAFT_TEMPLATES = {
   push: { label: 'Push-Day', exercises: ['Butterfly','Bankdrücken','Schrägbankdrücken','Trizepsdrücken','Seitheben','Schulterdrücken',...KRAFT_TEMPLATE_ALL] },
   pull: { label: 'Pull-Day', exercises: ['Lattziehen','Rudern Kabel','Langhantelrudern','T-Bar Rudern','Bizepscurls','Überzieher','Hyperextensions',...KRAFT_TEMPLATE_ALL] },
   legs: { label: 'Leg-Day', exercises: ['Beinpress','Kniebeuge','RDLs','Kreuzheben','Hyperextensions','Wadenheben',...KRAFT_TEMPLATE_ALL] },
-  core: { label: 'Core-Workout', exercises: Object.keys(CORE_EXERCISES) },
+  core: { label: 'Core-Workout', exercises: ['Bauchpresse','Seitplank Bein anziehen','Russian Twist','Beinheben'] },
 };
 
 async function startKraftTemplate(key) {
