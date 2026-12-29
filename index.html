@@ -3066,11 +3066,11 @@ function renderOverview() {
       const streak = calcStreak(log);
       const longest = calcLongestStreak(log);
       return `<div class="habit-row compact">
-        <span class="habit-emoji">${h.emoji||'✦'}</span>
-        <span class="habit-name">${h.name}</span>
+        <span class="habit-emoji">${escHtml(h.emoji||'✦')}</span>
+        <span class="habit-name">${escHtml(h.name)}</span>
         <span class="habit-streak" title="Aktuelle Serie"><svg class="i"><use href="#i-flame"/></svg>${streak}</span>
         <span class="habit-streak longest" title="Längste Serie"><svg class="i"><use href="#i-trophy"/></svg>${longest}</span>
-        <div class="habit-check sm ${done?'done':''}" role="checkbox" tabindex="0" aria-checked="${done?'true':'false'}" aria-label="${escHtml(h.name)} heute erledigt" data-habit="${h.id}" onclick="toggleHabitFromOverview('${h.id}')"></div>
+        <div class="habit-check sm ${done?'done':''}" role="checkbox" tabindex="0" aria-checked="${done?'true':'false'}" aria-label="${escAttr(h.name)} heute erledigt" data-habit="${jsId(h.id)}" onclick="toggleHabitFromOverview('${jsId(h.id)}')"></div>
       </div>`;
     }).join('');
   }
@@ -3297,7 +3297,7 @@ function printDoctorReport() {
     ['Krankheit / Medikamente', health.filter(d => d.sick || d.meds).map(d => `${fmtDate(d.date)}: ${escHtml([d.sick, d.meds].filter(Boolean).join(', '))}`).join('<br>') || 'keine Einträge'],
   ];
   const rows = dates.map(d => { const h = byDate[d] || {};
-    return `<tr><td>${fmtDate(d)}</td><td>${h.bpSys && h.bpDia ? `${h.bpSys}/${h.bpDia}` : ''}</td><td>${h.rhr || ''}</td><td>${h.hrv || ''}</td><td>${wByDate[d] ? fmtDec(wByDate[d]) : ''}</td></tr>`; }).join('');
+    return `<tr><td>${fmtDate(d)}</td><td>${h.bpSys && h.bpDia ? `${escHtml(h.bpSys)}/${escHtml(h.bpDia)}` : ''}</td><td>${escHtml(h.rhr || '')}</td><td>${escHtml(h.hrv || '')}</td><td>${wByDate[d] ? fmtDec(wByDate[d]) : ''}</td></tr>`; }).join('');
   const w = window.open('', '_blank');
   if(!w) return toast('Popup blockiert – bitte Popups für das Dashboard erlauben');
   w.document.write(`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Gesundheitsbericht ${fmtDate(from)} – ${fmtDate(td)}</title>
@@ -3460,7 +3460,7 @@ function medicalFlags(weeks, from, to) {
   const days = DB.get('health', []).filter(d => d.date >= from && d.date <= to);
   const n = k => days.filter(d => parseFloat(d[k]) > 0).length;
   const peak = days.filter(d => parseInt(d.bpSys) >= 180 || parseInt(d.bpDia) >= 110);
-  if(peak.length) out.push(['alert', 'Blutdruck', `Einzelwert ${peak[0].bpSys}/${peak[0].bpDia} am ${fmtDate(peak[0].date)} – sehr hoch. Bei Wiederholung oder Beschwerden zeitnah ärztlich abklären.`]);
+  if(peak.length) out.push(['alert', 'Blutdruck', `Einzelwert ${escHtml(peak[0].bpSys)}/${escHtml(peak[0].bpDia)} am ${fmtDate(peak[0].date)} – sehr hoch. Bei Wiederholung oder Beschwerden zeitnah ärztlich abklären.`]);
   const highBp = w => w.bpN >= 3 && (w.bpSys >= 135 || w.bpDia >= 85);
   if(highBp(cur)) out.push([highBp(prev) ? 'alert' : 'watch', 'Blutdruck', `Ø ${Math.round(cur.bpSys)}/${Math.round(cur.bpDia)} liegt über dem Grenzwert für Messungen zu Hause (135/85)${highBp(prev) ? ', schon die zweite Woche in Folge' : ''}.`]);
   const rhrBase = base('rhr');
@@ -3848,12 +3848,12 @@ function renderHabits() {
       const streak = calcStreak(log);
       const total = Object.values(log).filter(Boolean).length;
       return `<div class="habit-row">
-        <span class="habit-emoji">${h.emoji||'✦'}</span>
-        <div style="flex:1;min-width:0"><div class="habit-name">${h.name}</div>${h.goal?`<div class="habit-goal">${h.goal}</div>`:''}</div>
+        <span class="habit-emoji">${escHtml(h.emoji||'✦')}</span>
+        <div style="flex:1;min-width:0"><div class="habit-name">${escHtml(h.name)}</div>${h.goal?`<div class="habit-goal">${escHtml(h.goal)}</div>`:''}</div>
         <span class="habit-streak" title="Aktuelle Serie"><svg class="i"><use href="#i-flame"/></svg>${streak}</span>
         <span class="habit-total" title="Insgesamt erledigt">${total}×</span>
-        <div class="habit-check ${done?'done':''}" onclick="toggleHabit('${h.id}')"></div>
-        <button class="icon-btn" title="Habit löschen" onclick="deleteHabit('${h.id}')"><svg class="i"><use href="#i-trash"/></svg></button>
+        <div class="habit-check ${done?'done':''}" onclick="toggleHabit('${jsId(h.id)}')"></div>
+        <button class="icon-btn" title="Habit löschen" onclick="deleteHabit('${jsId(h.id)}')"><svg class="i"><use href="#i-trash"/></svg></button>
       </div>`;
     }).join('');
   }
@@ -3864,7 +3864,7 @@ function renderHabits() {
   if(!habits.length) { hh.innerHTML = emptyState('Noch kein Verlauf', 'Sobald du Habits anlegst und abhakst, erscheint hier das 30-Tage-Raster.'); return; }
   hh.innerHTML = `<div class="table-scroll"><table class="habit-hist" style="width:100%;border-collapse:collapse">
     <tr><th>Habit</th>${days14.map(d=>`<th>${new Date(d+'T12:00:00').toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})}</th>`).join('')}</tr>
-    ${habits.map(h=>{const log=DB.get('habit_log_'+h.id,{});return`<tr><td>${h.emoji||'✦'}&nbsp; ${h.name}</td>${days14.map(d=>`<td><div class="habit-day-dot${log[d]?' done':''}${d===td?' today':''}" title="${fmtDate(d)}" onclick="toggleHabitDay('${h.id}','${d}')"></div></td>`).join('')}</tr>`;}).join('')}
+    ${habits.map(h=>{const log=DB.get('habit_log_'+h.id,{});return`<tr><td>${escHtml(h.emoji||'✦')}&nbsp; ${escHtml(h.name)}</td>${days14.map(d=>`<td><div class="habit-day-dot${log[d]?' done':''}${d===td?' today':''}" title="${fmtDate(d)}" onclick="toggleHabitDay('${jsId(h.id)}','${d}')"></div></td>`).join('')}</tr>`;}).join('')}
   </table></div>`;
 }
 
@@ -4252,17 +4252,17 @@ function renderTrackerDay() {
     const rows = items.map(e => {
       const port = e.base?.portion && (e.unit === 'g' || e.unit === 'ml') ? e.amount / e.base.portion : null;
       const amountTxt = !e.amount ? '' : e.unit === 'g' || e.unit === 'ml'
-        ? `${fmtNum(e.amount)} ${e.unit}${port && Math.abs(port * 2 - Math.round(port * 2)) < 0.01 ? ` (${fmtPortion(port)} Port.)` : ''}`
+        ? `${fmtNum(e.amount)} ${escHtml(e.unit)}${port && Math.abs(port * 2 - Math.round(port * 2)) < 0.01 ? ` (${fmtPortion(port)} Port.)` : ''}`
         : `${fmtPortion(e.amount)} ${e.amount == 1 ? 'Portion' : 'Portionen'}`;
       // Liste bleibt ruhig: Menge und Daily-Dozen-Häkchen; Makros je Lebensmittel stehen beim Antippen im Bearbeiten-Dialog
       const sub = amountTxt;
       const dd = e.dd && Object.keys(e.dd).length ? `<span class="ern-item-dd"><svg class="i"><use href="#i-check"/></svg>${escHtml(ernDDText(e.dd, false))}</span>` : '';
       return `<div class="ern-item">
-        <button type="button" class="ern-item-main" onclick="openFoodModal('${m.k}','${e.id}')" aria-label="${escAttr(e.name)} bearbeiten">
+        <button type="button" class="ern-item-main" onclick="openFoodModal('${m.k}','${jsId(e.id)}')" aria-label="${escAttr(e.name)} bearbeiten">
           <span class="ern-item-text"><span class="ern-item-name">${escHtml(e.name)}</span>${sub || dd ? `<span class="ern-item-sub">${sub}${sub && dd ? '<span aria-hidden="true"> · </span>' : ''}${dd}</span>` : ''}</span>
           <span class="ern-kcal">${Math.round(e.kcal).toLocaleString('de-DE')} kcal</span>
         </button>
-        <button type="button" class="icon-btn" aria-label="${escAttr(e.name)} löschen" onclick="deleteFood('${e.id}')"><svg class="i"><use href="#i-trash"/></svg></button>
+        <button type="button" class="icon-btn" aria-label="${escAttr(e.name)} löschen" onclick="deleteFood('${jsId(e.id)}')"><svg class="i"><use href="#i-trash"/></svg></button>
       </div>`;
     }).join('');
     if(open) {
@@ -4273,7 +4273,7 @@ function renderTrackerDay() {
       const yAll = ernDay(ddShift(ernView, -1)).filter(e => e.meal === m.k);
       const yItems = yAll.every(e => items.some(i => i.name === e.name)) ? [] : yAll;
       const chip = (h, i) => { const b = h.base, amt = b.default ?? (ernPer100(b) ? 100 : 1);
-        return `<button type="button" class="ern-quick" onclick="ernQuickAdd('${m.k}',${i})"><svg class="i"><use href="#i-plus"/></svg><span>${escHtml(h.name)}</span><small>${ernPer100(b) ? `${fmtNum(amt)} ${b.unit}` : `${fmtPortion(amt)} Port.`}</small></button>`; };
+        return `<button type="button" class="ern-quick" onclick="ernQuickAdd('${m.k}',${i})"><svg class="i"><use href="#i-plus"/></svg><span>${escHtml(h.name)}</span><small>${ernPer100(b) ? `${fmtNum(amt)} ${escHtml(b.unit)}` : `${fmtPortion(amt)} Port.`}</small></button>`; };
       detail = `<div class="modal-title"><span class="modal-icon ern-modal-ring" style="--mc:var(--meal-${m.k})">${ico}</span><span>${m.n}<small class="ern-modal-sub ${state}">${items.length ? `${mKcal.toLocaleString('de-DE')}${mGoal ? ` / ${mGoal.toLocaleString('de-DE')}` : ''} kcal · ${status}` : status}</small></span></div>
       <div class="ern-detail" style="--mc:var(--meal-${m.k})">
       ${rows ? `<div class="ern-items">${rows}</div>` : '<p class="ern-modal-empty">Noch nichts eingetragen.</p>'}
@@ -4402,8 +4402,8 @@ function profRebalance(vals, key, v) {
 }
 function profSlider(group, k, n, v, color, extra) {
   return `<div class="prof-sub" style="--c:${color}">
-    <div class="prof-row"><label class="prof-label" for="prof_${group}_${k}">${n}</label><output class="prof-out" id="prof_${group}_${k}_out"><b>${v} %</b> · ${extra}</output></div>
-    <input type="range" class="prof-range" id="prof_${group}_${k}" min="0" max="100" step="1" value="${v}" oninput="profSet('${group}','${k}',this.value)">
+    <div class="prof-row"><label class="prof-label" for="prof_${group}_${k}">${n}</label><output class="prof-out" id="prof_${group}_${k}_out"><b>${escHtml(v)} %</b> · ${extra}</output></div>
+    <input type="range" class="prof-range" id="prof_${group}_${k}" min="0" max="100" step="1" value="${escAttr(v)}" oninput="profSet('${group}','${k}',this.value)">
   </div>`;
 }
 function renderProf() {
@@ -4411,21 +4411,21 @@ function renderProf() {
   // Füllstand der Regler-Spur (WebKit kennt kein ::range-progress)
   setTimeout(() => document.querySelectorAll('#ernGoalModal .prof-range').forEach(r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%')));
   document.getElementById('profKcalOut').innerHTML = `<b>${d.kcal.toLocaleString('de-DE')} kcal</b>`;
-  document.getElementById('profBallastOut').innerHTML = `<b>${d.ballast} g</b>`;
+  document.getElementById('profBallastOut').innerHTML = `<b>${escHtml(d.ballast)} g</b>`;
   document.getElementById('profWaterOut').innerHTML = `<b>${fmtL(d.water)}</b>`;
   document.getElementById('profWeightGoalOut').innerHTML = `<b>${fmtDec(d.weightGoal)} kg</b>`;
-  document.getElementById('profHeightOut').innerHTML = `<b>${d.height} cm</b>`;
+  document.getElementById('profHeightOut').innerHTML = `<b>${escHtml(d.height)} cm</b>`;
   // Protein je kg: Regler zeigen, Protein-Prozentregler ausblenden, Gramm aus dem letzten Gewicht
   const kg = ernLatestWeight(), pkg = d.proteinPerKg > 0;
   document.getElementById('profPkgWrap').hidden = !pkg;
   const protRow = document.getElementById('prof_macros_protein')?.closest('.prof-sub');
   if(protRow) protRow.hidden = pkg;
   document.getElementById('profPkgOut').innerHTML = `<b>${fmtNum(d.proteinPerKg)} g/kg</b>${kg ? ` · ${Math.round(d.proteinPerKg * kg)} g bei ${fmtDec(kg)} kg` : ' · noch kein Gewicht erfasst'}`;
-  ERN_MEALS.forEach(m => { const el = document.getElementById(`prof_meals_${m.k}`); if(el) { el.value = d.meals[m.k]; document.getElementById(`prof_meals_${m.k}_out`).innerHTML = `<b>${d.meals[m.k]} %</b> · ${Math.round(d.kcal * d.meals[m.k] / 100).toLocaleString('de-DE')} kcal`; } });
+  ERN_MEALS.forEach(m => { const el = document.getElementById(`prof_meals_${m.k}`); if(el) { el.value = d.meals[m.k]; document.getElementById(`prof_meals_${m.k}_out`).innerHTML = `<b>${escHtml(d.meals[m.k])} %</b> · ${Math.round(d.kcal * d.meals[m.k] / 100).toLocaleString('de-DE')} kcal`; } });
   const protG = pkg && kg ? d.proteinPerKg * kg : null;
   ERN_MACROS.forEach(([k]) => { const el = document.getElementById(`prof_macros_${k}`); if(!el) return; el.value = d.macros[k];
     const g = protG == null ? d.kcal * d.macros[k] / 100 / ERN_MACRO_KCAL[k] : Math.max(0, d.kcal - protG * 4) * d.macros[k] / ((d.macros.fett + d.macros.kh) || 1) / ERN_MACRO_KCAL[k];
-    document.getElementById(`prof_macros_${k}_out`).innerHTML = `<b>${d.macros[k]} %</b> · ${Math.round(g)} g`; });
+    document.getElementById(`prof_macros_${k}_out`).innerHTML = `<b>${escHtml(d.macros[k])} %</b> · ${Math.round(g)} g`; });
   document.getElementById('profPresets').innerHTML = ERN_MACRO_PRESETS.map((p, i) => { const on = ERN_MACROS.every(([k]) => p.v[k] === d.macros[k]);
     return `<button type="button" class="ern-chip${on ? ' on' : ''}" aria-pressed="${on}" onclick="profPreset(${i})">${p.n} <span style="opacity:.7">${p.v.protein}/${p.v.fett}/${p.v.kh}</span></button>`; }).join('');
 }
@@ -4521,7 +4521,7 @@ function ernTickEntry(day, e) {
 
 // ---- Wasser ----
 function renderWaterCard() {
-  const ml = DB.get('ern_water', {})[ernView] || 0, base = ernWaterGoal(), sportMl = ernSportWater(ernView), goal = base + sportMl;
+  const ml = Number(DB.get('ern_water', {})[ernView]) || 0, base = ernWaterGoal(), sportMl = ernSportWater(ernView), goal = base + sportMl;
   const parts = ernSportWaterParts(ernView);
   const sportInfo = [['kraft', 'Kraft'], ['cardio', 'Ausdauer'], ['sauna', 'Sauna']].filter(([k]) => parts[k] > 0).map(([k, n]) => `${n} ${Math.round(parts[k])} min`).join(' · ');
   const sportIcon = parts.kraft || parts.cardio ? 'i-dumbbell' : 'i-flame';
@@ -4797,8 +4797,8 @@ function ernRecent() {
   return out;
 }
 function foodHitHtml(h, i) {
-  const hit = `<button type="button" class="food-hit" onclick="pickFood(${i})"><span>${escHtml(h.name)}${h.sub ? `<small>${escHtml(h.sub)}</small>` : ''}</span><span class="food-hit-kcal">${fmtNum(h.base.kcal)} kcal / ${ernPerLabel(h.base)}</span></button>`;
-  return h.ownId ? `<div class="food-hit-row">${hit}<button type="button" class="icon-btn edit-btn" aria-label="${escAttr(h.name)} bearbeiten" onclick="openOwnFood('${h.ownId}')"><svg class="i"><use href="#i-pencil"/></svg></button></div>` : hit;
+  const hit = `<button type="button" class="food-hit" onclick="pickFood(${i})"><span>${escHtml(h.name)}${h.sub ? `<small>${escHtml(h.sub)}</small>` : ''}</span><span class="food-hit-kcal">${fmtNum(h.base.kcal)} kcal / ${escHtml(ernPerLabel(h.base))}</span></button>`;
+  return h.ownId ? `<div class="food-hit-row">${hit}<button type="button" class="icon-btn edit-btn" aria-label="${escAttr(h.name)} bearbeiten" onclick="openOwnFood('${jsId(h.ownId)}')"><svg class="i"><use href="#i-pencil"/></svg></button></div>` : hit;
 }
 function renderFoodResults(q, remote) {
   const ql = q.trim().toLowerCase();
@@ -5003,14 +5003,14 @@ function renderFast() {
   const active = ernActiveFast();
   const done = DB.get('ern_fasts', []).filter(f => f.end).slice(-5).reverse();
   const history = done.length ? `<div class="ern-history-title">Letzte Fastenzeiten</div><ul class="ern-history">${done.map(f => { const h = ernFastHours(f), ok = h >= f.goal;
-    return `<li><span>${ernSpan(f.start, f.end)}</span><b>${ernHM(h)} h</b><span class="${ok ? 'rating-good' : 'rating-warn'}">${ok ? 'Ziel' : `von ${f.goal} h`}</span><button type="button" class="icon-btn" aria-label="Fasten vom ${ernTime(f.start)} löschen" onclick="deleteFast('${f.id}')"><svg class="i"><use href="#i-trash"/></svg></button></li>`; }).join('')}</ul>` : '';
+    return `<li><span>${ernSpan(f.start, f.end)}</span><b>${ernHM(h)} h</b><span class="${ok ? 'rating-good' : 'rating-warn'}">${ok ? 'Ziel' : `von ${escHtml(f.goal)} h`}</span><button type="button" class="icon-btn" aria-label="Fasten vom ${ernTime(f.start)} löschen" onclick="deleteFast('${jsId(f.id)}')"><svg class="i"><use href="#i-trash"/></svg></button></li>`; }).join('')}</ul>` : '';
   if(active) {
     const h = ernFastHours(active), endAt = new Date(new Date(active.start).getTime() + active.goal * 3600000);
     el.innerHTML = `<div class="card-title"><svg class="i"><use href="#i-timer"/></svg>Fasten läuft</div>
       <div class="ern-fast-run">
-        <div class="ern-ring${h >= active.goal ? ' done' : ''}" id="fastRing" role="progressbar" aria-label="Fastenfortschritt" aria-valuemin="0" aria-valuemax="${active.goal}" aria-valuenow="${Math.floor(h)}">
+        <div class="ern-ring${h >= active.goal ? ' done' : ''}" id="fastRing" role="progressbar" aria-label="Fastenfortschritt" aria-valuemin="0" aria-valuemax="${escAttr(active.goal)}" aria-valuenow="${Math.floor(h)}">
           <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="${ERN_RING_R}"/><circle class="val" id="fastBar" cx="60" cy="60" r="${ERN_RING_R}" stroke-dasharray="${ERN_RING_C}" stroke-dashoffset="${ernRingOffset(h / active.goal)}"/></svg>
-          <div class="ern-ring-label"><b id="fastElapsed">${ernHM(h)}</b><span>von ${active.goal} h</span></div>
+          <div class="ern-ring-label"><b id="fastElapsed">${ernHM(h)}</b><span>von ${escHtml(active.goal)} h</span></div>
         </div>
         <div class="ern-fast-meta" id="fastMeta">${h >= active.goal ? 'Ziel erreicht – du kannst das Fasten beenden, wann du willst.' : `Ziel erreicht ${ernTime(endAt.toISOString())} Uhr`}</div>
       </div>
@@ -5118,8 +5118,8 @@ function renderWeightCard() {
     ${lastW ? `<div class="ern-weight-now"><span class="dd-num">${fmtDec(lastW.weight)}</span><span class="dd-of">kg · ${asOf(lastW.date)}</span>${wd == null ? '' : `<span class="dd-of">${wd > 0 ? '↑ +' : wd < 0 ? '↓ −' : '± '}${fmtDec(Math.abs(wd))} kg</span>`}</div>` : ''}
     ${lastC ? `<div class="ern-weight-now"><span class="dd-num">${fmtDec(lastC.waist)}</span><span class="dd-of">cm Bauchumfang · ${asOf(lastC.date)}</span>${cd == null ? '' : `<span class="dd-of">${cd > 0 ? '↑ +' : cd < 0 ? '↓ −' : '± '}${fmtDec(Math.abs(cd))} cm</span>`}</div>` : ''}
     <div class="ern-row">
-      <div class="form-group"><label class="form-label" for="ernWeightInput">Gewicht ${dayLabel} (kg)</label><input type="number" step="0.1" min="20" class="form-input" id="ernWeightInput" value="${dayW ?? ''}" placeholder="${lastW ? fmtDec(lastW.weight).replace(',', '.') : '75.5'}" onkeydown="if(event.key==='Enter')saveErnWeight()"></div>
-      <div class="form-group"><label class="form-label" for="ernWaistInput">Bauchumfang ${dayLabel} (cm)</label><input type="number" step="0.1" min="40" max="250" inputmode="decimal" class="form-input" id="ernWaistInput" value="${escAttr(dayWaist ?? '')}" placeholder="${lastC ? lastC.waist : '90'}" onkeydown="if(event.key==='Enter')saveErnWeight()"></div>
+      <div class="form-group"><label class="form-label" for="ernWeightInput">Gewicht ${dayLabel} (kg)</label><input type="number" step="0.1" min="20" class="form-input" id="ernWeightInput" value="${escAttr(dayW ?? '')}" placeholder="${lastW ? fmtDec(lastW.weight).replace(',', '.') : '75.5'}" onkeydown="if(event.key==='Enter')saveErnWeight()"></div>
+      <div class="form-group"><label class="form-label" for="ernWaistInput">Bauchumfang ${dayLabel} (cm)</label><input type="number" step="0.1" min="40" max="250" inputmode="decimal" class="form-input" id="ernWaistInput" value="${escAttr(dayWaist ?? '')}" placeholder="${lastC ? escAttr(lastC.waist) : '90'}" onkeydown="if(event.key==='Enter')saveErnWeight()"></div>
       <button type="button" class="btn btn-secondary" onclick="saveErnWeight()"><svg class="i"><use href="#i-save"/></svg>Speichern</button>
     </div>
     <div style="margin-top:16px">${WAIST_GUIDE}</div>`;
@@ -5217,23 +5217,23 @@ function renderHealth() {
   const VITAL_KEYS = ['bpSys','rhr','hrv','temp','steps','outside','medit','sleepMin','deepMin','remMin','sick','meds','note'];
   const rows = [...data].filter(d => VITAL_KEYS.some(k => d[k])).reverse().slice(0,20);
   // Einzelwert-Zelle: Klick löscht genau diesen Wert
-  const cell = (date, field, html) => `<span class="cell-val" title="Wert löschen" onclick="deleteHealthValue('${date}','${field}')">${html}</span>`;
+  const cell = (date, field, html) => `<span class="cell-val" title="Wert löschen" onclick="deleteHealthValue('${jsId(date)}','${field}')">${html}</span>`;
   tbody.innerHTML = rows.map(d=>`<tr>
     <td>${fmtDate(d.date)}</td>
-    <td>${d.bpSys&&d.bpDia ? cell(d.date,'bp',`<span style="color:var(--red)">${d.bpSys}</span>/<span style="color:var(--accent2)">${d.bpDia}</span>`) : '—'}</td>
-    <td>${d.rhr ? cell(d.date,'rhr',d.rhr) : '—'}</td>
-    <td>${d.hrv ? cell(d.date,'hrv',d.hrv + ' ms') : '—'}</td>
-    <td>${d.temp ? cell(d.date,'temp',`<span style="color:${parseFloat(d.temp)>=38 ? 'var(--red)' : 'inherit'}">${d.temp}°</span>`) : '—'}</td>
-    <td>${[d.steps && cell(d.date,'steps',d.steps), d.outside && cell(d.date,'outside','draußen')].filter(Boolean).join('<br>') || '—'}</td>
-    <td>${d.medit ? cell(d.date,'medit',d.medit + ' min') : '—'}</td>
+    <td>${d.bpSys&&d.bpDia ? cell(d.date,'bp',`<span style="color:var(--red)">${escHtml(d.bpSys)}</span>/<span style="color:var(--accent2)">${escHtml(d.bpDia)}</span>`) : '—'}</td>
+    <td>${d.rhr ? cell(d.date,'rhr',escHtml(d.rhr)) : '—'}</td>
+    <td>${d.hrv ? cell(d.date,'hrv',escHtml(d.hrv) + ' ms') : '—'}</td>
+    <td>${d.temp ? cell(d.date,'temp',`<span style="color:${parseFloat(d.temp)>=38 ? 'var(--red)' : 'inherit'}">${escHtml(d.temp)}°</span>`) : '—'}</td>
+    <td>${[d.steps && cell(d.date,'steps',escHtml(d.steps)), d.outside && cell(d.date,'outside','draußen')].filter(Boolean).join('<br>') || '—'}</td>
+    <td>${d.medit ? cell(d.date,'medit',escHtml(d.medit) + ' min') : '—'}</td>
     <td>${d.sleepMin ? cell(d.date,'sleepMin',fmtMin(d.sleepMin)) : '—'}</td>
     <td>${d.deepMin ? cell(d.date,'deepMin',fmtMin(d.deepMin)) : '—'}</td>
     <td>${d.remMin ? cell(d.date,'remMin',fmtMin(d.remMin)) : '—'}</td>
     <td>${d.sick || d.meds ? [d.sick && cell(d.date,'sick',escHtml(d.sick)), d.meds && cell(d.date,'meds',`<span style="color:var(--muted)">${escHtml(d.meds)}</span>`)].filter(Boolean).join('<br>') : '—'}</td>
     <td><div class="health-actions">
-      <button class="icon-btn edit-btn" title="Tag bearbeiten" aria-label="Tag bearbeiten" onclick="openHealthEdit('${d.date}')"><svg class="i"><use href="#i-pencil"/></svg></button>
-      <button class="icon-btn note-btn${d.note ? ' has-note' : ''}" title="${d.note ? 'Notiz bearbeiten' : 'Notiz hinzufügen'}" aria-label="${d.note ? 'Notiz bearbeiten' : 'Notiz hinzufügen'}" onclick="openHealthNote('${d.date}')"><svg class="i"><use href="#i-note"/></svg></button>
-      <button class="icon-btn" title="Ganzen Tag löschen" aria-label="Ganzen Tag löschen" onclick="deleteHealthEntry('${d.date}')"><svg class="i"><use href="#i-x"/></svg></button>
+      <button class="icon-btn edit-btn" title="Tag bearbeiten" aria-label="Tag bearbeiten" onclick="openHealthEdit('${jsId(d.date)}')"><svg class="i"><use href="#i-pencil"/></svg></button>
+      <button class="icon-btn note-btn${d.note ? ' has-note' : ''}" title="${d.note ? 'Notiz bearbeiten' : 'Notiz hinzufügen'}" aria-label="${d.note ? 'Notiz bearbeiten' : 'Notiz hinzufügen'}" onclick="openHealthNote('${jsId(d.date)}')"><svg class="i"><use href="#i-note"/></svg></button>
+      <button class="icon-btn" title="Ganzen Tag löschen" aria-label="Ganzen Tag löschen" onclick="deleteHealthEntry('${jsId(d.date)}')"><svg class="i"><use href="#i-x"/></svg></button>
     </div></td>
   </tr>${d.note ? `<tr class="health-note-row"><td colspan="12"><div class="schiri-notes"><div class="schiri-note day"><span class="schiri-note-label"><svg class="i"><use href="#i-note"/></svg>Tagesnotiz</span><span>${escHtml(d.note)}</span></div></div></td></tr>` : ''}`).join('') || `<tr><td class="empty-cell" colspan="11">${emptyState('Noch keine Einträge', 'Nutze die Kacheln oben, um den ersten Wert zu erfassen.')}</td></tr>`;
 }
@@ -6614,7 +6614,7 @@ function lastHint(type, uebung) {
   // 3 Sätze à 10 Wdh. geschafft → mehr Gewicht; beim Bearbeiten alter Einheiten kein Hinweis
   const increase = type === 'kraft' && !editingSession.kraft && countsReps(uebung) && last.saetze >= 3 && last.wdh >= 10;
   return `<div class="last-hint">Zuletzt ${fmtDate(last.date)}: ${escHtml(vals.filter(Boolean).join(' · '))}</div>`
-    + (increase ? `<div class="last-hint increase-hint"><svg class="i"><use href="#i-up"/></svg>${last.saetze} × ${last.wdh} geschafft – heute kannst du das Gewicht steigern</div>` : '');
+    + (increase ? `<div class="last-hint increase-hint"><svg class="i"><use href="#i-up"/></svg>${escHtml(last.saetze)} × ${escHtml(last.wdh)} geschafft – heute kannst du das Gewicht steigern</div>` : '');
 }
 
 // Standardübungen + selbst ergänzte, in der Reihenfolge der Anlage
@@ -7273,8 +7273,8 @@ function renderSchiriSpiele() {
           <div class="game-side">
             <div class="game-sum" title="${kosten}">${fmtEur(schiriSumme(g))}</div>
             <div class="game-actions">
-              <button class="icon-btn" title="Spiel bearbeiten" aria-label="Spiel bearbeiten" onclick="openSchiriModal('${g.id}')"><svg class="i"><use href="#i-pencil"/></svg></button>
-              <button class="icon-btn" title="Spiel löschen" aria-label="Spiel löschen" onclick="deleteSchiri('${g.id}')"><svg class="i"><use href="#i-trash"/></svg></button>
+              <button class="icon-btn" title="Spiel bearbeiten" aria-label="Spiel bearbeiten" onclick="openSchiriModal('${jsId(g.id)}')"><svg class="i"><use href="#i-pencil"/></svg></button>
+              <button class="icon-btn" title="Spiel löschen" aria-label="Spiel löschen" onclick="deleteSchiri('${jsId(g.id)}')"><svg class="i"><use href="#i-trash"/></svg></button>
             </div>
           </div>
           ${notes ? `<div class="schiri-notes">${notes}</div>` : ''}
@@ -7431,9 +7431,9 @@ function renderRezepte() {
           ${(r.zutaten||[]).map(z => `<li><span>${esc(z.name)}</span><span class="zutat-gramm">${fmtNum(z.gramm,' g')}</span></li>`).join('') || '<li><span style="color:var(--muted)">Keine Zutaten</span></li>'}
         </ul>
         <div class="rezept-actions">
-          ${r.kcal || Object.keys(rezeptDD(r)).length ? `<button class="btn btn-secondary btn-sm" onclick="rezeptGegessen('${r.id}')" title="Heute im Tracker eintragen und im Daily Dozen abhaken"><svg class="i"><use href="#i-check"/></svg>Gegessen</button>` : ''}
-          <button class="btn btn-secondary btn-sm" onclick="openRezeptModal('${r.id}')"><svg class="i"><use href="#i-pencil"/></svg>Bearbeiten</button>
-          <button class="icon-btn" title="Rezept löschen" onclick="deleteRezept('${r.id}')"><svg class="i"><use href="#i-trash"/></svg></button>
+          ${r.kcal || Object.keys(rezeptDD(r)).length ? `<button class="btn btn-secondary btn-sm" onclick="rezeptGegessen('${jsId(r.id)}')" title="Heute im Tracker eintragen und im Daily Dozen abhaken"><svg class="i"><use href="#i-check"/></svg>Gegessen</button>` : ''}
+          <button class="btn btn-secondary btn-sm" onclick="openRezeptModal('${jsId(r.id)}')"><svg class="i"><use href="#i-pencil"/></svg>Bearbeiten</button>
+          <button class="icon-btn" title="Rezept löschen" onclick="deleteRezept('${jsId(r.id)}')"><svg class="i"><use href="#i-trash"/></svg></button>
         </div>
       </div>`).join('');
   });
@@ -7566,7 +7566,7 @@ function handleImport(event) {
       if(!await confirmDelete('Alle Daten durch den Import ersetzen?', 'Vorhandene Einträge werden überschrieben. Sichere sie vorher mit „Backup herunterladen“.', 'Daten ersetzen')) return;
       if(data.habits) DB.set('habits', data.habits);
       if(data.habitLogs) Object.entries(data.habitLogs).forEach(([id,log])=>DB.set('habit_log_'+id,log));
-      if(data.health) DB.set('health', data.health);
+      if(data.health) DB.set('health', data.health.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d?.date)));
       if(data.sport_kraft) DB.set('sport_kraft', data.sport_kraft);
       if(data.sport_cardio) DB.set('sport_cardio', data.sport_cardio);
       if(data.sport_sauna) DB.set('sport_sauna', data.sport_sauna);
