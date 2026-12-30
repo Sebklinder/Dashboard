@@ -1449,7 +1449,7 @@ if(QUICK) {
       </div>
     </div>
     <div id="weekReviewBody"></div>
-    <details class="card-foot"><summary><svg class="i"><use href="#i-info"/></svg>So wird gerechnet</summary>Spinnenmatrix, 10 Punkte gibt es für: <b>Sauna</b> an 3 Tagen (7 Punkte) mit Gängen von 20 min ab 80 °C oder 16 min ab 90 °C (3 Punkte). <b>Ernährung</b>: an 7 Tagen Kalorienziel, Protein (1,6 g je kg oder dein Ziel im Profil), pflanzlich, Daily Dozen, Nahrungsergänzung und alkoholfrei. <b>Cardio</b> 120 min inkl. Schiri, VO₂max besser +1, schlechter −1. <b>Mobility</b> 60 min. <b>Draußen</b> 3 Tage. <b>Vitalwerte</b>: Gewicht, Bauch, Blutdruck, Ruhepuls und HRV je ein Fünftel; im Ziel voll, sonst nach Trend. <b>Schlaf</b>: 7:30–9 h an 7 Nächten (Hälfte), dazu Regelmäßigkeit und Effizienz (je ein Viertel, nur mit Uhrzeiten). <b>Mental Health</b>: Check-in, Mantra, Meditation und Me-Time an 7 Tagen. <b>Social</b>: 1× Freunde treffen. Einmal gemacht zählt mindestens 1 Punkt. Krafttraining: Push-, Pull- und Leg-Day zählen je ein Drittel, anteilig nach gemachten Übungen; ein Plan zählt ab gut einem Drittel seiner Übungen. Leistung überwiegend gesteigert +1, gesunken −1 Punkt. Verglichen wird mit dem letzten Eintrag vor der Woche über das geschätzte Maximalgewicht aus Gewicht und Wiederholungen, bei Farmers Walk Gewicht × Strecke, beim Einbeinstand die Sekunden. ★ = Schlüsselübung für Longevity und Alltag. Kennzahlen: Mittelwerte der Woche (Mo–So) im Vergleich zur Woche davor. Training: Kraft, Ausdauer und Schiedsrichter-Einsätze. Sprachtrainer: Wochenziel = an 5 Tagen je 20 Antworten. Alkohol: 1 Glas ≈ 10 g. Linie neben dem Namen = Verlauf der letzten 8 Wochen. Medizinischer Check: Blutdruck-Grenzwert für Heimmessung 135/85, Ruhepuls und HRV gegen deinen eigenen Normalwert der 4 Wochen davor.</details>
+    <details class="card-foot"><summary><svg class="i"><use href="#i-info"/></svg>So wird gerechnet</summary>Spinnenmatrix, 10 Punkte gibt es für: <b>Sauna</b> an 3 Tagen (7 Punkte) mit Gängen von 20 min ab 80 °C oder 16 min ab 90 °C (3 Punkte). <b>Ernährung</b>: an 7 Tagen Kalorienziel, Protein (1,6 g je kg oder dein Ziel im Profil), pflanzlich, Daily Dozen, Supplemente und alkoholfrei. <b>Cardio</b> 120 min inkl. Schiri, VO₂max besser +1, schlechter −1. <b>Mobility</b> 60 min. <b>Draußen</b> 3 Tage. <b>Vitalwerte</b>: Gewicht, Bauch, Blutdruck, Ruhepuls und HRV je ein Fünftel; im Ziel voll, sonst nach Trend. <b>Schlaf</b>: 7:30–9 h an 7 Nächten (Hälfte), dazu Regelmäßigkeit und Effizienz (je ein Viertel, nur mit Uhrzeiten). <b>Mental Health</b>: Check-in, Mantra, Meditation und Me-Time an 7 Tagen. <b>Social</b>: 1× Freunde treffen. Einmal gemacht zählt mindestens 1 Punkt. Krafttraining: Push-, Pull- und Leg-Day zählen je ein Drittel, anteilig nach gemachten Übungen; ein Plan zählt ab gut einem Drittel seiner Übungen. Leistung überwiegend gesteigert +1, gesunken −1 Punkt. Verglichen wird mit dem letzten Eintrag vor der Woche über das geschätzte Maximalgewicht aus Gewicht und Wiederholungen, bei Farmers Walk Gewicht × Strecke, beim Einbeinstand die Sekunden. ★ = Schlüsselübung für Longevity und Alltag. Kennzahlen: Mittelwerte der Woche (Mo–So) im Vergleich zur Woche davor. Training: Kraft, Ausdauer und Schiedsrichter-Einsätze. Sprachtrainer: Wochenziel = an 5 Tagen je 20 Antworten. Alkohol: 1 Glas ≈ 10 g. Linie neben dem Namen = Verlauf der letzten 8 Wochen. Medizinischer Check: Blutdruck-Grenzwert für Heimmessung 135/85, Ruhepuls und HRV gegen deinen eigenen Normalwert der 4 Wochen davor.</details>
   </div>
 
   <div class="overview-groups" style="margin-bottom:16px">
@@ -3266,7 +3266,7 @@ function balanceWheel(weeks) {
   const food = w.kcalIn + protein + plant + dozen + suppAll + dry || (w.kcalN ? 0.1 : 0);
   const foodLines = food ? [
     [w.kcalIn >= 5 ? 'good' : 'watch', 'Ernährung', join(of7(w.kcalIn, `${ernGoal().toLocaleString('de-DE')} kcal (plus Sport)`), of7(protein, `Protein ab ${ernHighProtein(w.to)} g`), of7(plant, 'pflanzlich'), w.ddN ? `Daily Dozen Ø ${Math.round(w.dd)} % an ${w.ddN} von 7 Tagen` : 'Daily Dozen nicht erfasst')],
-    [suppAll >= 6 ? 'good' : 'watch', 'Nahrungsergänzung', supp.map(([n, c]) => of7(c, n)).join(' · ')],
+    [suppAll >= 6 ? 'good' : 'watch', 'Supplemente', supp.map(([n, c]) => of7(c, n)).join(' · ')],
     [!w.nutriN ? '' : w.alcDays ? 'watch' : 'good', 'Alkohol', !w.nutriN ? 'Keine Mahlzeiten erfasst, daher keine Aussage' : w.alcDays ? `An ${w.alcDays} von ${w.nutriN} erfassten Tagen, zusammen ≈ ${fmtDec(w.alcG / 10)} Gläser` : `Alkoholfrei an allen ${w.nutriN} erfassten Tagen`],
   ] : [];
 
@@ -4338,14 +4338,14 @@ function renderTracker() {
   renderTrackerCharts();
 }
 
-// Täglich zum Antippen: ern_daily { 'YYYY-MM-DD': { plant: 1, zink: 1, … } }
-const ERN_SUPPS = [['zink', 'Zink'], ['kreatin', 'Kreatin'], ['d3k2', 'Vitamin D3 + K2'], ['omega3', 'Omega 3'], ['magnesium', 'Magnesium']];
+// Täglich zum Antippen: ern_daily { 'YYYY-MM-DD': { plant: 1, kreatin: 1, … } }
+const ERN_SUPPS = [['kreatin', 'Kreatin'], ['d3k2', 'Vitamin D3 + K2'], ['omega3', 'Omega 3'], ['magnesium', 'Magnesium']];
 function renderDailyCard() {
   const day = DB.get('ern_daily', {})[ernView] || {}, n = ERN_SUPPS.filter(([k]) => day[k]).length;
   const chip = ([k, label]) => `<button type="button" class="season-chip${day[k] ? ' active' : ''}" aria-pressed="${!!day[k]}" onclick="toggleErnDaily('${k}')">${day[k] ? '✓ ' : ''}${label}</button>`;
   document.getElementById('trackerDailyCard').innerHTML = `<div class="card-title"><svg class="i"><use href="#i-check"/></svg>Täglich ${ernView === ddToday() ? 'heute' : new Date(ernView + 'T12:00:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}</div>
     <div class="form-label">Ernährung</div><div class="season-chips">${chip(['plant', 'Pflanzlich gegessen'])}</div>
-    <div class="form-label">Nahrungsergänzung · ${n} von ${ERN_SUPPS.length}</div><div class="season-chips" style="margin-bottom:0">${ERN_SUPPS.map(chip).join('')}</div>`;
+    <div class="form-label">Supplemente · ${n} von ${ERN_SUPPS.length}</div><div class="season-chips" style="margin-bottom:0">${ERN_SUPPS.map(chip).join('')}</div>`;
 }
 function toggleErnDaily(k) {
   const all = DB.get('ern_daily', {}), day = { ...(all[ernView] || {}) };

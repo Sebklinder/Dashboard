@@ -26,5 +26,5 @@ Ersetzt die Punkte oben für diese Bereiche; die Regeln stehen in `rules.js` (`s
 - **Sauna:** Menge vor Güte: 3 Tage = 7 Punkte, Gänge mit 20 min ab 80 °C bzw. 16 min ab 90 °C = 3 Punkte. Neues Feld `gaenge`, `min` bleibt die Summe.
 - **Cardio:** 120 min inkl. Schiri, `health.vo2` verschiebt um ±1.
 - **Vitalwerte:** Gewicht, Bauch, Blutdruck, Ruhepuls, HRV je ein Fünftel: im Ziel voll, sonst nach Trend. Bauchziel = halbe Körpergröße. Krankheit und Infektzeichen werden gezeigt, geben aber keine Punkte.
-- **Ernährung:** je Tag Kalorienziel, Protein, pflanzlich, Daily Dozen, Nahrungsergänzung, alkoholfrei. Neuer Speicher `ern_daily`.
+- **Ernährung:** je Tag Kalorienziel, Protein, pflanzlich, Daily Dozen, Supplemente (Kreatin, D3 + K2, Omega 3, Magnesium), alkoholfrei. Neuer Speicher `ern_daily`.
 - **Mental Health:** Check-in, Mantra, Meditation, Me-Time an 7 Tagen. **Social:** 1× Freunde treffen, mit Namen (`journal.socialWho`).
