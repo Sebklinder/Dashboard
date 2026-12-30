@@ -318,6 +318,10 @@ if(QUICK) {
   .wr-flag.alert { background: var(--red-soft); } .wr-flag.alert .i, .wr-flag.alert b { color: var(--red); }
   .wr-flag.good { background: var(--green-soft); } .wr-flag.good .i { color: var(--green); }
   /* Kennzahl-Kacheln: Farbe am linken Rand + Bewertungspille, damit es nicht nur über Farbe läuft */
+  .score-typ { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+  .score-typ .form-label { margin: 0; }
+  .score-typ .form-input { width: auto; }
+  .score-weights { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px 12px; margin-top: 8px; }
   .wr-wheel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 24px; align-items: center; }
   .wr-wheel-chart { position: relative; height: 320px; min-width: 0; }
   .wr-wheel ul { list-style: none; margin: 0; padding: 0; font-size: 13px; }
@@ -1446,12 +1450,29 @@ if(QUICK) {
         <button type="button" class="icon-btn" id="matrixNext" aria-label="Matrix: nächste Woche" onclick="shiftMatrix(-1)"><svg class="i"><use href="#i-chevron"/></svg></button>
       </div>
     </div>
+    <div id="scoreHero"></div>
+    <div class="score-typ"><label class="form-label" for="scoreTyp">Art der Woche</label>
+      <select class="form-input" id="scoreTyp" onchange="saveScoreTyp(this.value)"><option value="">Normal</option><option value="leicht">Leichte Trainingswoche</option><option value="krank">Krank</option><option value="urlaub">Urlaub</option></select></div>
     <div class="wr-wheel">
       <div class="wr-wheel-chart"><canvas id="chartWheel" role="img" aria-label="Bewertungsmatrix, Werte in der Liste daneben"></canvas></div>
       <ul id="matrixList"></ul>
     </div>
     <details class="card-foot" id="matrixDetails"><summary><svg class="i"><use href="#i-list"/></svg>Bereiche im Detail</summary><div class="wr-summary" id="matrixLines" style="margin-bottom:0"></div></details>
-    <details class="card-foot"><summary><svg class="i"><use href="#i-info"/></svg>So wird bewertet</summary>10 Punkte gibt es für: <b>Sauna</b> an 3 Tagen (7 Punkte) mit Gängen von 20 min ab 80 °C oder 16 min ab 90 °C (3 Punkte). <b>Ernährung</b>: an 7 Tagen Kalorienziel, Protein (1,6 g je kg oder dein Ziel im Profil), pflanzlich, Daily Dozen, Supplemente und alkoholfrei. <b>Cardio</b> 120 min inkl. Schiri, VO₂max besser +1, schlechter −1. <b>Mobility</b> 60 min. <b>Bewegung draußen</b>: 8.000 Schritte an 7 Tagen (Hälfte, darunter anteilig) und an 3 Tagen draußen (Hälfte). <b>Vitalwerte</b>: Gewicht, Bauch, Blutdruck, Ruhepuls und HRV je ein Fünftel; im Ziel voll, sonst nach Trend. <b>Schlaf</b>: 7:30–9 h an 7 Nächten (Hälfte), dazu Regelmäßigkeit und Effizienz (je ein Viertel, nur mit Uhrzeiten). <b>Mental Health</b>: Check-in, Mantra, Meditation und Me-Time an 7 Tagen. <b>Social</b>: 1× Freunde treffen. Einmal gemacht zählt mindestens 1 Punkt. Krafttraining: Push-, Pull- und Leg-Day zählen je ein Drittel, anteilig nach gemachten Übungen; ein Plan zählt ab gut einem Drittel seiner Übungen. Leistung überwiegend gesteigert +1, gesunken −1 Punkt. Verglichen wird mit dem letzten Eintrag vor der Woche über das geschätzte Maximalgewicht aus Gewicht und Wiederholungen, bei Farmers Walk Gewicht × Strecke, beim Einbeinstand die Sekunden.</details>
+    <details class="card-foot"><summary><svg class="i"><use href="#i-activity"/></svg>Ziele mit 85</summary>
+      <div class="form-group" style="max-width:200px"><label class="form-label" for="scoreBirth">Geburtsjahr</label><input type="number" inputmode="numeric" class="form-input" id="scoreBirth" min="1900" max="2100" placeholder="z. B. 1990" onchange="saveScoreBirth(this)"></div>
+      <div class="wr-summary" id="score85" style="margin-bottom:0"></div>
+    </details>
+    <details class="card-foot"><summary><svg class="i"><use href="#i-sliders"/></svg>Gewichte anpassen</summary>
+      Die Gewichte werden auf 100 % umgerechnet, 0 blendet einen Bereich aus. Änderungen gelten für alle Wochen, auch für vergangene.
+      <div class="score-weights" id="scoreWeights"></div>
+    </details>
+    <details class="card-foot"><summary><svg class="i"><use href="#i-info"/></svg>So wird bewertet</summary>
+      <p>Jede Disziplin landet auf einer Stufe: nicht erfasst oder nicht geschafft 0, verschlechtert 30, gleichbleibend unter Ziel 40, gemacht ohne Vergleich 50, gleichbleibend gut (ab 80 % des Ziels) 85, verbessert oder im Zielbereich 100 Punkte. Verglichen wird mit dem Schnitt der letzten vier Wochen, bei Kraft und VO₂max beim ersten Mal mit dem Startwert. Solange die Woche läuft, zählt bei Tagen, Nächten, Minuten und Einheiten nichts als schlechter. Der Gesamtscore ist der nach Gewicht gemittelte Schnitt.</p>
+      <p><b>Ziele:</b> <b>Schlaf</b> 7:30–9 h je Nacht (bis 1 h daneben halb), Zielbereich ab 85 %. <b>Krafttraining</b> Push-, Pull- und Leg-Day (ein Plan zählt ab gut einem Drittel seiner Übungen) und das höchste Gewicht der Woche je Übung. <b>Cardio</b> 150 min inkl. Schiri. <b>Ernährung</b> Tage mit mindestens 80 % Daily Dozen und Tage mit allen vier Supplementen, Zielbereich ab 80 % der Woche. <b>Vitalwerte</b> Bauch bis zur halben Körpergröße, BMI bis 25 (nie schlechter als der Bauch gewertet), Blutdruck unter 130/80, Ruhepuls bis 60, HRV im eigenen Bereich ±10 %, VO₂max nach deinen Zielen mit 85; eine Messung gilt vier Wochen. <b>Bewegung draußen</b> 8.000 Schritte und draußen an je 7 Tagen. <b>Social</b> 1× Freunde treffen, mehr zählt als verbessert. <b>Mobility</b> an 5 Tagen mindestens 10 min. <b>Sauna</b> an 3 Tagen. <b>Mental Health</b> mindestens ein Eintrag.</p>
+      <p><b>Art der Woche:</b> Bei Krankheit und Urlaub bleibt Fehlendes und Schwächeres außen vor, bei der leichten Woche nur bei Kraft und Cardio.</p>
+      <p><b>Annahmen:</b> Punkte, Gewichte, Toleranzen und mehrere Zielwerte sind Vorschläge. Der Score ist eine persönliche Orientierung. Er misst weder deine Gesundheit noch deine Lebenserwartung und ersetzt keinen ärztlichen Rat.</p>
+      <p><b>Quellen:</b> <a href="https://www.ncbi.nlm.nih.gov/books/NBK566048/" target="_blank" rel="noopener">WHO (Cardio)</a> · <a href="https://www.sydney.edu.au/news-opinion/news/2025/07/24/rethink-the-10000-a-day-step-goal-study-suggests.html" target="_blank" rel="noopener">Schritte</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/" target="_blank" rel="noopener">Schlaf</a> · <a href="https://nutritionfacts.org/daily-dozen/" target="_blank" rel="noopener">Daily Dozen</a> · <a href="https://www.nice.org.uk/guidance/NG246/chapter/Identifying-and-assessing-overweight-obesity-and-central-adiposity" target="_blank" rel="noopener">Bauch und BMI</a> · <a href="https://herzmedizin.de/asset/2764/28_2024_pocket_leitlinien_erhoehter_blutdruck_hypertonie.pdf" target="_blank" rel="noopener">Blutdruck</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4754196" target="_blank" rel="noopener">Ruhepuls</a> · <a href="https://www.ais.gov.au/__data/assets/pdf_file/0013/1130260/HRV-BPG_FINAL.pdf" target="_blank" rel="noopener">HRV</a> · <a href="https://read.qxmd.com/read/16043637/accelerated-longitudinal-decline-of-aerobic-capacity-in-healthy-older-adults" target="_blank" rel="noopener">Ausdauer im Alter</a> · <a href="https://pacompendium.com/older-adult-compendium/" target="_blank" rel="noopener">Energiebedarf</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/22934016/" target="_blank" rel="noopener">Kraft im Alter</a></p>
+    </details>
   </div>
   <button type="button" class="review-link" id="weekReviewLink" onclick="toggleWeekReview(true)" hidden><svg class="i"><use href="#i-chart"/></svg><span id="weekReviewLinkLabel">Wochenrückblick ansehen</span><svg class="i"><use href="#i-chevron"/></svg></button>
 
@@ -1465,7 +1486,7 @@ if(QUICK) {
       </div>
     </div>
     <div id="weekReviewBody"></div>
-    <details class="card-foot"><summary><svg class="i"><use href="#i-info"/></svg>So wird gerechnet</summary>Krafttraining: Push-, Pull- und Leg-Day zählen je ein Drittel, anteilig nach gemachten Übungen; ein Plan zählt ab gut einem Drittel seiner Übungen. Leistung überwiegend gesteigert +1, gesunken −1 Punkt. Verglichen wird mit dem letzten Eintrag vor der Woche über das geschätzte Maximalgewicht aus Gewicht und Wiederholungen, bei Farmers Walk Gewicht × Strecke, beim Einbeinstand die Sekunden. ★ = Schlüsselübung für Longevity und Alltag. Kennzahlen: Mittelwerte der Woche (Mo–So) im Vergleich zur Woche davor. Training: Kraft, Ausdauer und Schiedsrichter-Einsätze. Sprachtrainer: Wochenziel = an 5 Tagen je 20 Antworten. Alkohol: 1 Glas ≈ 10 g. Linie neben dem Namen = Verlauf der letzten 8 Wochen. Medizinischer Check: Blutdruck-Grenzwert für Heimmessung 135/85, Ruhepuls und HRV gegen deinen eigenen Normalwert der 4 Wochen davor.</details>
+    <details class="card-foot"><summary><svg class="i"><use href="#i-info"/></svg>So wird gerechnet</summary>Krafttraining: Push-, Pull- und Leg-Day zählen je ein Drittel, anteilig nach gemachten Übungen; ein Plan zählt ab gut einem Drittel seiner Übungen. Die Leistung wird mit dem letzten Eintrag vor der Woche verglichen, und zwar über das geschätzte Maximalgewicht aus Gewicht und Wiederholungen, bei Farmers Walk Gewicht × Strecke, beim Einbeinstand die Sekunden. ★ = Schlüsselübung für Longevity und Alltag. Kennzahlen: Mittelwerte der Woche (Mo–So) im Vergleich zur Woche davor. Training: Kraft, Ausdauer und Schiedsrichter-Einsätze. Sprachtrainer: Wochenziel = an 5 Tagen je 20 Antworten. Alkohol: 1 Glas ≈ 10 g. Linie neben dem Namen = Verlauf der letzten 8 Wochen. Medizinischer Check: Blutdruck-Grenzwert für Heimmessung 135/85, Ruhepuls und HRV gegen deinen eigenen Normalwert der 4 Wochen davor.</details>
   </div>
 
   <div class="overview-groups" style="margin-bottom:16px">
@@ -2797,6 +2818,7 @@ if(QUICK) {
 <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-icon"><svg class="i"><use href="#i-check"/></svg></span><span id="toastMsg"></span></div>
 
 <script src="rules.js"></script>
+<script src="score.js"></script>
 <script src="sync.js"></script>
 <script>
 // ===== DATA LAYER =====
@@ -3253,9 +3275,9 @@ function weekStats(from) {
   };
 }
 
-// Spinnenmatrix: zehn Bereiche der Woche mit 0–10 Punkten. Einmal gemacht = mindestens 1 Punkt (RULES.points10).
-// Jeder Bereich liefert Punkte, eine Kurzzeile und Detailzeilen [Ton, Name, Text]; Texte sind fertig maskiert.
-function balanceWheel(weeks) {
+// Spinnenmatrix: Kurzzeile und Detailzeilen [Ton, Name, Text] je Bereich; Texte sind fertig maskiert. Die Punkte rechnet score.js.
+// v = Wochenwerte aus scoreWeek
+function balanceWheel(weeks, v) {
   const w = weeks[7], t = w.training, inWeek = e => e.date >= w.from && e.date <= w.to;
   const health = DB.get('health', []), hw = health.filter(inWeek), journal = DB.get('journal', []).filter(inWeek);
   const count = (...lists) => new Set(lists.flat().map(e => e.date)).size;
@@ -3279,9 +3301,8 @@ function balanceWheel(weeks) {
   const daily = DB.get('ern_daily', {}), week = Array.from({ length: 7 }, (_, i) => addDays(w.from, i));
   const protein = week.filter(d => ernDay(d).length && ernSum(ernDay(d), 'protein') >= ernHighProtein(d)).length;
   const plant = week.filter(d => daily[d]?.plant).length, supp = ERN_SUPPS.map(([k, n]) => [n, week.filter(d => daily[d]?.[k]).length]);
-  const suppAll = supp.reduce((a, [, n]) => a + n, 0) / ERN_SUPPS.length, dozen = w.ddN ? w.dd * w.ddN / 100 : 0, dry = w.nutriN - w.alcDays;
-  const food = w.kcalIn + protein + plant + dozen + suppAll + dry || (w.kcalN ? 0.1 : 0);
-  const foodLines = food ? [
+  const suppAll = supp.reduce((a, [, n]) => a + n, 0) / ERN_SUPPS.length;
+  const foodLines = w.kcalN || w.ddN || w.nutriN || protein || plant || suppAll ? [
     [w.kcalIn >= 5 ? 'good' : 'watch', 'Ernährung', join(of7(w.kcalIn, `${ernGoal().toLocaleString('de-DE')} kcal (plus Sport)`), of7(protein, `Protein ab ${ernHighProtein(w.to)} g`), of7(plant, 'pflanzlich'), w.ddN ? `Daily Dozen Ø ${Math.round(w.dd)} % an ${w.ddN} von 7 Tagen` : 'Daily Dozen nicht erfasst')],
     [suppAll >= 6 ? 'good' : 'watch', 'Supplemente', supp.map(([n, c]) => of7(c, n)).join(' · ')],
     [!w.nutriN ? '' : w.alcDays ? 'watch' : 'good', 'Alkohol', !w.nutriN ? 'Keine Mahlzeiten erfasst, daher keine Aussage' : w.alcDays ? `An ${w.alcDays} von ${w.nutriN} erfassten Tagen, zusammen ≈ ${fmtDec(w.alcG / 10)} Gläser` : `Alkoholfrei an allen ${w.nutriN} erfassten Tagen`],
@@ -3290,28 +3311,23 @@ function balanceWheel(weeks) {
   // Krafttraining
   const lift = w.lift, plansDone = lift.plans.filter(p => p.share).length;
 
-  // Cardio: Mindestzeit inkl. Schiri, VO₂max-Entwicklung verschiebt um einen Punkt
+  // Cardio: Mindestzeit inkl. Schiri, dazu die VO₂max-Entwicklung
   const ref = DB.get('schiri_spiele', []).filter(inWeek).reduce((a, g) => a + (parseDur(g.dauer) || 0), 0), goalC = TRAINING_GOALS.cardio;
   const vo = series('vo2'), voT = RULES.trendOf(vo.now, vo.base, 1, 1);
-  const cardioBase = RULES.points10(t.cardio || (t.cardioSessions ? 1 : 0), goalC), cardio = cardioBase ? Math.max(1, Math.min(t.cardio >= goalC ? 10 : 9, cardioBase + (voT || 0))) : 0;
   const voTxt = vo.now == null ? 'VO₂max nicht erfasst' : `VO₂max ${fmtDec(vo.now)}${voT == null ? '' : `, ${TREND[voT]} (vorher Ø ${fmtDec(vo.base)})`}`;
 
   // Mobility, Draußen
   const mob = DB.get('sport_mobility', []).filter(inWeek), mobMin = mob.reduce((a, e) => a + (parseFloat(e.min) || 0), 0);
-  const outside = count(hw.filter(d => d.outside), DB.get('sport_cardio', []).filter(e => inWeek(e) && /draußen|wander|spazier/i.test(e.uebung)));
+  const outside = (v.h2 || []).length;
 
-  const stepList = hw.map(d => parseFloat(d.steps)).filter(v => v > 0), move = RULES.moveWeek(stepList, outside);
-
-  // Vitalwerte: im Zielbereich oder besser geworden zählt mehr; Ruhepuls und HRV nur über den Trend
+  // Vitalwerte: Lage zum Zielbereich und Entwicklung
   const p = ernProfile(), kg = series('weight'), cm = series('waist'), sys = series('bpSys'), dia = series('bpDia'), rhr = series('rhr'), hrv = series('hrv');
   const waistGoal = heightM() * 50, offKg = v => v == null ? null : Math.abs(v - p.weightGoal), offCm = v => v == null ? null : Math.max(0, v - waistGoal);
   const kgIn = kg.now != null && offKg(kg.now) <= 1, kgT = RULES.trendOf(offKg(kg.now), offKg(kg.base), -1, 0.3);
   const cmIn = cm.now != null && cm.now < waistGoal, cmT = RULES.trendOf(cm.now, cm.base, -1, 1);
-  const bpIn = sys.now != null && sys.now < 135 && dia.now < 85, bpT = RULES.trendOf(sys.now, sys.base, -1, 3);
+  const bpIn = sys.now != null && Math.round(sys.now) < SCORE.BP[0] && Math.round(dia.now) < SCORE.BP[1], bpT = RULES.trendOf(sys.now, sys.base, -1, 3);
   const rhrT = RULES.trendOf(rhr.now, rhr.base, -1, 2), hrvT = RULES.trendOf(hrv.now, hrv.base, 1, (hrv.base || 0) * 0.05);
   const infect = RULES.infectSigns(health, w.from, w.to);
-  const part = (now, ok, tr) => now == null ? 0 : ok ? 1 : tr > 0 ? 0.75 : tr < 0 ? 0.25 : 0.5;
-  const vital = part(kg.now, kgIn, kgT) + part(cm.now, cmIn, cmT) + part(sys.now, bpIn, bpT) + part(rhr.now, rhrT !== -1, rhrT) + part(hrv.now, hrvT !== -1, hrvT);
   const vitalN = [kg, cm, sys, rhr, hrv].filter(x => x.now != null).length, vitalLines = [];
   if(kg.now != null || cm.now != null) {
     // Gewicht und Bauch zusammen lesen: Muskeln und Bauchfett bewegen die Waage verschieden
@@ -3321,8 +3337,11 @@ function balanceWheel(weeks) {
       kg.now != null && `${fmtDec(kg.now)} kg, BMI ${fmtDec(kg.now / heightM() ** 2)} (${bmiRating(kg.now / heightM() ** 2).label}), Ziel ${fmtDec(p.weightGoal)} kg: ${join(kgIn ? 'im Zielbereich' : `${fmtDec(offKg(kg.now))} kg entfernt`, TREND[kgT])}`,
       cm.now != null ? `Bauch ${fmtDec(cm.now)} cm, Ziel unter ${fmtDec(waistGoal)} cm (halbe Körpergröße): ${join(cmIn ? 'im Zielbereich' : `${fmtDec(offCm(cm.now))} cm darüber`, TREND[cmT])}` : 'Bauchumfang nicht gemessen', both].filter(Boolean).join('<br>')]);
   }
-  if(sys.now != null) vitalLines.push([bpIn && bpT !== -1 ? 'good' : bpT > 0 ? 'good' : 'watch', 'Blutdruck', `Ø ${Math.round(sys.now)}/${Math.round(dia.now)}, Ziel unter 135/85 (zu Hause gemessen): ${join(bpIn ? 'im Zielbereich' : 'über dem Ziel', TREND[bpT])}`]);
+  if(sys.now != null) vitalLines.push([bpIn && bpT !== -1 ? 'good' : bpT > 0 ? 'good' : 'watch', 'Blutdruck', `Ø ${Math.round(sys.now)}/${Math.round(dia.now)}, Ziel unter ${SCORE.BP.join('/')} (zu Hause gemessen): ${join(bpIn ? 'im Zielbereich' : 'über dem Ziel', TREND[bpT])}`]);
   if(rhr.now != null || hrv.now != null) vitalLines.push([tone((rhrT || 0) + (hrvT || 0)), 'Ruhepuls & HRV', join(rhr.now != null && `Ruhepuls ${Math.round(rhr.now)}${rhrT == null ? '' : `, ${TREND[rhrT]}`}`, hrv.now != null && `HRV ${Math.round(hrv.now)} ms${hrvT == null ? '' : `, ${TREND[hrvT]}`}`)]);
+  const bpHint = SCORE.bpHint(v.sys, v.dia), rhrHint = SCORE.rhrHint(v.rhr);
+  if(bpHint) vitalLines.push(['watch', 'Hinweis Blutdruck', bpHint]);
+  if(rhrHint) vitalLines.push(['watch', 'Hinweis Ruhepuls', rhrHint]);
   if(infect.length) vitalLines.push(['watch', 'Infektzeichen', infect.map(x => `${wd(x.date)}: ${x.signs.join(', ')}${x.sick ? ' – als krank eingetragen' : ''}`).join('<br>') + '<br>Kann auf einen Infekt hindeuten, aber auch auf Stress, Alkohol oder hartes Training. Keine Diagnose.']);
   const ill = RULES.sickStats(health, w.to);
   if(ill.phases.length || ill.medDays) vitalLines.push(['', 'Krankheit, 12 Monate', join(`${ill.phases.length}× krank an zusammen ${ill.days} ${ill.days === 1 ? 'Tag' : 'Tagen'}`, ill.every && `im Schnitt alle ${Math.max(1, Math.round(ill.every / 7))} Wochen`, ill.phases.length && `zuletzt ab ${fmtDate(ill.phases[ill.phases.length - 1].from)}`, `Medikamente an ${ill.medDays} ${ill.medDays === 1 ? 'Tag' : 'Tagen'}${ill.medDays ? `, davon ${ill.medSick} während einer Krankheit` : ''}`)]);
@@ -3339,20 +3358,19 @@ function balanceWheel(weeks) {
   // Social: einmal pro Woche Freunde treffen
   const met = journal.filter(e => e.social);
 
-  // [Bereich, Wert, Wert für 10 Punkte, Kurzzeile, Detailzeilen]; Einheiten ohne Dauer zählen über ihre Anzahl
+  // [Bereich in score.js, Kurzzeile, Detailzeilen]
   return [
-    ['Sauna', sa.share, 1, saunaTxt, [saunaLine]],
-    ['Ernährung', food, 42, join(w.kcalN && `kcal-Ziel an ${days(w.kcalIn).replace('Tage', 'Tagen')}`, w.ddN && `Daily Dozen Ø ${Math.round(w.dd)} %`), foodLines],
-    ['Krafttraining', lift.pts, 10, t.kraftSessions ? join(`${plansDone} von 3 Plänen`, LIFT_TREND(lift)) : ''],
-    ['Cardio', cardio, 10, sess(t.cardio, t.cardioSessions), [(t.cardioSessions || vo.now != null) && [t.cardio >= goalC ? 'good' : 'watch', 'Cardio', join(`${Math.round(t.cardio)} von mindestens ${goalC} min${ref ? `, davon ${Math.round(ref)} min als Schiedsrichter` : ''}`, t.cardio < goalC && `noch ${Math.ceil(goalC - t.cardio)} min`, voTxt)]]],
-    ['Mobility', mobMin, 60, sess(mobMin, mob.length)],
-    ['Bewegung draußen', move.share, 1, join(w.stepsN && `Ø ${Math.round(w.steps).toLocaleString('de-DE')} Schritte`, outside && `${days(outside)} draußen`),
-      [move.share && [move.share >= 0.7 ? 'good' : 'watch', 'Bewegung draußen', join(stepList.length ? `${RULES.STEPS_GOAL.toLocaleString('de-DE')} Schritte an ${move.hit} von 7 Tagen${stepList.length < 7 ? ` (an ${stepList.length} erfasst)` : ''}` : 'Schritte nicht erfasst', `draußen an ${outside} von 3 Tagen`)]]],
-    ['Vitalwerte', vital, 5, vitalN ? join(`${vitalN} von 5 erfasst`, infect.length && 'Infektzeichen') : '', vitalLines],
-    ['Schlaf', sl.share, 1, sl.n ? `Ø ${minToHM(w.sleep)} h · ${sl.good} von 7 Nächten im Ziel` : '', [sleepLine]],
-    ['Mental Health', mental, 28, mental ? `Check-in an ${days(checks).replace('Tage', 'Tagen')}` : '', [mental && [mental >= 20 ? 'good' : 'watch', 'Mental Health', join(of7(checks, 'Check-in'), of7(mantra, 'Mantra'), of7(medit, 'Meditation'), of7(metime, 'Me-Time'))]]],
-    ['Social', met.length, 1, met.length ? `${met.length}× Freunde getroffen` : '', [met.length ? ['good', 'Social', met.map(e => `${wd(e.date)}: ${escHtml(e.socialWho || 'ohne Namen')}`).join('<br>')] : ['watch', 'Social', 'Kein Treffen eingetragen. Ziel: einmal pro Woche Freunde treffen.']]],
-  ].map(([label, v, goal, txt, lines = []]) => ({ label, pts: RULES.points10(v, goal), txt: txt || 'nichts erfasst', lines: lines.filter(Boolean) }));
+    ['sauna', saunaTxt, [saunaLine]],
+    ['food', join(w.kcalN && `kcal-Ziel an ${days(w.kcalIn).replace('Tage', 'Tagen')}`, w.ddN && `Daily Dozen Ø ${Math.round(w.dd)} %`), foodLines],
+    ['kraft', t.kraftSessions ? join(`${plansDone} von 3 Plänen`, LIFT_TREND(lift)) : ''],
+    ['cardio', sess(t.cardio, t.cardioSessions), [(t.cardioSessions || vo.now != null) && [t.cardio >= goalC ? 'good' : 'watch', 'Cardio', join(`${Math.round(t.cardio)} von mindestens ${goalC} min${ref ? `, davon ${Math.round(ref)} min als Schiedsrichter` : ''}`, t.cardio < goalC && `noch ${Math.ceil(goalC - t.cardio)} min`, voTxt)]]],
+    ['mobility', sess(mobMin, mob.length)],
+    ['out', join(w.stepsN && `Ø ${Math.round(w.steps).toLocaleString('de-DE')} Schritte`, outside && `${days(outside)} draußen`)],
+    ['vital', vitalN ? join(`${vitalN} von 5 erfasst`, infect.length && 'Infektzeichen') : '', vitalLines],
+    ['sleep', sl.n ? `Ø ${minToHM(w.sleep)} h · ${sl.good} von 7 Nächten im Ziel` : '', [sleepLine]],
+    ['mental', mental ? `Check-in an ${days(checks).replace('Tage', 'Tagen')}` : '', [mental && [mental >= 20 ? 'good' : 'watch', 'Mental Health', join(of7(checks, 'Check-in'), of7(mantra, 'Mantra'), of7(medit, 'Meditation'), of7(metime, 'Me-Time'))]]],
+    ['social', met.length ? `${met.length}× Freunde getroffen` : '', [met.length ? ['good', 'Social', met.map(e => `${wd(e.date)}: ${escHtml(e.socialWho || 'ohne Namen')}`).join('<br>')] : ['watch', 'Social', 'Kein Treffen eingetragen. Ziel: einmal pro Woche Freunde treffen.']]],
+  ].map(([id, txt, lines = []]) => ({ id, label: SCORE.AREAS[id], txt: txt || 'nichts erfasst', lines: lines.filter(Boolean) }));
 }
 const wrLine = ([cls, k, v]) => `<div class="wr-line ${cls}"><b>${escHtml(k)}</b><span>${v}</span></div>`;
 const LIFT_TREND = l => l.trend == null ? '' : l.trend > 0 ? 'Leistung gesteigert' : l.trend < 0 ? 'Leistung gesunken' : 'Leistung gleich';
@@ -3372,10 +3390,10 @@ function liftReview(l) {
 function drawBalanceWheel(wheel) {
   charts.wheel = new Chart(document.getElementById('chartWheel'), {
     type: 'radar',
-    data: { labels: wheel.map(a => a.label.split(' ')), datasets: [{ label: 'Punkte', data: wheel.map(a => a.pts), borderColor: C('accent'), backgroundColor: C('accent', .2), borderWidth: 2, fill: true, tension: 0, cubicInterpolationMode: 'default', pointRadius: 4, pointBackgroundColor: C('accent') }] },
+    data: { labels: wheel.map(a => a.label.split(' ')), datasets: [{ label: 'Punkte', data: wheel.map(a => a.pts), spanGaps: true, borderColor: C('accent'), backgroundColor: C('accent', .2), borderWidth: 2, fill: true, tension: 0, cubicInterpolationMode: 'default', pointRadius: 4, pointBackgroundColor: C('accent') }] },
     options: { responsive: true, maintainAspectRatio: false, layout: { padding: { left: 14, right: 14 } }, // sonst sind lange Beschriftungen am Handy abgeschnitten
-      plugins: { legend: { display: false }, tooltip: { callbacks: { title: c => wheel[c[0].dataIndex].label, label: c => `${c.raw} von 10 · ${wheel[c.dataIndex].txt}` } } },
-      scales: { r: { min: 0, max: 10, ticks: { stepSize: 2, display: false }, border: { dash: [] }, grid: { color: cGrid() }, angleLines: { color: cGrid() }, pointLabels: { color: C('text-2'), font: { size: 12 } } } } },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { title: c => wheel[c[0].dataIndex].label, label: c => `${c.raw} von 100 · ${wheel[c.dataIndex].txt}` } } },
+      scales: { r: { min: 0, max: 100, ticks: { stepSize: 20, display: false }, border: { dash: [] }, grid: { color: cGrid() }, angleLines: { color: cGrid() }, pointLabels: { color: C('text-2'), font: { size: 12 } } } } },
   });
 }
 
@@ -3540,6 +3558,90 @@ function openWrUnits(key) {
   document.getElementById('wrUnitsList').innerHTML = u.map(x => x.html).join('');
   openModal('wrUnitsModal');
 }
+// ===== LONGEVITY-WOCHENSCORE (Regeln in score.js) =====
+// Speicher „longevity“: { birth, base (Alter beim Festlegen der Ziele), w: Gewichte, typ: { Montag: Art der Woche } }
+const scoreSettings = () => DB.get('longevity', {});
+const scoreWeights = () => ({ ...SCORE.WEIGHTS, ...scoreSettings().w });
+function saveScore(patch) {
+  DB.set('longevity', { ...scoreSettings(), ...patch });
+  renderMatrix();
+}
+const matrixMonday = () => addDays(weekStart(today()), -7 * matrixOffset);
+function saveScoreTyp(v) {
+  const { [matrixMonday()]: _, ...typ } = scoreSettings().typ || {};
+  saveScore({ typ: v ? { ...typ, [matrixMonday()]: v } : typ });
+}
+function saveScoreBirth(el) {
+  const birth = parseInt(el.value) || null, age = SCORE.ageOf({ birth });
+  if(birth && !age) { toast('Bitte ein Geburtsjahr für ein Alter von 18 bis 84 eingeben'); el.value = scoreSettings().birth || ''; return; }
+  saveScore({ birth, base: birth ? scoreSettings().base || age : null });
+}
+function saveScoreWeight(id, raw) {
+  saveScore({ w: { ...scoreWeights(), [id]: Math.max(0, Math.min(100, parseFloat(raw) || 0)) } });
+}
+// Höchstes Gewicht einer Übung; ohne Zusatzgewicht zählt 0 nur bei Übungen, die so beginnen
+function topKg(entries, lift) {
+  const kg = entries.filter(e => e.uebung === lift.name).map(e => parseFloat(e.gewicht) || 0).filter(v => v > 0 || lift.bw);
+  return kg.length ? Math.max(...kg) : undefined;
+}
+// Wochenwerte für score.js aus den vorhandenen Einträgen; w = weekStats der Woche
+function scoreWeek(w) {
+  const week = Object.fromEntries(['health', 'journal', 'sport_cardio', 'sport_mobility', 'sport_sauna', 'sport_kraft'].map(k => [k, DB.get(k, []).filter(e => e.date >= w.from && e.date <= w.to)]));
+  const on = (key, d) => week[key].filter(e => e.date === d), daily = DB.get('ern_daily', {}), kraft = week.sport_kraft, liftKg = {};
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = addDays(w.from, i), h = on('health', d)[0] || {}, j = on('journal', d);
+    return {
+      steps: parseFloat(h.steps), sleepMin: parseFloat(h.sleepMin), dozen: ddSum('dozen', d) / ddTotalOf('dozen'),
+      outside: !!h.outside || on('sport_cardio', d).some(e => /draußen|wander|spazier/i.test(e.uebung)),
+      supps: ERN_SUPPS.filter(([k]) => daily[d]?.[k]).length / ERN_SUPPS.length,
+      mob: on('sport_mobility', d).reduce((a, e) => a + (parseFloat(e.min) || 0), 0), sauna: on('sport_sauna', d).length > 0,
+      social: j.some(e => e.social), check: parseFloat(h.medit) > 0 || j.some(e => CHECK_FIELDS.some(f => e[f.id] && f.id !== 'social' && f.id !== 'socialWho')),
+    };
+  });
+  SCORE.lifts({}).forEach(k => { const kg = topKg(kraft, k); if(kg !== undefined) liftKg[k.name] = kg; });
+  return SCORE.weekValues(days, { units: kraft.length ? w.lift.plans.flatMap((p, i) => p.share ? [i] : []) : undefined, liftKg, cardio: w.training.cardio,
+    kg: w.weight, waist: w.waist, sys: w.bpSys, dia: w.bpDia, rhr: w.rhr, hrv: w.hrv, vo2: w.vo2, typ: scoreSettings().typ?.[w.from] });
+}
+// Kopf der Karte: Gesamtscore, Einordnung, Trend, Nähe zu den Zielen mit 85
+function scoreHero(r, trend, near, open, typ) {
+  const s = r.score, pct = (s || 0) / 100, len = 2 * Math.PI * 26, tone = s === null || open ? '' : s >= 60 ? 'good' : s >= 40 ? 'warn' : 'bad';
+  const say = s === null ? 'Noch nichts erfasst.' : open ? 'Die Woche läuft noch, dein Wert wächst mit jedem Eintrag.' : s >= 80 ? 'Du bist auf deiner Longevity-Reise sehr gut unterwegs.'
+    : s >= 60 ? 'Du bist auf deiner Longevity-Reise gut unterwegs.' : s >= 40 ? 'Du bist auf dem Weg, mit Luft nach oben.' : r.share < 0.5 ? 'Hier ist noch wenig erfasst.' : 'Diese Woche hat wenig eingezahlt.';
+  const trendTxt = trend ? `${trend.d >= 3 ? '▲ Aufwärts' : trend.d <= -3 ? '▼ Abwärts' : '＝ Stabil'}: ${trend.d > 0 ? '+' : trend.d < 0 ? '−' : '±'}${Math.abs(trend.d)} Punkte gegen ${trend.n === 1 ? 'eine Vorwoche' : `Ø ${trend.n} Vorwochen`}`
+    : typ ? 'Besondere Woche, ohne Trend' : open ? 'Trend erst am Ende der Woche' : 'Trend braucht zwei gut erfasste Wochen';
+  const pc = v => Math.round(v * 100) + ' %';
+  return `<div class="wr-hero${tone ? ' tone-' + tone : ''}">
+      <div class="wr-ring${tone ? ' is-' + tone : ''}" role="img" aria-label="Longevity-Score ${s === null ? 'noch offen' : `${s} von 100`}">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="bg"/><circle cx="32" cy="32" r="26" class="fg" stroke-dasharray="${(pct * len).toFixed(1)} ${len.toFixed(1)}" transform="rotate(-90 32 32)"${s ? '' : ' hidden'}/></svg>
+        <div class="wr-ring-txt"><b>${s ?? '–'}</b><span>von 100</span></div>
+      </div>
+      <div class="wr-hero-main">
+        <div class="wr-hero-kicker">Longevity-Score</div>
+        <div class="wr-hero-verdict">${say}</div>
+        ${s === null ? '' : `<div class="wr-sub">${r.n} von ${r.of} Disziplinen erfasst, darin im Schnitt ${Math.round(r.avg)} von 100 Punkten. Nicht Erfasstes zählt 0.</div>`}
+        <div class="wr-hero-pills">${s === null ? '' : `<span class="wr-pill">${trendTxt}</span>`}<span class="wr-pill">Ziele mit 85: Kraft ${pc(near.kraft)}${near.vo2 === null ? '' : `, Ausdauer ${pc(near.vo2)}`}</span></div>
+      </div>
+    </div>`;
+}
+// Ziele mit 85: was heute nötig ist, damit es später noch reicht
+function score85(z, kgOf, vo2) {
+  const age = SCORE.ageOf(z), f = SCORE.fmt, line = (ok, k, t) => wrLine([ok ? 'good' : '', k, t]), pc = q => Math.round(q * 100) + ' %';
+  const lifts = SCORE.lifts(z).map(k => {
+    const now = kgOf[k.name] ?? k.start;
+    return line(now >= k.goal, k.name, `${f(now)} von ${f(k.goal)} kg${k.bw ? ' je Hand' : ''}${now >= k.goal ? ', erreicht: halten' : ` (${pc(now / k.goal)})`}${k.goal !== k.full ? `, Mindestwert mit ${age}` : ''}`);
+  });
+  const abil = SCORE.ABILITIES.map(a => {
+    if(a.ref) { const now = kgOf[a.ref] ?? RULES.EXERCISE_GOALS[a.ref].start, g = RULES.EXERCISE_GOALS[a.ref].kg; return line(now >= g, a.name, `Hängt an der Beinkraft: ${a.ref} ${f(now)} von ${f(g)} kg (${pc(now / g)})`); }
+    if(!age) return line(false, a.name, a.o2 ? `Mit 85 nötig: VO₂max ${f(a.o2 / 0.8, 0)}` : `Mit 85 nötig: ${f(a.kg)} kg`);
+    const n = SCORE.need(a, age), now = a.o2 ? vo2 : kgOf.Kreuzheben ?? RULES.EXERCISE_GOALS.Kreuzheben.start;
+    return line(now >= n, a.name, a.o2 ? `Heute nötig: VO₂max ${f(n, 0)}. Du hast ${f(now)} (${pc(now / n)})` : `Heute nötig: ${f(n, 0)} kg. Beim Kreuzheben schaffst du ${f(now)} kg (${pc(now / n)})`);
+  });
+  return `${age ? '' : '<div class="wr-head">Trag dein Geburtsjahr ein. Erst dann zählt die VO₂max mit und die Hochrechnung gilt für dein Alter.</div>'}
+    <div class="wr-head">Alltag und Ausdauer mit 85</div>${abil.join('')}${line(false, 'Allein vom Boden aufstehen', 'Dafür zählt der Bereich Mobility')}
+    <div class="wr-head">Kraftziele</div>${lifts.join('')}
+    <div class="wr-head">Grobe Hochrechnung aus Durchschnittswerten, keine Vorhersage. Bei Gelenk-, Herz- oder Blutdruckproblemen vor einer Steigerung ärztlich abklären.</div>`;
+}
+const STAGE_TONE = { goal: 'good', better: 'good', good: 'good', yes: 'good', worse: 'watch', weak: 'watch', none: 'watch' };
 // Bewertungsmatrix oben auf der Übersicht: 0 = laufende Woche, 1 = Vorwoche …
 let matrixOffset = 0;
 function shiftMatrix(step) {
@@ -3547,13 +3649,34 @@ function shiftMatrix(step) {
   renderMatrix();
 }
 function renderMatrix() {
-  const from = addDays(weekStart(today()), -7 * matrixOffset), dm = d => new Date(d + 'T12:00:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
-  const wheel = balanceWheel(Array.from({ length: 8 }, (_, i) => weekStats(addDays(from, -7 * (7 - i)))));
+  const from = matrixMonday(), run = matrixOffset === 0, dm = d => new Date(d + 'T12:00:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+  const set = scoreSettings(), w = scoreWeights(), z = { birth: set.birth, base: set.base, height: heightM() * 100 };
+  const stats = {}, vals = {}, stat = i => stats[i] ??= weekStats(addDays(from, -7 * i)), get = i => vals[i] ??= scoreWeek(stat(i));
+  const open = run && today() < addDays(from, 6); // Urteil und Trend erst am Sonntag, vorher fehlen Tage
+  const x = { get, z, run }, r = SCORE.calc(w, x), typ = get(0).typ;
+  const wheel = balanceWheel(Array.from({ length: 8 }, (_, i) => stat(7 - i)), get(0)).filter(a => r.ar[a.id]).map(a => ({ ...a, ...r.ar[a.id] }));
+  // Aktueller Stand zum Ende der Woche: je Übung der letzte Trainingstag, VO₂max die letzte Messung
+  const kgOf = {}, to = addDays(from, 6), kraft = DB.get('sport_kraft', []).filter(e => e.date <= to);
+  SCORE.lifts(z).forEach(k => {
+    const list = kraft.filter(e => e.uebung === k.name && topKg([e], k) !== undefined), last = list.reduce((a, e) => e.date > a ? e.date : a, '');
+    if(last) kgOf[k.name] = topKg(list.filter(e => e.date === last), k);
+  });
+  const vo2 = DB.get('health', []).filter(d => d.date <= to && parseFloat(d.vo2) > 0).reduce((a, d) => !a || d.date > a.date ? d : a, null), vo2Now = vo2 ? parseFloat(vo2.vo2) : SCORE.VO2_START;
+  document.getElementById('scoreHero').innerHTML = scoreHero(r, open ? null : SCORE.trend(w, x), SCORE.near(z, kgOf, vo2Now), open, typ);
+  document.getElementById('scoreTyp').value = typ || '';
+  document.getElementById('scoreBirth').value = z.birth || '';
+  document.getElementById('score85').innerHTML = score85(z, kgOf, vo2Now);
+  // Felder nur einmal anlegen, sonst ginge beim Speichern der Fokus verloren
+  const wBox = document.getElementById('scoreWeights');
+  if(!wBox.children.length) wBox.innerHTML = Object.entries(SCORE.AREAS).map(([id, n]) => `<label class="form-label">${n}<input type="number" inputmode="decimal" min="0" max="100" class="form-input" id="scoreW-${id}" onchange="saveScoreWeight('${id}', this.value)"></label>`).join('');
+  Object.keys(SCORE.AREAS).forEach(id => document.getElementById('scoreW-' + id).value = w[id]);
   document.getElementById('matrixTitle').textContent = matrixOffset === 0 ? 'Diese Woche' : matrixOffset === 1 ? 'Letzte Woche' : `Vor ${matrixOffset} Wochen`;
   document.getElementById('matrixRange').innerHTML = `KW ${isoWeek(from)}<span class="wk-range"> · ${dm(from)}–${dm(addDays(from, 6))}</span>`;
   document.getElementById('matrixNext').disabled = matrixOffset === 0;
-  document.getElementById('matrixList').innerHTML = wheel.map(a => `<li><span>${a.label}<span class="wr-sub">${a.txt}</span></span><b>${a.pts}</b></li>`).join('');
-  document.getElementById('matrixLines').innerHTML = wheel.flatMap(a => a.lines).map(wrLine).join('');
+  document.getElementById('matrixList').innerHTML = wheel.map(a => `<li><span>${a.label}<span class="wr-sub">${a.txt}</span></span><b>${a.pts ?? 'neutral'}</b></li>`).join('');
+  document.getElementById('matrixLines').innerHTML = wheel.map(a => `<div class="wr-head">${a.label} · ${a.pts === null ? 'neutral' : `${a.pts} von 100`} · zählt ${Math.round(a.weight)} %</div>`
+    + r.cs.filter(c => c.a === a.id).map(({ n, res }) => wrLine([STAGE_TONE[res.st] || '', n, `${SCORE.STAGES[res.st][0]} ${res.st === 'open' && !run ? 'nicht erfasst' : SCORE.STAGES[res.st][1]}${res.p === null ? '' : ` · ${res.p} Punkte`}${res.m ? `<br>${escHtml(res.m.txt)}.${escHtml(res.why)}` : ''}`])).join('')
+    + a.lines.map(wrLine).join('')).join('');
   if(charts.wheel) charts.wheel.destroy();
   drawBalanceWheel(wheel);
 }
@@ -3570,7 +3693,7 @@ function shiftWeekReview(step) {
 // Konkrete Aufgabe für die schwächste Kennzahl
 const WEEK_FOCUS = {
   'Krafttraining': 'Push-, Pull- und Leg-Day fest in den Kalender eintragen',
-  'Ausdauer': 'Ausdauer-Einheiten einplanen, bis die 2 h voll sind',
+  'Ausdauer': 'Ausdauer-Einheiten einplanen, bis die 2,5 h voll sind',
   'Blutdruck': 'Täglich morgens messen, salzarm essen, mehr Ausdauer',
   'Schritte': 'Jeden Tag einen 30-Minuten-Spaziergang einbauen',
   'Schlaf': 'Feste Schlafenszeit, 7:30–9 h Schlaf anpeilen',
@@ -7778,6 +7901,7 @@ function exportAll() {
     ern_water_goal: DB.get('ern_water_goal', null),
     ern_foods: DB.get('ern_foods', []),
     ern_profile: DB.get('ern_profile', null),
+    longevity: DB.get('longevity', null),
   };
   download('dashboard-backup-' + today() + '.json', 'application/json', JSON.stringify(all,null,2));
   toast('Export erfolgreich ✓');
@@ -7803,7 +7927,7 @@ function handleImport(event) {
       if(data.journal) DB.set('journal', data.journal);
       if(data.rezepte) DB.set('rezepte', data.rezepte);
       if(data.dd_days) DB.set('dd_days', data.dd_days);
-      ['ern_log', 'ern_weight', 'ern_waist', 'ern_daily', 'ern_fasts', 'ern_goal', 'ern_water', 'ern_water_goal', 'ern_foods', 'ern_profile'].forEach(k => { if(data[k] != null) DB.set(k, data[k]); });
+      ['ern_log', 'ern_weight', 'ern_waist', 'ern_daily', 'ern_fasts', 'ern_goal', 'ern_water', 'ern_water_goal', 'ern_foods', 'ern_profile', 'longevity'].forEach(k => { if(data[k] != null) DB.set(k, data[k]); });
       clearTimeout(syncTimer);
       pushState().then(() => { toast('Import erfolgreich ✓'); setTimeout(() => location.reload(), 600); });
     } catch(err) { alert('Fehler beim Importieren: ' + err.message); }

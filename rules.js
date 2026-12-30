@@ -4,7 +4,7 @@ globalThis.RULES = {
   STEPS_GOAL: 8000,                          // ab hier wird das Schritte-Habit abgehakt
   VOCAB_GOAL: 20,                            // Sprachtrainer: Antworten je Tag
   MED_GOAL: 20,                              // Medizintrainer: Antworten je Tag
-  TRAINING_GOALS: { kraft: 120, cardio: 120 }, // Minuten je Woche
+  TRAINING_GOALS: { kraft: 120, cardio: 150 }, // Minuten je Woche
   // Zielwerte je Kraftübung (Name wie in der Übungsauswahl). kg bei hand:true je Hand; unit = was im Feld „Wdh.“ steht.
   EXERCISE_GOALS: {
     'Kniebeuge':       { start: 40, kg: 95, reps: 6 },
@@ -57,15 +57,15 @@ globalThis.RULES = {
     const up = lifts.filter(l => l.dir > 0).length, down = lifts.filter(l => l.dir < 0).length, same = lifts.filter(l => l.dir === 0).length;
     const trend = up + down + same ? Math.sign(up - down) : null;
     const share = plans.reduce((s, p) => s + p.share, 0) / plans.length;
-    // Pläne geben die Punkte, die Leistung verschiebt um einen; 10 nur, wenn alles gemacht ist
-    const pts = week.length ? Math.max(1, Math.min(share > 0.999 ? 10 : 9, R.points10(share, 1) + (trend || 0))) : 0;
-    return { plans, lifts, up, down, same, trend, share, pts, keyMissing: R.KEY_EXERCISES.filter(x => !done.has(x)) };
+    return { plans, lifts, up, down, same, trend, share, keyMissing: R.KEY_EXERCISES.filter(x => !done.has(x)) };
   },
+  // Schlafdauer in Minuten: 7:30–9 h voll, bis 1 h daneben halb
+  nightPart: m => m >= 450 && m <= 540 ? 1 : m >= 390 && m <= 600 ? 0.5 : 0,
   // Schlafwoche: Dauer 7:30–9 h (halbe Wertung bis 1 h daneben), Regelmäßigkeit der Zeiten, Effizienz. Anteile 0–1.
   // Ohne Uhrzeiten zählt nur die Dauer; null = nicht messbar.
   sleepWeek(nights) {
     const R = globalThis.RULES, list = nights.filter(n => n.sleepMin > 0);
-    const part = m => m >= 450 && m <= 540 ? 1 : m >= 390 && m <= 600 ? 0.5 : 0;
+    const part = R.nightPart;
     const clock = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? (m[1] * 60 + +m[2] + 720) % 1440 : null; }; // ab 12 Uhr gezählt, damit Mitternacht nicht trennt
     const avg = R.avg, timed = list.map(n => ({ m: +n.sleepMin, bed: clock(n.bedAt), up: clock(n.upAt) })).filter(n => n.bed != null && n.up != null && n.bed !== n.up);
     const dev = k => { const v = timed.map(n => n[k]), m = avg(v); return avg(v.map(x => Math.abs(x - m))); };
@@ -75,11 +75,11 @@ globalThis.RULES = {
     const share = list.length ? Math.max(0.01, parts.reduce((s, [w, v]) => s + w * v, 0) / parts.reduce((s, [w]) => s + w, 0)) : 0;
     return { n: list.length, good: list.filter(n => part(+n.sleepMin) === 1).length, shift, eff, share };
   },
-  // Saunawoche: erst die Menge (3 Tage = 7 Punkte), dann die Güte der Gänge (3 Punkte): 80–89 °C 20 min, ab 90 °C 16 min je Gang
+  // Saunawoche: Besuche und Güte der Gänge: 80–89 °C 20 min, ab 90 °C 16 min je Gang
   saunaWeek(entries) {
     const rounds = entries.map(e => { const n = Math.max(1, parseInt(e.gaenge) || 1), min = parseFloat(e.min) / n, t = parseFloat(e.temp); return { n, ok: min >= (t >= 90 ? 16 : t >= 80 ? 20 : Infinity) }; });
     const total = rounds.reduce((s, r) => s + r.n, 0), ok = rounds.reduce((s, r) => s + (r.ok ? r.n : 0), 0), visits = new Set(entries.map(e => e.date)).size;
-    return { visits, total, ok, noTemp: entries.filter(e => !(parseFloat(e.temp) > 0)).length, share: total ? Math.min(visits, 3) / 3 * 0.7 + ok / total * 0.3 : 0 };
+    return { visits, total, ok, noTemp: entries.filter(e => !(parseFloat(e.temp) > 0)).length };
   },
   avg: v => v.length ? v.reduce((a, b) => a + b, 0) / v.length : null,
   // Entwicklung gegen früher; dir +1 = mehr ist besser, -1 = weniger ist besser; 1 besser, 0 stabil, -1 schlechter, null = kein Vergleich
@@ -108,13 +108,6 @@ globalThis.RULES = {
       return { date: d.date, signs, sick: !!d.sick, hit: signs.length >= 2 || temp >= 38 };
     }).filter(x => x.hit);
   },
-  // Bewegungswoche: je zur Hälfte Schritte (Ziel an 7 Tagen, darunter anteilig) und Tage draußen (3)
-  moveWeek(steps, outside) {
-    const goal = globalThis.RULES.STEPS_GOAL;
-    return { hit: steps.filter(v => v >= goal).length, share: steps.reduce((s, v) => s + Math.min(1, v / goal), 0) / 14 + Math.min(outside, 3) / 6 };
-  },
-  // Punkte 0–10 für die Spinnenmatrix: 10 erst bei erreichtem Ziel, 0 nur bei „gar nicht“ (1e-9 gegen Rundungsfehler)
-  points10: (v, goal) => v > 0 ? Math.min(10, Math.max(1, Math.floor(v * 10 / goal + 1e-9))) : 0,
   // Dauer-Eingaben in Dezimalminuten – "mm:ss" oder reine Minutenzahl (Alt-Einträge); leer/ungültig = null
   parseDur(v) {
     if (v === undefined || v === null || v === '') return null;

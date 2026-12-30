@@ -1,4 +1,4 @@
-// Selbsttest: node tests/kraftweek.test.mjs – Kraftwoche: Pläne, Leistung, Punkte
+// Selbsttest: node tests/kraftweek.test.mjs – Kraftwoche: Pläne und Leistung
 import assert from 'node:assert';
 import '../rules.js';
 
@@ -18,17 +18,15 @@ assert.equal(cmp({ gewicht: '5', wdh: '8' }, { gewicht: '', wdh: '8' }, 'je Bein
 assert.equal(cmp({ wdh: '25' }, { wdh: '30' }, 'Sek. je Bein'), -1);
 assert.equal(cmp({ gewicht: '24', wdh: '40' }, { gewicht: '24', wdh: '30' }, 'm'), 1);
 
-// Punkte
-assert.equal(week([]).pts, 0);
-assert.equal(week(full()).pts, 10);
+// Wochenanteil und Trend
+assert.equal(week([]).share, 0);
+assert.equal(week(full()).share, 1);
 assert.equal(week([...before, ...full()]).trend, 0);
-assert.equal(week([...before, ...full({ gewicht: '35' })]).pts, 9);
-assert.equal(week([...before, ...full({ gewicht: '45' })]).pts, 10);
+assert.equal(week([...before, ...full({ gewicht: '35' })]).trend, -1);
+assert.equal(week([...before, ...full({ gewicht: '45' })]).trend, 1);
 const noLegs = week([...plan('push', from), ...plan('pull', to)]);
 assert.deepEqual(noLegs.plans.map(p => p.share > 0), [true, true, false]);
-assert.equal(noLegs.pts, 6);
 assert.ok(noLegs.keyMissing.includes('Kniebeuge'));
-assert.equal(week([{ uebung: 'Kniebeuge', date: from, gewicht: '40' }]).pts, 1); // einmal gemacht ist nie 0
 
 // Leer gelassene Vorlagenzeilen fehlen; eine Einheit ganz ohne Werte zählt
 const partly = plan('push', from).map((e, i) => i ? e : { ...e, gewicht: '', saetze: '', wdh: '' });

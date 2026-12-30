@@ -41,7 +41,7 @@ Ganzen Text sehen: Mitteilung lange drücken bzw. nach unten ziehen. Ist alles e
 - **Vokabeln:** offen, bis im Sprachtrainer 20 Antworten erreicht sind
 - **Mahlzeiten:** offen, solange heute nichts im Ernährungs-Tracker steht
 - **Wasser:** offen unter dem Trinkziel (Grundziel, ohne den Sport-Zuschlag der App)
-- **Sport als Wochenziel:** Kraft und Ausdauer je 120 min von Montag bis heute, Schiri-Spiele zählen als Ausdauer –
+- **Sport als Wochenziel:** Kraft 120 min und Ausdauer 150 min von Montag bis heute, Schiri-Spiele zählen als Ausdauer –
   an Ruhetagen also keine Extra-Meldung, nur der Wochenstand
 
 Einrichten: Kurzbefehle-App → **Automation** → **+** → **Tageszeit** → z. B. **20:00**, **Täglich** →

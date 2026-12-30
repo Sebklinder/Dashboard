@@ -30,3 +30,15 @@ Ersetzt die Punkte oben für diese Bereiche; die Regeln stehen in `rules.js` (`s
 - **Mental Health:** Check-in, Mantra, Meditation, Me-Time an 7 Tagen. **Social:** 1× Freunde treffen, mit Namen (`journal.socialWho`).
 - **Bewegung draußen** (vorher „Draußen“): Schrittziel 8.000 pro Tag (`RULES.STEPS_GOAL`, vorher 12.000) an 7 Tagen = Hälfte, 3 Tage draußen = Hälfte. Die Daily-Dozen-Bewegung bleibt bei 12.000 Schritten, weil sie für 90 min moderate Bewegung steht.
 - **Ort:** Die Matrix steht als eigene Karte ganz oben auf der Übersicht (`renderMatrix`), zeigt die laufende Woche und lässt sich zurückblättern. Der Wochenrückblick darunter enthält sie nicht mehr.
+
+## Nachtrag 3 (30.12.2026): Longevity-Wochenscore
+
+Ersetzt die Punkte 0–10 und die Zielwerte der früheren Abschnitte. Rechenlogik aus dem Paket `longevity-score`, übertragen nach `score.js` (Tests: `tests/score.test.mjs`).
+
+**Ansätze:** Score in die Matrix-Karte (gewählt: eine Bewertung statt zweier) oder als eigene Karte daneben (hätte der Matrix widersprechen können).
+
+- **Karte:** Gesamtscore 0–100, Trend, Nähe zu den Zielen mit 85, Art der Woche; das Netz zeigt die Punkte je Bereich. Urteil und Trend gibt es erst am Sonntag, weil Daten automatisch einlaufen und die Woche sonst zu früh als vollständig gilt.
+- **Daten:** alles aus vorhandenen Einträgen (`scoreWeek` in `index.html`, `weekValues` in `score.js`). Eine Nacht zählt wie bisher zum Datum des Aufwachens.
+- **Zuordnung:** Cardio 150 min ohne Intensität (`RULES.TRAINING_GOALS`, gilt auch für Sportseite, Wochenrückblick und Erinnerung) · Schlaf 7:30–9 h gut, bis 1 h daneben mittel · Ernährung ab 80 % Daily Dozen, Supplemente alle vier · Mobility 5 Tage ab 10 min · „Draußen“ = 30 min · Kraft höchstes Wochengewicht je Übung, Einheit nach `KRAFT_PLANS` · Blutdruck unter 130/80.
+- **Speicher `longevity`:** Geburtsjahr, Ausgangsalter, Gewichte, Art der Woche je Montag.
+- **Abweichungen vom Paket:** keine Regelkopie je Woche, geänderte Gewichte gelten rückwirkend; keine Beispielwoche, keine einstellbaren Punkte je Stufe, keine eigenen Ziele mit 85.

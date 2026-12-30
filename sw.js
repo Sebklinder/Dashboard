@@ -1,7 +1,7 @@
 // Offline-Fallback fürs Dashboard: immer erst das Netz (damit Updates sofort ankommen),
 // ohne Netz die zuletzt geladene Fassung. /api/ bleibt live, /kalorien/ hat einen eigenen Service Worker.
 const CACHE = 'dashboard-v1';
-const CORE = ['./', 'rules.js', 'sync.js', 'vendor/chart-4.4.0.umd.min.js'];
+const CORE = ['./', 'rules.js', 'score.js', 'sync.js', 'vendor/chart-4.4.0.umd.min.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
