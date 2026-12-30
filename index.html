@@ -1449,7 +1449,7 @@ if(QUICK) {
       </div>
     </div>
     <div id="weekReviewBody"></div>
-    <details class="card-foot"><summary><svg class="i"><use href="#i-info"/></svg>So wird gerechnet</summary>Spinnenmatrix, 10 Punkte gibt es für: <b>Sauna</b> an 3 Tagen (7 Punkte) mit Gängen von 20 min ab 80 °C oder 16 min ab 90 °C (3 Punkte). <b>Ernährung</b>: an 7 Tagen Kalorienziel, Protein (1,6 g je kg oder dein Ziel im Profil), pflanzlich, Daily Dozen, Supplemente und alkoholfrei. <b>Cardio</b> 120 min inkl. Schiri, VO₂max besser +1, schlechter −1. <b>Mobility</b> 60 min. <b>Draußen</b> 3 Tage. <b>Vitalwerte</b>: Gewicht, Bauch, Blutdruck, Ruhepuls und HRV je ein Fünftel; im Ziel voll, sonst nach Trend. <b>Schlaf</b>: 7:30–9 h an 7 Nächten (Hälfte), dazu Regelmäßigkeit und Effizienz (je ein Viertel, nur mit Uhrzeiten). <b>Mental Health</b>: Check-in, Mantra, Meditation und Me-Time an 7 Tagen. <b>Social</b>: 1× Freunde treffen. Einmal gemacht zählt mindestens 1 Punkt. Krafttraining: Push-, Pull- und Leg-Day zählen je ein Drittel, anteilig nach gemachten Übungen; ein Plan zählt ab gut einem Drittel seiner Übungen. Leistung überwiegend gesteigert +1, gesunken −1 Punkt. Verglichen wird mit dem letzten Eintrag vor der Woche über das geschätzte Maximalgewicht aus Gewicht und Wiederholungen, bei Farmers Walk Gewicht × Strecke, beim Einbeinstand die Sekunden. ★ = Schlüsselübung für Longevity und Alltag. Kennzahlen: Mittelwerte der Woche (Mo–So) im Vergleich zur Woche davor. Training: Kraft, Ausdauer und Schiedsrichter-Einsätze. Sprachtrainer: Wochenziel = an 5 Tagen je 20 Antworten. Alkohol: 1 Glas ≈ 10 g. Linie neben dem Namen = Verlauf der letzten 8 Wochen. Medizinischer Check: Blutdruck-Grenzwert für Heimmessung 135/85, Ruhepuls und HRV gegen deinen eigenen Normalwert der 4 Wochen davor.</details>
+    <details class="card-foot"><summary><svg class="i"><use href="#i-info"/></svg>So wird gerechnet</summary>Spinnenmatrix, 10 Punkte gibt es für: <b>Sauna</b> an 3 Tagen (7 Punkte) mit Gängen von 20 min ab 80 °C oder 16 min ab 90 °C (3 Punkte). <b>Ernährung</b>: an 7 Tagen Kalorienziel, Protein (1,6 g je kg oder dein Ziel im Profil), pflanzlich, Daily Dozen, Supplemente und alkoholfrei. <b>Cardio</b> 120 min inkl. Schiri, VO₂max besser +1, schlechter −1. <b>Mobility</b> 60 min. <b>Bewegung draußen</b>: 8.000 Schritte an 7 Tagen (Hälfte, darunter anteilig) und an 3 Tagen draußen (Hälfte). <b>Vitalwerte</b>: Gewicht, Bauch, Blutdruck, Ruhepuls und HRV je ein Fünftel; im Ziel voll, sonst nach Trend. <b>Schlaf</b>: 7:30–9 h an 7 Nächten (Hälfte), dazu Regelmäßigkeit und Effizienz (je ein Viertel, nur mit Uhrzeiten). <b>Mental Health</b>: Check-in, Mantra, Meditation und Me-Time an 7 Tagen. <b>Social</b>: 1× Freunde treffen. Einmal gemacht zählt mindestens 1 Punkt. Krafttraining: Push-, Pull- und Leg-Day zählen je ein Drittel, anteilig nach gemachten Übungen; ein Plan zählt ab gut einem Drittel seiner Übungen. Leistung überwiegend gesteigert +1, gesunken −1 Punkt. Verglichen wird mit dem letzten Eintrag vor der Woche über das geschätzte Maximalgewicht aus Gewicht und Wiederholungen, bei Farmers Walk Gewicht × Strecke, beim Einbeinstand die Sekunden. ★ = Schlüsselübung für Longevity und Alltag. Kennzahlen: Mittelwerte der Woche (Mo–So) im Vergleich zur Woche davor. Training: Kraft, Ausdauer und Schiedsrichter-Einsätze. Sprachtrainer: Wochenziel = an 5 Tagen je 20 Antworten. Alkohol: 1 Glas ≈ 10 g. Linie neben dem Namen = Verlauf der letzten 8 Wochen. Medizinischer Check: Blutdruck-Grenzwert für Heimmessung 135/85, Ruhepuls und HRV gegen deinen eigenen Normalwert der 4 Wochen davor.</details>
   </div>
 
   <div class="overview-groups" style="margin-bottom:16px">
@@ -2453,7 +2453,7 @@ if(QUICK) {
     </div>
     <div class="form-group">
       <label class="form-label">Schritte</label>
-      <input type="number" min="0" class="form-input" id="healthSteps" placeholder="12000">
+      <input type="number" min="0" class="form-input" id="healthSteps" placeholder="8000">
     </div>
     <label class="prof-check prof-check-inline" style="margin-bottom:16px"><input type="checkbox" id="healthOutside"><span>Draußen unterwegs</span></label>
     <div class="modal-actions">
@@ -3220,7 +3220,7 @@ function weekStats(from) {
     weight: mean(wVals), weightN: wVals.length,
     bpSys: mean(bp.map(d => parseInt(d.bpSys))), bpDia: mean(bp.map(d => parseInt(d.bpDia))), bpN: bp.length,
     rhr: mean(vals('rhr')), hrv: mean(vals('hrv')), pulseN: Math.max(vals('rhr').length, vals('hrv').length),
-    steps: mean(steps), stepsN: steps.length, stepsGoal: steps.filter(v => v >= 12000).length,
+    steps: mean(steps), stepsN: steps.length, stepsGoal: steps.filter(v => v >= RULES.STEPS_GOAL).length,
     sleep: mean(vals('sleepMin')), deep: mean(vals('deepMin')), rem: mean(vals('remMin')), sleepN: vals('sleepMin').length,
     kcal: mean(kcalDays.map(d => d.kcal)), kcalGoal: mean(kcalDays.map(d => ernDayGoal(d.date))), kcalN: kcalDays.length,
     kcalIn: kcalDays.filter(d => d.kcal <= ernDayGoal(d.date) * 1.05).length,
@@ -3283,6 +3283,8 @@ function balanceWheel(weeks) {
   const mob = DB.get('sport_mobility', []).filter(inWeek), mobMin = mob.reduce((a, e) => a + (parseFloat(e.min) || 0), 0);
   const outside = count(hw.filter(d => d.outside), DB.get('sport_cardio', []).filter(e => inWeek(e) && /draußen|wander|spazier/i.test(e.uebung)));
 
+  const stepList = hw.map(d => parseFloat(d.steps)).filter(v => v > 0), move = RULES.moveWeek(stepList, outside);
+
   // Vitalwerte: im Zielbereich oder besser geworden zählt mehr; Ruhepuls und HRV nur über den Trend
   const p = ernProfile(), kg = series('weight'), cm = series('waist'), sys = series('bpSys'), dia = series('bpDia'), rhr = series('rhr'), hrv = series('hrv');
   const waistGoal = heightM() * 50, offKg = v => v == null ? null : Math.abs(v - p.weightGoal), offCm = v => v == null ? null : Math.max(0, v - waistGoal);
@@ -3327,7 +3329,8 @@ function balanceWheel(weeks) {
     ['Krafttraining', lift.pts, 10, t.kraftSessions ? join(`${plansDone} von 3 Plänen`, LIFT_TREND(lift)) : ''],
     ['Cardio', cardio, 10, sess(t.cardio, t.cardioSessions), [(t.cardioSessions || vo.now != null) && [t.cardio >= goalC ? 'good' : 'watch', 'Cardio', join(`${Math.round(t.cardio)} von mindestens ${goalC} min${ref ? `, davon ${Math.round(ref)} min als Schiedsrichter` : ''}`, t.cardio < goalC && `noch ${Math.ceil(goalC - t.cardio)} min`, voTxt)]]],
     ['Mobility', mobMin, 60, sess(mobMin, mob.length)],
-    ['Draußen', outside, 3, join(outside && days(outside), w.stepsN && `Ø ${Math.round(w.steps).toLocaleString('de-DE')} Schritte`)],
+    ['Bewegung draußen', move.share, 1, join(w.stepsN && `Ø ${Math.round(w.steps).toLocaleString('de-DE')} Schritte`, outside && `${days(outside)} draußen`),
+      [move.share && [move.share >= 0.7 ? 'good' : 'watch', 'Bewegung draußen', join(stepList.length ? `${RULES.STEPS_GOAL.toLocaleString('de-DE')} Schritte an ${move.hit} von 7 Tagen${stepList.length < 7 ? ` (an ${stepList.length} erfasst)` : ''}` : 'Schritte nicht erfasst', `draußen an ${outside} von 3 Tagen`)]]],
     ['Vitalwerte', vital, 5, vitalN ? join(`${vitalN} von 5 erfasst`, infect.length && 'Infektzeichen') : '', vitalLines],
     ['Schlaf', sl.share, 1, sl.n ? `Ø ${minToHM(w.sleep)} h · ${sl.good} von 7 Nächten im Ziel` : '', [sleepLine]],
     ['Mental Health', mental, 28, mental ? `Check-in an ${days(checks).replace('Tage', 'Tagen')}` : '', [mental && [mental >= 20 ? 'good' : 'watch', 'Mental Health', join(of7(checks, 'Check-in'), of7(mantra, 'Mantra'), of7(medit, 'Meditation'), of7(metime, 'Me-Time'))]]],
@@ -3777,7 +3780,7 @@ function renderWeekReview() {
   const sc = score(rows), sp = score(weekRows(prev, weeks[5]));
   // Zielerreichung je Kachel als Fortschrittsbalken (nur Kennzahlen mit festem Ziel)
   const PCT = { Krafttraining: cur.lift.share, Ausdauer: cur.training.cardio / TRAINING_GOALS.cardio,
-    Schritte: cur.stepsN ? cur.steps / 12000 : null, Schlaf: cur.sleepN ? cur.sleep / 450 : null, Ernährung: cur.kcalN ? cur.kcalIn / cur.kcalN : null,
+    Schritte: cur.stepsN ? cur.steps / RULES.STEPS_GOAL : null, Schlaf: cur.sleepN ? cur.sleep / 450 : null, Ernährung: cur.kcalN ? cur.kcalIn / cur.kcalN : null,
     'Daily Dozen': cur.ddN ? cur.dd / 100 : null, Sprachtrainer: cur.lang.goalDays / 5 };
   const goalBar = r => PCT[r.key] == null ? '' : `<div class="wr-goal" role="img" aria-label="${Math.round(PCT[r.key] * 100)} % vom Ziel"><span style="width:${Math.min(100, PCT[r.key] * 100)}%"></span></div>`;
   // Fazit: was gut lief, was im Blick bleiben sollte, und eine konkrete Aufgabe für die schwächste Kennzahl
@@ -5342,10 +5345,10 @@ function bmiRating(bmi) {
   if(bmi<30) return {emoji:'🟡', label:'Übergewicht', cls:'rating-warn'};
   return {emoji:'🔴', label:'Adipositas', cls:'rating-bad'};
 }
-// Bewertung Schrittzahl (Ziel: 12.000/Tag)
+// Bewertung Schrittzahl (Ziel: RULES.STEPS_GOAL pro Tag)
 function stepsRating(steps) {
-  if(steps>=12000) return {emoji:'🟢', label:'Ziel erreicht', cls:'rating-good'};
-  if(steps>=8000) return {emoji:'🟡', label:'Fast geschafft', cls:'rating-warn'};
+  if(steps>=RULES.STEPS_GOAL) return {emoji:'🟢', label:'Ziel erreicht', cls:'rating-good'};
+  if(steps>=5000) return {emoji:'🟡', label:'Fast geschafft', cls:'rating-warn'};
   return {emoji:'🔴', label:'Unter Ziel', cls:'rating-bad'};
 }
 // Bewertung Schlafdauer (Ziel: 7:30–9 h)
@@ -6294,7 +6297,7 @@ function renderHealthAnalytics() {
     type:'bar',
     data:{ labels: stepsData.map(d=>fmtDate(d.date)), datasets:[
       { label:'Schritte', data:stepsData.map(d=>parseInt(d.steps)), backgroundColor:C('green',.75) },
-      refDs('Ziel 12.000', stepsData.map(()=>12000)),
+      refDs('Ziel ' + RULES.STEPS_GOAL.toLocaleString('de-DE'), stepsData.map(()=>RULES.STEPS_GOAL)),
       trendDs(stepsData.map(d=>parseInt(d.steps))),
     ]},
     options:{ responsive:true, maintainAspectRatio:false, scales:{ y:{grid:{color:cGrid()},ticks:{color:cTick()}}, x:{grid:{display:false},ticks:{color:cTick(),maxTicksLimit:8}} } }

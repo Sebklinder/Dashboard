@@ -24,6 +24,13 @@ assert.equal(R.saunaWeek([s('a', 19, 85)]).ok, 0);
 assert.equal(R.saunaWeek([s('a', 20)]).noTemp, 1);
 assert.equal(R.saunaWeek([]).share, 0);
 
+// Bewegung draußen: Schritte und Tage draußen je zur Hälfte, mehr als das Ziel bringt nichts extra
+near(R.moveWeek(Array(7).fill(8000), 3).share, 1);
+near(R.moveWeek(Array(7).fill(20000), 0).share, 0.5);
+near(R.moveWeek(Array(7).fill(4000), 5).share, 0.75);
+assert.equal(R.moveWeek([7999, 8000], 0).hit, 1);
+assert.equal(R.moveWeek([], 0).share, 0);
+
 // Entwicklung
 assert.equal(R.trendOf(80, 82, -1, 0.3), 1);
 assert.equal(R.trendOf(40, 50, 1, 2), -1);

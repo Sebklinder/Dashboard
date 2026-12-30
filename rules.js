@@ -1,7 +1,7 @@
 // Regeln, die Dashboard (index.html) und Cloud-Funktionen (functions/api/health.js) gleich rechnen müssen.
 // Bewusst ohne import/export: im Browser als <script>, in den Functions per `import '../../rules.js'`.
 globalThis.RULES = {
-  STEPS_GOAL: 12000,                         // ab hier wird das Schritte-Habit abgehakt
+  STEPS_GOAL: 8000,                          // ab hier wird das Schritte-Habit abgehakt
   VOCAB_GOAL: 20,                            // Sprachtrainer: Antworten je Tag
   MED_GOAL: 20,                              // Medizintrainer: Antworten je Tag
   TRAINING_GOALS: { kraft: 120, cardio: 120 }, // Minuten je Woche
@@ -107,6 +107,11 @@ globalThis.RULES = {
       if (temp >= 37.5) signs.push(`Temperatur ${String(temp).replace('.', ',')} °C`);
       return { date: d.date, signs, sick: !!d.sick, hit: signs.length >= 2 || temp >= 38 };
     }).filter(x => x.hit);
+  },
+  // Bewegungswoche: je zur Hälfte Schritte (Ziel an 7 Tagen, darunter anteilig) und Tage draußen (3)
+  moveWeek(steps, outside) {
+    const goal = globalThis.RULES.STEPS_GOAL;
+    return { hit: steps.filter(v => v >= goal).length, share: steps.reduce((s, v) => s + Math.min(1, v / goal), 0) / 14 + Math.min(outside, 3) / 6 };
   },
   // Punkte 0–10 für die Spinnenmatrix: 10 erst bei erreichtem Ziel, 0 nur bei „gar nicht“ (1e-9 gegen Rundungsfehler)
   points10: (v, goal) => v > 0 ? Math.min(10, Math.max(1, Math.floor(v * 10 / goal + 1e-9))) : 0,
