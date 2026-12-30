@@ -9,3 +9,11 @@
 **Ansätze:** alles im Tages-Check antippen (schnell, Mobility ungenau) oder alles mit Minuten (genau, täglich mehr Aufwand). Gewählt: die Mischung oben.
 
 **Nicht enthalten:** Vergleich zweier Wochen in einer Matrix, einstellbare Zielwerte.
+
+## Nachtrag 30.12.2026: Trainingspläne, Vitalwerte, Leistung
+
+**Pläne:** Push, Pull und Leg-Day stehen in `rules.js` (`KRAFT_PLANS`) und sind zugleich Vorlage und Maßstab. Mobility lässt sich im Kraftformular mit eintragen.
+
+**Krafttraining (statt 120 min):** je Plan ein Drittel, anteilig nach gemachten Übungen. Überwiegend gesteigert +1, gesunken −1; 10 nur, wenn alles gemacht ist. Der Rückblick nennt fehlende Pläne, Übungen und Schlüsselübungen (`KEY_EXERCISES`).
+
+**Vitalwerte (zehnter Bereich):** Blutdruck, Ruhepuls und HRV je ein Drittel, auffällige Werte halb.

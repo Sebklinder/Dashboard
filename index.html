@@ -1449,7 +1449,7 @@ if(QUICK) {
       </div>
     </div>
     <div id="weekReviewBody"></div>
-    <details class="card-foot"><summary><svg class="i"><use href="#i-info"/></svg>So wird gerechnet</summary>Spinnenmatrix: 10 Punkte gibt es für Kalorienziel und volle Daily Dozen an 7 Tagen, je 120 min Kraft und Cardio, 60 min Mobility, 7 Tage mit Meditation oder Tages-Check, 3 Tage Social, Ø 7:30 h Schlaf, 3 Tage draußen und 2× Sauna. Einmal gemacht zählt mindestens 1 Punkt. Kennzahlen: Mittelwerte der Woche (Mo–So) im Vergleich zur Woche davor. Training: Kraft, Ausdauer und Schiedsrichter-Einsätze. Sprachtrainer: Wochenziel = an 5 Tagen je 20 Antworten. Alkohol: 1 Glas ≈ 10 g. Linie neben dem Namen = Verlauf der letzten 8 Wochen. Medizinischer Check: Blutdruck-Grenzwert für Heimmessung 135/85, Ruhepuls und HRV gegen deinen eigenen Normalwert der 4 Wochen davor.</details>
+    <details class="card-foot"><summary><svg class="i"><use href="#i-info"/></svg>So wird gerechnet</summary>Spinnenmatrix: 10 Punkte gibt es für Kalorienziel und volle Daily Dozen an 7 Tagen, 120 min Cardio, 60 min Mobility, unauffällige Vitalwerte (Blutdruck, Ruhepuls und HRV je ein Drittel, auffällige Werte halb), 7 Tage mit Meditation oder Tages-Check, 3 Tage Social, Ø 7:30 h Schlaf, 3 Tage draußen und 2× Sauna. Einmal gemacht zählt mindestens 1 Punkt. Krafttraining: Push-, Pull- und Leg-Day zählen je ein Drittel, anteilig nach gemachten Übungen; ein Plan zählt ab gut einem Drittel seiner Übungen. Leistung überwiegend gesteigert +1, gesunken −1 Punkt. Verglichen wird mit dem letzten Eintrag vor der Woche über das geschätzte Maximalgewicht aus Gewicht und Wiederholungen, bei Farmers Walk Gewicht × Strecke, beim Einbeinstand die Sekunden. ★ = Schlüsselübung für Longevity und Alltag. Kennzahlen: Mittelwerte der Woche (Mo–So) im Vergleich zur Woche davor. Training: Kraft, Ausdauer und Schiedsrichter-Einsätze. Sprachtrainer: Wochenziel = an 5 Tagen je 20 Antworten. Alkohol: 1 Glas ≈ 10 g. Linie neben dem Namen = Verlauf der letzten 8 Wochen. Medizinischer Check: Blutdruck-Grenzwert für Heimmessung 135/85, Ruhepuls und HRV gegen deinen eigenen Normalwert der 4 Wochen davor.</details>
   </div>
 
   <div class="overview-groups" style="margin-bottom:16px">
@@ -2571,6 +2571,11 @@ if(QUICK) {
     <div id="trainingRows"></div>
     <button class="btn btn-secondary btn-sm" onclick="addSessionRow('kraft')" style="width:100%;margin-bottom:8px"><svg class="i"><use href="#i-plus"/></svg>Übung hinzufügen</button>
     <div class="form-hint">Übung nicht dabei? „+ Neue Übung eingeben…" wählen — nach dem Speichern steht sie dauerhaft in der Auswahl.</div>
+    <div class="form-group" id="kraftMobilityGroup" style="margin-top:16px">
+      <label class="form-label" for="kraftMobility">Mobility zum Abschluss (min)</label>
+      <input type="number" min="1" inputmode="numeric" class="form-input" id="kraftMobility" placeholder="10" oninput="updateSessionDraft('kraft')">
+      <div class="form-hint">Gehört zu Push-Day und Leg-Day. Wird als eigener Mobility-Eintrag gespeichert.</div>
+    </div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('kraftModal')">Abbrechen</button>
       <button class="btn btn-primary" id="kraftSaveBtn" onclick="saveSession('kraft')">Training speichern</button>
@@ -3184,11 +3189,13 @@ function weekStats(from) {
     saunaTemp: mean(sauna.map(e => parseFloat(e.temp)).filter(Boolean)),
     games: DB.get('schiri_spiele', []).filter(g => inWeek(g.date)).length,
     lang: langWeek(from, to),
+    lift: RULES.kraftWeek(DB.get('sport_kraft', []), from, to, repUnit),
   };
 }
 
-// Spinnenmatrix: neun Bereiche der Woche mit 0–10 Punkten. Einmal gemacht = mindestens 1 Punkt (RULES.points10).
-function balanceWheel(w) {
+// Spinnenmatrix: zehn Bereiche der Woche mit 0–10 Punkten. Einmal gemacht = mindestens 1 Punkt (RULES.points10).
+function balanceWheel(weeks) {
+  const w = weeks[7];
   const inWeek = e => e.date >= w.from && e.date <= w.to;
   const journal = DB.get('journal', []).filter(inWeek), t = w.training;
   const mob = DB.get('sport_mobility', []).filter(inWeek), mobMin = mob.reduce((s, e) => s + (parseFloat(e.min) || 0), 0);
@@ -3201,25 +3208,45 @@ function balanceWheel(w) {
   const days = n => `${n} ${n === 1 ? 'Tag' : 'Tage'}`, sess = (min, n) => n ? `${fmtDur(min)} · ${n}×` : '';
   // Ernährung: je Tag ein Punkt fürs Kalorienziel und einer für volle Daily Dozen; nur erfasst zählt minimal
   const food = w.kcalIn + (w.ddN ? w.dd * w.ddN / 100 : 0) || (w.kcalN ? 0.1 : 0);
+  // Vitalwerte: Blutdruck, Ruhepuls und HRV zählen je ein Drittel, auffällige Werte nur halb
+  const flagged = new Set(medicalFlags(weeks, w.from, w.to).map(f => f[1]));
+  if(w.bpSys >= 135 || w.bpDia >= 85) flagged.add('Blutdruck');
+  const vit = [['Blutdruck', w.bpN], ['Ruhepuls', w.rhr], ['HRV', w.hrv]].filter(([, v]) => v).map(([k]) => k), odd = vit.filter(k => flagged.has(k));
+  const lift = w.lift, plansDone = lift.plans.filter(p => p.share).length;
   // [Bereich, Wert, Wert für 10 Punkte, Anzeige]; Einheiten ohne Dauer zählen über ihre Anzahl
   return [
+    ['Sauna', w.saunaN, 2, w.saunaN ? `${w.saunaN}×` : ''],
     ['Ernährung', food, 14, [w.kcalN && `kcal-Ziel an ${days(w.kcalIn).replace('Tage', 'Tagen')}`, w.ddN && `Daily Dozen Ø ${Math.round(w.dd)} %`].filter(Boolean).join(' · ')],
-    ['Krafttraining', t.kraft || t.kraftSessions, TRAINING_GOALS.kraft, sess(t.kraft, t.kraftSessions)],
+    ['Krafttraining', lift.pts, 10, t.kraftSessions ? [`${plansDone} von 3 Plänen`, LIFT_TREND(lift)].filter(Boolean).join(' · ') : ''],
     ['Cardio', t.cardio || t.cardioSessions, TRAINING_GOALS.cardio, sess(t.cardio, t.cardioSessions)],
     ['Mobility', mobMin, 60, sess(mobMin, mob.length)],
-    ['Mental Health', mental, 7, mental ? days(mental) : ''],
-    ['Social', social, 3, social ? days(social) : ''],
+    ['Vitalwerte', vit.length - odd.length / 2, 3, [vit.length && `${vit.length} von 3 gemessen`, odd.length && `auffällig: ${odd.join(', ')}`].filter(Boolean).join(' · ')],
     ['Schlaf', w.sleep, 450, w.sleepN ? `Ø ${minToHM(w.sleep)} h` : ''],
     ['Draußen', outside, 3, [outside && days(outside), w.stepsN && `Ø ${Math.round(w.steps).toLocaleString('de-DE')} Schritte`].filter(Boolean).join(' · ')],
-    ['Sauna', w.saunaN, 2, w.saunaN ? `${w.saunaN}×` : ''],
+    ['Mental Health', mental, 7, mental ? days(mental) : ''],
+    ['Social', social, 3, social ? days(social) : ''],
   ].map(([label, v, goal, txt]) => ({ label, pts: RULES.points10(v, goal), txt: txt || 'nichts erfasst' }));
+}
+const LIFT_TREND = l => l.trend == null ? '' : l.trend > 0 ? 'Leistung gesteigert' : l.trend < 0 ? 'Leistung gesunken' : 'Leistung gleich';
+// Kraftwoche im Klartext: Pläne, was fehlt, Leistung je Übung, Schlüsselübungen
+function liftReview(l) {
+  const line = (cls, k, v) => `<div class="wr-line ${cls}"><b>${k}</b><span>${v}</span></div>`;
+  const val = (e, u) => escHtml([e.gewicht && `${fmtDec(e.gewicht, e.gewicht % 1 ? 1 : 0)} kg`, e.wdh && `${e.wdh}${repUnit(u) === 'Wdh.' ? '' : ' ' + repUnit(u)}`].filter(Boolean).join(' × ')) || '—';
+  const list = (dir, withVals) => l.lifts.filter(x => x.dir === dir).map(x => `${escHtml(x.uebung)}${x.key ? ' ★' : ''}${withVals ? ` (${val(x.prev, x.uebung)} → ${val(x.now, x.uebung)})` : ''}`).join(withVals ? '<br>' : ', ');
+  return `<div class="wr-summary"><div class="wr-head">Krafttraining · Pläne und Leistung</div>`
+    + l.plans.map(p => !p.share ? line('watch', p.label, 'Nicht gemacht') : p.missing.length ? line('watch', p.label, `${p.total - p.missing.length} von ${p.total} Übungen. Es fehlen: ${p.missing.join(', ')}`) : line('good', p.label, 'Komplett')).join('')
+    + (l.trend == null ? (l.lifts.length ? line('', 'Leistung', 'Noch keine früheren Werte zum Vergleichen') : '')
+      : line(l.trend > 0 ? 'good' : l.trend < 0 ? 'watch' : '', LIFT_TREND(l), `${l.up} gesteigert, ${l.same} gleich, ${l.down} schwächer als beim letzten Mal davor`)
+        + (l.up ? line('good', 'Gesteigert', list(1, true)) : '') + (l.same ? line('', 'Gleich', list(0)) : '') + (l.down ? line('watch', 'Schwächer', list(-1, true)) : ''))
+    + (l.keyMissing.length ? line('watch', '★ Schlüsselübungen', `${RULES.KEY_EXERCISES.length - l.keyMissing.length} von ${RULES.KEY_EXERCISES.length} gemacht. Es fehlen: ${l.keyMissing.join(', ')}`) : line('good', '★ Schlüsselübungen', `Alle ${RULES.KEY_EXERCISES.length} gemacht`))
+    + '</div>';
 }
 function drawBalanceWheel(wheel) {
   charts.wheel = new Chart(document.getElementById('chartWheel'), {
     type: 'radar',
-    data: { labels: wheel.map(a => a.label), datasets: [{ label: 'Punkte', data: wheel.map(a => a.pts), borderColor: C('accent'), backgroundColor: C('accent', .2), borderWidth: 2, fill: true, tension: 0, cubicInterpolationMode: 'default', pointRadius: 4, pointBackgroundColor: C('accent') }] },
-    options: { responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.raw} von 10 · ${wheel[c.dataIndex].txt}` } } },
+    data: { labels: wheel.map(a => a.label.split(' ')), datasets: [{ label: 'Punkte', data: wheel.map(a => a.pts), borderColor: C('accent'), backgroundColor: C('accent', .2), borderWidth: 2, fill: true, tension: 0, cubicInterpolationMode: 'default', pointRadius: 4, pointBackgroundColor: C('accent') }] },
+    options: { responsive: true, maintainAspectRatio: false, layout: { padding: { left: 14, right: 14 } }, // sonst sind lange Beschriftungen am Handy abgeschnitten
+      plugins: { legend: { display: false }, tooltip: { callbacks: { title: c => wheel[c[0].dataIndex].label, label: c => `${c.raw} von 10 · ${wheel[c.dataIndex].txt}` } } },
       scales: { r: { min: 0, max: 10, ticks: { stepSize: 2, display: false }, border: { dash: [] }, grid: { color: cGrid() }, angleLines: { color: cGrid() }, pointLabels: { color: C('text-2'), font: { size: 12 } } } } },
   });
 }
@@ -3397,7 +3424,7 @@ function shiftWeekReview(step) {
 
 // Konkrete Aufgabe für die schwächste Kennzahl
 const WEEK_FOCUS = {
-  'Krafttraining': 'Zwei Krafteinheiten fest in den Kalender eintragen',
+  'Krafttraining': 'Push-, Pull- und Leg-Day fest in den Kalender eintragen',
   'Ausdauer': 'Ausdauer-Einheiten einplanen, bis die 2 h voll sind',
   'Blutdruck': 'Täglich morgens messen, salzarm essen, mehr Ausdauer',
   'Schritte': 'Jeden Tag einen 30-Minuten-Spaziergang einbauen',
@@ -3571,8 +3598,8 @@ function renderWeekReview() {
     const pulse = w => `${w.rhr ? Math.round(w.rhr) : '—'} / ${w.hrv ? Math.round(w.hrv) + ' ms' : '—'}`;
     const extras = w => [w.games && `${w.games} ${w.games === 1 ? 'Spiel' : 'Spiele'}`, w.saunaN && `${w.saunaN}× Sauna`].filter(Boolean).join(' · ');
     return [
-    { key: 'Krafttraining', rating: goalRating(t.kraft, TRAINING_GOALS.kraft), v: w => w.training.kraft,
-      cur: t.kraft || t.kraftSessions ? `${fmtDur(t.kraft)} · ${t.kraftSessions}×<span class="wr-sub">Ziel ${fmtDur(TRAINING_GOALS.kraft)}</span>` : muted,
+    { key: 'Krafttraining', rating: !t.kraftSessions ? bad('Kein Training') : cur.lift.plans.every(p => p.share) ? good('Alle 3 Pläne') : warn(`${cur.lift.plans.filter(p => !p.share).map(p => p.label).join(', ')} ${cur.lift.plans.filter(p => !p.share).length > 1 ? 'fehlen' : 'fehlt'}`), v: w => w.training.kraft,
+      cur: t.kraft || t.kraftSessions ? `${fmtDur(t.kraft)} · ${t.kraftSessions}×<span class="wr-sub">Ziel: Push, Pull und Leg-Day</span>` : muted,
       prev: tp.kraft || tp.kraftSessions ? `${fmtDur(tp.kraft)} · ${tp.kraftSessions}×` : muted,
       delta: delta(t.kraft, tp.kraft, fmtDur, 1) },
     { key: 'Ausdauer', rating: goalRating(t.cardio, TRAINING_GOALS.cardio), v: w => w.training.cardio,
@@ -3631,7 +3658,7 @@ function renderWeekReview() {
     ].filter(r => r.rating || r.cur !== muted || r.prev !== muted);
   };
 
-  const rows = weekRows(cur, prev), wheel = balanceWheel(cur);
+  const rows = weekRows(cur, prev), wheel = balanceWheel(weeks);
   if(charts.wheel) { charts.wheel.destroy(); charts.wheel = null; }
   if(!rows.some(r => r.cur !== muted) && !wheel.some(a => a.pts)) {
     document.getElementById('weekReviewBody').innerHTML = emptyState('Keine Daten in dieser Woche', 'Für diese Woche sind weder Training noch Vitalwerte erfasst.');
@@ -3641,7 +3668,7 @@ function renderWeekReview() {
   const score = rs => ({ good: rs.filter(r => r.rating?.cls === 'rating-good').length, of: rs.filter(r => r.rating).length });
   const sc = score(rows), sp = score(weekRows(prev, weeks[5]));
   // Zielerreichung je Kachel als Fortschrittsbalken (nur Kennzahlen mit festem Ziel)
-  const PCT = { Krafttraining: cur.training.kraft / TRAINING_GOALS.kraft, Ausdauer: cur.training.cardio / TRAINING_GOALS.cardio,
+  const PCT = { Krafttraining: cur.lift.share, Ausdauer: cur.training.cardio / TRAINING_GOALS.cardio,
     Schritte: cur.stepsN ? cur.steps / 12000 : null, Schlaf: cur.sleepN ? cur.sleep / 450 : null, Ernährung: cur.kcalN ? cur.kcalIn / cur.kcalN : null,
     'Daily Dozen': cur.ddN ? cur.dd / 100 : null, Sprachtrainer: cur.lang.goalDays / 5 };
   const goalBar = r => PCT[r.key] == null ? '' : `<div class="wr-goal" role="img" aria-label="${Math.round(PCT[r.key] * 100)} % vom Ziel"><span style="width:${Math.min(100, PCT[r.key] * 100)}%"></span></div>`;
@@ -3678,6 +3705,7 @@ function renderWeekReview() {
       <div class="wr-wheel-chart"><canvas id="chartWheel" role="img" aria-label="Spinnenmatrix, Werte in der Liste daneben"></canvas></div>
       <ul>${wheel.map(a => `<li><span>${a.label}<span class="wr-sub">${a.txt}</span></span><b>${a.pts}</b></li>`).join('')}</ul>
     </div></div>`
+    + liftReview(cur.lift)
     + lifestyleHtml(weeks, from, cur.to, { ...sc, diff: sp.of ? sc.good - sp.good : null })
     + (summary ? `<div class="wr-summary">${summary}</div>` : '')
     + `<div class="wr-head wr-tiles-head">Kennzahlen KW ${isoWeek(from)} · gegen Vorwoche</div>
@@ -6184,7 +6212,7 @@ function renderSportAnalytics() {
   const cardio = DB.get('sport_cardio', []);
   const trained = new Set([...kraft, ...cardio, ...DB.get('schiri_spiele', [])].map(e => e.date));
   renderYearGrid('sportYear', d => trained.has(d) ? 1 : null, 'var(--accent)', n => `${n} Trainingstage`);
-  populateExerciseSelect('kraftAnalyticsSelect', kraft, Object.keys(RULES.EXERCISE_GOALS));
+  populateExerciseSelect('kraftAnalyticsSelect', kraft, RULES.KEY_EXERCISES);
   populateExerciseSelect('cardioAnalyticsSelect', cardio);
   renderKraftExerciseAnalytics();
   renderCardioExerciseAnalytics();
@@ -6194,13 +6222,14 @@ function renderSportAnalytics() {
 const CORE_EXERCISES = {
   'Dead Bug': ['je Seite', 8],
   'Plank': ['Sek.', 45],
-  'Seitplank Bein anziehen': ['je Seite', 8], // unteres Bein
+  'Kopenhagen Plank': ['je Seite', 8], // seitlich, unteres Bein wird angezogen
+  'Seitplank Bein anziehen': ['je Seite', 8], // früherer Name, für gespeicherte Einträge
   'Russian Twist': ['je Seite', 12],
   'Beinheben': ['Wdh.', 10],
   'Bird Dog': ['je Seite', 8],
 };
 // Einheit des Felds „Wdh.“: Farmers Walk in Metern, Einbeinstand und Plank in Sekunden
-const repUnit = uebung => uebung === 'Einbeinstand (Augen offen)' ? 'Sek. je Bein' : CORE_EXERCISES[uebung]?.[0] || (RULES.EXERCISE_GOALS[uebung] || {}).unit || 'Wdh.';
+const repUnit = uebung => uebung === 'Bulgarian Split Squats' ? 'je Bein' : uebung === 'Einbeinstand (Augen offen)' ? 'Sek. je Bein' : CORE_EXERCISES[uebung]?.[0] || (RULES.EXERCISE_GOALS[uebung] || {}).unit || 'Wdh.';
 const countsReps = uebung => !/^(m|Sek)/.test(repUnit(uebung)); // Meter und Sekunden ergeben weder Volumen noch 1RM
 const fmtKg = v => `${Number(v).toLocaleString('de-DE')} kg`;
 
@@ -6294,7 +6323,7 @@ function fmtMinSec(totalMin) {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 }
 
-const DEFAULT_KRAFT_EXERCISES = ['Bankdrücken','Schrägbankdrücken','Butterfly','Trizepsdrücken','Bizepscurls','Preacher Curls','Schulterdrücken','Seitheben','Rudern Kabel','Langhantelrudern','Kurzhantel Rudern','T-Bar Rudern','Lattziehen','Überzieher','Duales Lattziehen','Hyperextensions','RDLs','Kreuzheben','Kniebeuge','Beinpress','Beinstrecker','Beinbeuger','Wadenheben','Bauchpresse','Kettlebell','Wallballs','Schlichten ziehen','Schlichten schieben','Farmers Walk','Farmers Carry','Step-ups','Ausfallschritte','Einbeinstand (Augen offen)','Einbeinstand (Augen zu)',...Object.keys(CORE_EXERCISES)];
+const DEFAULT_KRAFT_EXERCISES = ['Bankdrücken','Schrägbankdrücken','Butterfly','Trizepsdrücken','Bizepscurls','Preacher Curls','Schulterdrücken','Seitheben','Rudern Kabel','Langhantelrudern','Kurzhantel Rudern','T-Bar Rudern','Lattziehen','Überzieher','Duales Lattziehen','Hyperextensions','RDLs','Kreuzheben','Kniebeuge','Beinpress','Beinstrecker','Beinbeuger','Wadenheben','Wadenpresse','Bulgarian Split Squats','Bauchpresse','Kettlebell','Wallballs','Schlichten ziehen','Schlichten schieben','Farmers Walk','Farmers Carry','Step-ups','Ausfallschritte','Einbeinstand (Augen offen)','Einbeinstand (Augen zu)',...Object.keys(CORE_EXERCISES)];
 const DEFAULT_CARDIO_EXERCISES = ['Joggen Laufband','Joggen draußen','Basketball','SkiErg','RuderErg','AirBike','Wandern','Radfahren drinnen','Radfahren draußen'];
 
 // Merkt sich neu eingegebene Übungen, damit sie künftig im Dropdown vorgeschlagen werden.
@@ -6309,7 +6338,7 @@ function renderSport() {
   ['kraft','cardio'].forEach(type => { const d = readSessionDraft(type); document.getElementById(SESSION_TYPES[type].dateEl).value = (d.savedAt && d.date) || today(); });
   document.getElementById('saunaDate').value = today();
   document.getElementById('mobilityDate').value = today();
-  { const d = readSessionDraft('kraft'); if(d.dauer) document.getElementById('kraftDauer').value = d.dauer; }
+  { const d = readSessionDraft('kraft'); if(d.dauer) document.getElementById('kraftDauer').value = d.dauer; if(d.mob) document.getElementById('kraftMobility').value = d.mob; }
   ['kraft','cardio'].forEach(type => { const d = readSessionDraft(type); if(d.kcal && !editingSession[type]) document.getElementById(SESSION_TYPES[type].kcalEl).value = d.kcal; });
   renderSessionRows('kraft');
   renderSessionRows('cardio');
@@ -6470,7 +6499,7 @@ function checkGymHabit(date) {
 // Der Entwurf liegt im localStorage (ohne Cloud-Sync), damit ein Reload nichts verliert.
 const SESSION_TYPES = {
   kraft: {
-    store: 'sport_kraft', draftKey: 'training_draft', rowsEl: 'trainingRows', dateEl: 'kraftDate', dauerEl: 'kraftDauer', kcalEl: 'kraftKcal',
+    store: 'sport_kraft', draftKey: 'training_draft', rowsEl: 'trainingRows', dateEl: 'kraftDate', dauerEl: 'kraftDauer', kcalEl: 'kraftKcal', mobEl: 'kraftMobility',
     defaults: () => DEFAULT_KRAFT_EXERCISES, customKey: 'custom_kraft_exercises', label: 'Training',
     title: 'Krafttraining', saveLabel: 'Training speichern',
     emptyRow: () => ({ uebung:'', custom:false, gewicht:'', saetze:'', wdh:'' }),
@@ -6493,12 +6522,9 @@ const SESSION_TYPES = {
 };
 // Feste Trainingsvorlagen (Push/Pull/Legs/Core) aus den bestehenden Kraft-Übungen –
 // laden die Übungszeilen vor; die zuletzt genutzten Werte stehen hellgrau als Platzhalter darin.
-const KRAFT_TEMPLATE_ALL = ['Farmers Walk','Ausfallschritte','Step-ups','Einbeinstand (Augen zu)']; // am Ende von Push, Pull und Legs
 const KRAFT_TEMPLATES = {
-  push: { label: 'Push-Day', exercises: ['Butterfly','Bankdrücken','Schrägbankdrücken','Trizepsdrücken','Seitheben','Schulterdrücken',...KRAFT_TEMPLATE_ALL] },
-  pull: { label: 'Pull-Day', exercises: ['Lattziehen','Rudern Kabel','Langhantelrudern','T-Bar Rudern','Bizepscurls','Überzieher','Hyperextensions',...KRAFT_TEMPLATE_ALL] },
-  legs: { label: 'Leg-Day', exercises: ['Beinpress','Kniebeuge','RDLs','Kreuzheben','Hyperextensions','Wadenheben',...KRAFT_TEMPLATE_ALL] },
-  core: { label: 'Core-Workout', exercises: ['Bauchpresse','Seitplank Bein anziehen','Russian Twist','Beinheben'] },
+  ...RULES.KRAFT_PLANS,
+  core: { label: 'Core-Workout', exercises: ['Bauchpresse','Kopenhagen Plank','Russian Twist','Beinheben'] },
 };
 
 async function startKraftTemplate(key) {
@@ -6507,8 +6533,9 @@ async function startKraftTemplate(key) {
   // Nur nachfragen, wenn schon Werte eingetragen sind – reine Übungsauswahl wird einfach ersetzt
   const filled = sessionRows.kraft.reduce((n, r) => n + SESSION_TYPES.kraft.fields.filter(f => r[f.key]).length, 0);
   const dauer = document.getElementById('kraftDauer').value;
-  if(filled || dauer) {
-    const what = [filled ? `${filled} Wert${filled === 1 ? '' : 'e'}` : '', dauer ? `${dauer} min Trainingszeit` : ''].filter(Boolean).join(' und ');
+  const mob = document.getElementById('kraftMobility').value;
+  if(filled || dauer || mob) {
+    const what = [filled ? `${filled} Wert${filled === 1 ? '' : 'e'}` : '', dauer ? `${dauer} min Trainingszeit` : '', mob ? `${mob} min Mobility` : ''].filter(Boolean).join(' und ');
     if(!await confirmDelete('Angefangenes Training ersetzen?', `Du hast schon ein Krafttraining angefangen (${what} eingetragen). Wenn du „${tpl.label}“ startest, wird diese Eingabe gelöscht.`, `${tpl.label} starten`, 'Angefangenes fortsetzen')) { openModal('kraftModal'); return; }
   }
   discardSessionDraft('kraft');
@@ -6533,7 +6560,7 @@ function updateSessionDraft(type) {
   const dauerEl = cfg.dauerEl && document.getElementById(cfg.dauerEl);
   const date = document.getElementById(cfg.dateEl).value;
   if(!hasSessionDraft(type)) { try { localStorage.removeItem(cfg.draftKey); } catch(e) {} renderDraftBanner(type); return; }
-  try { localStorage.setItem(cfg.draftKey, JSON.stringify({ rows: sessionRows[type], dauer: dauerEl ? dauerEl.value : '', kcal: document.getElementById(cfg.kcalEl).value, date, savedAt: Date.now() })); } catch(e) {}
+  try { localStorage.setItem(cfg.draftKey, JSON.stringify({ rows: sessionRows[type], dauer: dauerEl ? dauerEl.value : '', kcal: document.getElementById(cfg.kcalEl).value, mob: cfg.mobEl ? document.getElementById(cfg.mobEl).value : '', date, savedAt: Date.now() })); } catch(e) {}
   renderDraftBanner(type);
 }
 // Bearbeiten einer gespeicherten Einheit: nutzt dasselbe Formular, lässt den Entwurf aber unangetastet
@@ -6542,6 +6569,7 @@ const sessionKey = e => e.trainingId || 'day-' + e.date;
 function setSessionModalMode(type) {
   const cfg = SESSION_TYPES[type], editing = !!editingSession[type];
   document.getElementById(type + 'ModalTitle').textContent = `${cfg.title} – ${editing ? 'Einheit bearbeiten' : 'Neue Einheit'}`;
+  if(cfg.mobEl) document.getElementById(cfg.mobEl + 'Group').hidden = editing; // ist nach dem Speichern ein eigener Eintrag
   document.getElementById(type + 'SaveBtn').textContent = editing ? 'Änderungen speichern' : cfg.saveLabel;
 }
 function openSessionEdit(type, key) {
@@ -6572,6 +6600,7 @@ function endSessionEdit(type) {
   document.getElementById(cfg.dateEl).value = (d.savedAt && d.date) || today();
   if(cfg.dauerEl) document.getElementById(cfg.dauerEl).value = d.dauer || '';
   document.getElementById(cfg.kcalEl).value = d.kcal || '';
+  if(cfg.mobEl) document.getElementById(cfg.mobEl).value = d.mob || '';
   setSessionModalMode(type);
   renderSessionRows(type);
 }
@@ -6580,7 +6609,7 @@ const readSessionDraft = type => { try { return JSON.parse(localStorage.getItem(
 function hasSessionDraft(type) {
   const cfg = SESSION_TYPES[type];
   const dauerEl = cfg.dauerEl && document.getElementById(cfg.dauerEl);
-  return (dauerEl && dauerEl.value) || document.getElementById(cfg.kcalEl).value || sessionRows[type].some(r => r.uebung.trim() || cfg.fields.some(f => r[f.key]));
+  return (dauerEl && dauerEl.value) || (cfg.mobEl && document.getElementById(cfg.mobEl).value) || document.getElementById(cfg.kcalEl).value || sessionRows[type].some(r => r.uebung.trim() || cfg.fields.some(f => r[f.key]));
 }
 function renderDraftBanner(type) {
   const el = document.getElementById(type + 'DraftBanner');
@@ -6597,6 +6626,7 @@ function discardSessionDraft(type) {
   sessionRows[type] = [cfg.emptyRow()];
   if(cfg.dauerEl) document.getElementById(cfg.dauerEl).value = '';
   document.getElementById(cfg.kcalEl).value = '';
+  if(cfg.mobEl) document.getElementById(cfg.mobEl).value = '';
   document.getElementById(cfg.dateEl).value = today();
   try { localStorage.removeItem(cfg.draftKey); } catch(e) {}
   renderSessionRows(type);
@@ -6759,6 +6789,10 @@ function saveSession(type) {
   sessionRows[type] = [cfg.emptyRow()];
   if(cfg.dauerEl) document.getElementById(cfg.dauerEl).value = '';
   document.getElementById(cfg.kcalEl).value = '';
+  if(cfg.mobEl) {
+    addMobility(date, document.getElementById(cfg.mobEl).value);
+    document.getElementById(cfg.mobEl).value = '';
+  }
   try { localStorage.removeItem(cfg.draftKey); } catch(e) {}
   renderDraftBanner(type);
   if(kcal) { syncKcalHabitFromNutrition(); }
@@ -6807,13 +6841,16 @@ async function deleteSauna(id) {
   renderSport();
 }
 
-function saveMobility() {
-  const min = document.getElementById('mobilityMin').value;
-  if(!(parseFloat(min) > 0)) { toast('Bitte Minuten eingeben!'); return; }
+function addMobility(date, min) {
+  if(!(parseFloat(min) > 0)) return false;
   const data = DB.get('sport_mobility', []);
-  data.push({ id: Date.now().toString(), date: document.getElementById('mobilityDate').value || today(), min });
+  data.push({ id: Date.now().toString(), date, min });
   data.sort((a,b) => a.date.localeCompare(b.date));
   DB.set('sport_mobility', data);
+  return true;
+}
+function saveMobility() {
+  if(!addMobility(document.getElementById('mobilityDate').value || today(), document.getElementById('mobilityMin').value)) { toast('Bitte Minuten eingeben!'); return; }
   document.getElementById('mobilityMin').value = '';
   renderSport();
   closeModal('mobilityModal');
