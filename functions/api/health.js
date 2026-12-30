@@ -13,6 +13,8 @@ const FIELDS = {
   hrv: [5, 250, false],
 };
 
+const TIMES = ['bedAt', 'upAt']; // Einschlaf- und Aufwachzeit „HH:MM“
+
 export function mergeHealth(health, entries) {
   const saved = [];
   for (const raw of entries) {
@@ -23,6 +25,7 @@ export function mergeHealth(health, entries) {
       // 0 / leer heißt "keine Daten" (z. B. Uhr nachts nicht getragen) – nichts überschreiben
       if (n >= min && n <= max) fields[k] = asNum ? n : String(n);
     }
+    for (const k of TIMES) if (/^([01]\d|2[0-3]):[0-5]\d$/.test(raw[k])) fields[k] = raw[k];
     if (!Object.keys(fields).length) continue;
     const idx = health.findIndex(d => d.date === raw.date);
     if (idx >= 0) health[idx] = { ...health[idx], ...fields };
@@ -46,6 +49,7 @@ function tickStepsHabit(state, saved) {
   state[key] = JSON.stringify(log);
 }
 
+const berlinTime = d => d.toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
 const berlinDate = d => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
 
 // Der Kurzbefehl schickt rohe Health-Samples, eine Zeile je Sample: "art;wert;quelle;start;ende".
@@ -80,7 +84,10 @@ export function fromSamples(text, now = new Date()) {
     const deepMin = sum(/tief|deep/i), remMin = sum(/rem/i), coreMin = sum(/kern|core/i);
     // Phasen vorhanden → deren Summe, sonst die unspezifischen "Schlafend"-Abschnitte
     const sleepMin = deepMin + remMin + coreMin || sum(/./);
-    entries.push({ date: berlinDate(new Date(lastEnd)), sleepMin, deepMin, remMin });
+    // Einschlafzeit: vom Ende zurück, bis eine Lücke über 2 h kommt – ein Mittagsschlaf gehört nicht zur Nacht
+    let bed = lastEnd;
+    [...sleep].sort((a, b) => b.end - a.end).forEach(r => { if (+r.end >= bed - 2 * 3600000) bed = Math.min(bed, +r.start); });
+    entries.push({ date: berlinDate(new Date(lastEnd)), sleepMin, deepMin, remMin, bedAt: berlinTime(new Date(bed)), upAt: berlinTime(new Date(lastEnd)) });
   }
 
   // Ruhepuls: der neueste Wert. HRV: Mittel aller Messungen vom Tag der neuesten (Zepp misst nachts mehrfach).

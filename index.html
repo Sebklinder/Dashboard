@@ -1449,7 +1449,7 @@ if(QUICK) {
       </div>
     </div>
     <div id="weekReviewBody"></div>
-    <details class="card-foot"><summary><svg class="i"><use href="#i-info"/></svg>So wird gerechnet</summary>Spinnenmatrix: 10 Punkte gibt es für Kalorienziel und volle Daily Dozen an 7 Tagen, 120 min Cardio, 60 min Mobility, unauffällige Vitalwerte (Blutdruck, Ruhepuls und HRV je ein Drittel, auffällige Werte halb), 7 Tage mit Meditation oder Tages-Check, 3 Tage Social, Ø 7:30 h Schlaf, 3 Tage draußen und 2× Sauna. Einmal gemacht zählt mindestens 1 Punkt. Krafttraining: Push-, Pull- und Leg-Day zählen je ein Drittel, anteilig nach gemachten Übungen; ein Plan zählt ab gut einem Drittel seiner Übungen. Leistung überwiegend gesteigert +1, gesunken −1 Punkt. Verglichen wird mit dem letzten Eintrag vor der Woche über das geschätzte Maximalgewicht aus Gewicht und Wiederholungen, bei Farmers Walk Gewicht × Strecke, beim Einbeinstand die Sekunden. ★ = Schlüsselübung für Longevity und Alltag. Kennzahlen: Mittelwerte der Woche (Mo–So) im Vergleich zur Woche davor. Training: Kraft, Ausdauer und Schiedsrichter-Einsätze. Sprachtrainer: Wochenziel = an 5 Tagen je 20 Antworten. Alkohol: 1 Glas ≈ 10 g. Linie neben dem Namen = Verlauf der letzten 8 Wochen. Medizinischer Check: Blutdruck-Grenzwert für Heimmessung 135/85, Ruhepuls und HRV gegen deinen eigenen Normalwert der 4 Wochen davor.</details>
+    <details class="card-foot"><summary><svg class="i"><use href="#i-info"/></svg>So wird gerechnet</summary>Spinnenmatrix, 10 Punkte gibt es für: <b>Sauna</b> an 3 Tagen (7 Punkte) mit Gängen von 20 min ab 80 °C oder 16 min ab 90 °C (3 Punkte). <b>Ernährung</b>: an 7 Tagen Kalorienziel, Protein (1,6 g je kg oder dein Ziel im Profil), pflanzlich, Daily Dozen, Nahrungsergänzung und alkoholfrei. <b>Cardio</b> 120 min inkl. Schiri, VO₂max besser +1, schlechter −1. <b>Mobility</b> 60 min. <b>Draußen</b> 3 Tage. <b>Vitalwerte</b>: Gewicht, Bauch, Blutdruck, Ruhepuls und HRV je ein Fünftel; im Ziel voll, sonst nach Trend. <b>Schlaf</b>: 7:30–9 h an 7 Nächten (Hälfte), dazu Regelmäßigkeit und Effizienz (je ein Viertel, nur mit Uhrzeiten). <b>Mental Health</b>: Check-in, Mantra, Meditation und Me-Time an 7 Tagen. <b>Social</b>: 1× Freunde treffen. Einmal gemacht zählt mindestens 1 Punkt. Krafttraining: Push-, Pull- und Leg-Day zählen je ein Drittel, anteilig nach gemachten Übungen; ein Plan zählt ab gut einem Drittel seiner Übungen. Leistung überwiegend gesteigert +1, gesunken −1 Punkt. Verglichen wird mit dem letzten Eintrag vor der Woche über das geschätzte Maximalgewicht aus Gewicht und Wiederholungen, bei Farmers Walk Gewicht × Strecke, beim Einbeinstand die Sekunden. ★ = Schlüsselübung für Longevity und Alltag. Kennzahlen: Mittelwerte der Woche (Mo–So) im Vergleich zur Woche davor. Training: Kraft, Ausdauer und Schiedsrichter-Einsätze. Sprachtrainer: Wochenziel = an 5 Tagen je 20 Antworten. Alkohol: 1 Glas ≈ 10 g. Linie neben dem Namen = Verlauf der letzten 8 Wochen. Medizinischer Check: Blutdruck-Grenzwert für Heimmessung 135/85, Ruhepuls und HRV gegen deinen eigenen Normalwert der 4 Wochen davor.</details>
   </div>
 
   <div class="overview-groups" style="margin-bottom:16px">
@@ -1582,7 +1582,7 @@ if(QUICK) {
     <div class="entry-tile" onclick="openModal('stepsModal','healthSteps')"><span class="entry-tile-icon tone-green"><svg class="i"><use href="#i-steps"/></svg></span><span class="entry-tile-label">Bewegung</span></div>
     <div class="entry-tile" onclick="openModal('meditModal','healthMedit')"><span class="entry-tile-icon tone-green"><svg class="i"><use href="#i-leaf"/></svg></span><span class="entry-tile-label">Meditation</span></div>
     <div class="entry-tile" onclick="openModal('bpModal','healthBpSys')"><span class="entry-tile-icon tone-red"><svg class="i"><use href="#i-steth"/></svg></span><span class="entry-tile-label">Blutdruck</span></div>
-    <div class="entry-tile" onclick="openModal('hrvModal','healthRhr')"><span class="entry-tile-icon tone-red"><svg class="i"><use href="#i-activity"/></svg></span><span class="entry-tile-label">Puls &amp; HRV</span></div>
+    <div class="entry-tile" onclick="openModal('hrvModal','healthRhr')"><span class="entry-tile-icon tone-red"><svg class="i"><use href="#i-activity"/></svg></span><span class="entry-tile-label">Puls, HRV &amp; VO₂</span></div>
     <div class="entry-tile" onclick="openModal('tempModal','healthTemp')"><span class="entry-tile-icon tone-red"><svg class="i"><use href="#i-thermo"/></svg></span><span class="entry-tile-label">Temperatur</span></div>
     <div class="entry-tile" onclick="openSick()"><span class="entry-tile-icon tone-amber"><svg class="i"><use href="#i-alert"/></svg></span><span class="entry-tile-label">Krankheit &amp; Medikamente</span></div>
     <div class="entry-tile" onclick="openModal('weightModal','healthWeight')"><span class="entry-tile-icon tone-indigo"><svg class="i"><use href="#i-scale"/></svg></span><span class="entry-tile-label">Gewicht &amp; Bauch</span></div>
@@ -1667,6 +1667,11 @@ if(QUICK) {
       <div class="form-group">
         <div class="form-label" id="checkDailyLabel">Heute dabei</div>
         <div class="season-chips" id="checkDaily" role="group" aria-labelledby="checkDailyLabel" style="margin-bottom:0"></div>
+        <div id="checkWhoWrap" style="margin-top:12px" hidden>
+          <label class="form-label" for="checkWho">Wen hast du getroffen?</label>
+          <input class="form-input" id="checkWho" list="checkWhoList" placeholder="z. B. Max und Anna" oninput="queueCheckSave()">
+          <datalist id="checkWhoList"></datalist>
+        </div>
       </div>
       <div class="form-group">
         <label class="form-label" for="checkGood">Was lief heute gut – und warum?</label>
@@ -1778,6 +1783,7 @@ if(QUICK) {
     <div class="tracker-layout">
       <div class="tracker-main" id="trackerDay"></div>
       <aside class="tracker-aside" aria-label="Wasser, Fasten und Gewicht">
+        <section class="card aside-sec" id="trackerDailyCard"></section>
         <section class="card aside-sec" id="trackerWaterCard"></section>
         <section class="card aside-sec" id="trackerFast"></section>
         <section class="card aside-sec" id="trackerWeightCard"></section>
@@ -2284,6 +2290,17 @@ if(QUICK) {
         <input type="number" min="0" max="59" class="form-input" id="healthRemM" placeholder="0"><span class="unit">min</span>
       </div>
     </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="healthBedAt">Eingeschlafen</label>
+        <input type="time" class="form-input" id="healthBedAt">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="healthUpAt">Aufgewacht</label>
+        <input type="time" class="form-input" id="healthUpAt">
+      </div>
+    </div>
+    <div class="form-hint">Aus den Uhrzeiten werden Regelmäßigkeit und Effizienz berechnet.</div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('sleepModal')">Abbrechen</button>
       <button class="btn btn-primary" onclick="saveSleep()">Speichern</button>
@@ -2328,6 +2345,10 @@ if(QUICK) {
       </div>
     </div>
     <div class="form-group">
+      <label class="form-label" for="heVo2">VO₂max (ml/kg/min)</label>
+      <input type="number" min="10" max="90" step="0.1" inputmode="decimal" class="form-input" id="heVo2" placeholder="–">
+    </div>
+    <div class="form-group">
       <label class="form-label" for="heMedit">Meditation (Minuten)</label>
       <input type="number" min="0" step="1" class="form-input" id="heMedit" placeholder="–">
     </div>
@@ -2350,6 +2371,16 @@ if(QUICK) {
       <div class="unit-row">
         <input type="number" min="0" max="8" class="form-input" id="heRemH" placeholder="–"><span class="unit">h</span>
         <input type="number" min="0" max="59" class="form-input" id="heRemM" placeholder="–"><span class="unit">min</span>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="heBedAt">Eingeschlafen</label>
+        <input type="time" class="form-input" id="heBedAt">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="heUpAt">Aufgewacht</label>
+        <input type="time" class="form-input" id="heUpAt">
       </div>
     </div>
     <div id="heFields" style="margin-bottom:16px"></div>
@@ -2490,7 +2521,7 @@ if(QUICK) {
 
 <div class="modal-overlay" id="hrvModal">
   <div class="modal">
-    <div class="modal-title"><span class="modal-icon"><svg class="i"><use href="#i-activity"/></svg></span>Puls &amp; HRV – Neuer Eintrag</div>
+    <div class="modal-title"><span class="modal-icon"><svg class="i"><use href="#i-activity"/></svg></span>Puls, HRV &amp; VO₂max – Neuer Eintrag</div>
     <div class="form-hint" style="margin-top:-4px;margin-bottom:16px">Morgens von der Uhr ablesen. Ein Wert allein reicht auch.</div>
     <div class="form-group">
       <label class="form-label" for="hrvDate">Datum</label>
@@ -2505,6 +2536,10 @@ if(QUICK) {
         <label class="form-label" for="healthHrv">HRV (ms)</label>
         <input type="number" min="5" max="250" step="1" inputmode="numeric" class="form-input" id="healthHrv" placeholder="45">
       </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="healthVo2">VO₂max (ml/kg/min)</label>
+      <input type="number" min="10" max="90" step="0.1" inputmode="decimal" class="form-input" id="healthVo2" placeholder="42">
     </div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('hrvModal')">Abbrechen</button>
@@ -2617,14 +2652,21 @@ if(QUICK) {
         <input type="date" class="form-input" id="saunaDate">
       </div>
       <div class="form-group">
-        <label class="form-label">Minuten</label>
-        <input type="number" class="form-input" id="saunaMin" placeholder="15">
+        <label class="form-label" for="saunaTemp">Temperatur (°C)</label>
+        <input type="number" min="30" max="130" inputmode="numeric" class="form-input" id="saunaTemp" placeholder="85">
       </div>
     </div>
-    <div class="form-group">
-      <label class="form-label" for="saunaTemp">Temperatur (°C)</label>
-      <input type="number" min="30" max="130" inputmode="numeric" class="form-input" id="saunaTemp" placeholder="85">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="saunaRounds">Gänge</label>
+        <input type="number" min="1" max="10" inputmode="numeric" class="form-input" id="saunaRounds" value="1">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="saunaMin">Minuten je Gang</label>
+        <input type="number" min="1" inputmode="numeric" class="form-input" id="saunaMin" placeholder="20">
+      </div>
     </div>
+    <div class="form-hint">Ziel: 3–4× pro Woche. Je Gang 20 min bei 80 °C, ab 90 °C 16 min.</div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('saunaModal')">Abbrechen</button>
       <button class="btn btn-primary" onclick="saveSauna()">Speichern</button>
@@ -3189,48 +3231,114 @@ function weekStats(from) {
     saunaTemp: mean(sauna.map(e => parseFloat(e.temp)).filter(Boolean)),
     games: DB.get('schiri_spiele', []).filter(g => inWeek(g.date)).length,
     lang: langWeek(from, to),
+    waist: mean(nd.filter(d => d.waist).map(d => d.waist)), vo2: mean(vals('vo2')),
     lift: RULES.kraftWeek(DB.get('sport_kraft', []), from, to, repUnit),
   };
 }
 
 // Spinnenmatrix: zehn Bereiche der Woche mit 0–10 Punkten. Einmal gemacht = mindestens 1 Punkt (RULES.points10).
+// Jeder Bereich liefert Punkte, eine Kurzzeile und Detailzeilen [Ton, Name, Text]; Texte sind fertig maskiert.
 function balanceWheel(weeks) {
-  const w = weeks[7];
-  const inWeek = e => e.date >= w.from && e.date <= w.to;
-  const journal = DB.get('journal', []).filter(inWeek), t = w.training;
-  const mob = DB.get('sport_mobility', []).filter(inWeek), mobMin = mob.reduce((s, e) => s + (parseFloat(e.min) || 0), 0);
+  const w = weeks[7], t = w.training, inWeek = e => e.date >= w.from && e.date <= w.to;
+  const health = DB.get('health', []), hw = health.filter(inWeek), journal = DB.get('journal', []).filter(inWeek);
   const count = (...lists) => new Set(lists.flat().map(e => e.date)).size;
-  const medit = DB.get('health', []).filter(d => inWeek(d) && parseFloat(d.medit) > 0);
-  // Nur Social angetippt ist noch kein Tages-Check
-  const checks = journal.filter(e => CHECK_FIELDS.some(f => e[f.id] && !CHECK_DAILY.includes(f)));
-  const mental = count(medit, checks), social = count(journal.filter(e => e.social));
-  const outside = count(DB.get('health', []).filter(d => inWeek(d) && d.outside), DB.get('sport_cardio', []).filter(e => inWeek(e) && /draußen|wander|spazier/i.test(e.uebung)));
-  const days = n => `${n} ${n === 1 ? 'Tag' : 'Tage'}`, sess = (min, n) => n ? `${fmtDur(min)} · ${n}×` : '';
-  // Ernährung: je Tag ein Punkt fürs Kalorienziel und einer für volle Daily Dozen; nur erfasst zählt minimal
-  const food = w.kcalIn + (w.ddN ? w.dd * w.ddN / 100 : 0) || (w.kcalN ? 0.1 : 0);
-  // Vitalwerte: Blutdruck, Ruhepuls und HRV zählen je ein Drittel, auffällige Werte nur halb
-  const flagged = new Set(medicalFlags(weeks, w.from, w.to).map(f => f[1]));
-  if(w.bpSys >= 135 || w.bpDia >= 85) flagged.add('Blutdruck');
-  const vit = [['Blutdruck', w.bpN], ['Ruhepuls', w.rhr], ['HRV', w.hrv]].filter(([, v]) => v).map(([k]) => k), odd = vit.filter(k => flagged.has(k));
+  const days = n => `${n} ${n === 1 ? 'Tag' : 'Tage'}`, of7 = (n, label) => `${label} ${n}/7`, sess = (min, n) => n ? `${fmtDur(min)} · ${n}×` : '';
+  const join = (...p) => p.filter(Boolean).join(' · ');
+  const wd = d => new Date(d + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+  const TREND = { 1: 'Trend besser', 0: 'Trend stabil', '-1': 'Trend schlechter' }, tone = tr => tr > 0 ? 'good' : tr < 0 ? 'watch' : '';
+  // Letzter Wochenwert der letzten vier Wochen gegen den Schnitt der Wochen davor
+  const series = k => {
+    let i = 7; while(i >= 4 && weeks[i][k] == null) i--;
+    const old = weeks.slice(0, Math.max(i, 0)).map(x => x[k]).filter(v => v != null);
+    return i < 4 ? { now: null, base: null } : { now: weeks[i][k], base: old.length ? mean(old) : null };
+  };
+
+  // Sauna
+  const saunas = DB.get('sport_sauna', []).filter(inWeek), sa = RULES.saunaWeek(saunas);
+  const saunaTxt = sa.total && `${sa.visits} von 3 Tagen · ${sa.total} ${sa.total === 1 ? 'Gang' : 'Gänge'}`;
+  const saunaLine = sa.total && [sa.visits >= 3 && sa.ok === sa.total ? 'good' : 'watch', 'Sauna', `${sa.visits >= 3 ? 'Menge erreicht' : `Noch ${days(3 - sa.visits)} bis zum Ziel (3–4×)`}. Qualität: ${sa.ok} von ${sa.total} Gängen lang und heiß genug${sa.noTemp ? `, bei ${sa.noTemp}× fehlt die Temperatur` : ''}.`];
+
+  // Ernährung: sechs Punkte je Tag
+  const daily = DB.get('ern_daily', {}), week = Array.from({ length: 7 }, (_, i) => addDays(w.from, i));
+  const protein = week.filter(d => ernDay(d).length && ernSum(ernDay(d), 'protein') >= ernHighProtein(d)).length;
+  const plant = week.filter(d => daily[d]?.plant).length, supp = ERN_SUPPS.map(([k, n]) => [n, week.filter(d => daily[d]?.[k]).length]);
+  const suppAll = supp.reduce((a, [, n]) => a + n, 0) / ERN_SUPPS.length, dozen = w.ddN ? w.dd * w.ddN / 100 : 0, dry = w.nutriN - w.alcDays;
+  const food = w.kcalIn + protein + plant + dozen + suppAll + dry || (w.kcalN ? 0.1 : 0);
+  const foodLines = food ? [
+    [w.kcalIn >= 5 ? 'good' : 'watch', 'Ernährung', join(of7(w.kcalIn, `${ernGoal().toLocaleString('de-DE')} kcal (plus Sport)`), of7(protein, `Protein ab ${ernHighProtein(w.to)} g`), of7(plant, 'pflanzlich'), w.ddN ? `Daily Dozen Ø ${Math.round(w.dd)} % an ${w.ddN} von 7 Tagen` : 'Daily Dozen nicht erfasst')],
+    [suppAll >= 6 ? 'good' : 'watch', 'Nahrungsergänzung', supp.map(([n, c]) => of7(c, n)).join(' · ')],
+    [!w.nutriN ? '' : w.alcDays ? 'watch' : 'good', 'Alkohol', !w.nutriN ? 'Keine Mahlzeiten erfasst, daher keine Aussage' : w.alcDays ? `An ${w.alcDays} von ${w.nutriN} erfassten Tagen, zusammen ≈ ${fmtDec(w.alcG / 10)} Gläser` : `Alkoholfrei an allen ${w.nutriN} erfassten Tagen`],
+  ] : [];
+
+  // Krafttraining
   const lift = w.lift, plansDone = lift.plans.filter(p => p.share).length;
-  // [Bereich, Wert, Wert für 10 Punkte, Anzeige]; Einheiten ohne Dauer zählen über ihre Anzahl
+
+  // Cardio: Mindestzeit inkl. Schiri, VO₂max-Entwicklung verschiebt um einen Punkt
+  const ref = DB.get('schiri_spiele', []).filter(inWeek).reduce((a, g) => a + (parseDur(g.dauer) || 0), 0), goalC = TRAINING_GOALS.cardio;
+  const vo = series('vo2'), voT = RULES.trendOf(vo.now, vo.base, 1, 1);
+  const cardioBase = RULES.points10(t.cardio || (t.cardioSessions ? 1 : 0), goalC), cardio = cardioBase ? Math.max(1, Math.min(t.cardio >= goalC ? 10 : 9, cardioBase + (voT || 0))) : 0;
+  const voTxt = vo.now == null ? 'VO₂max nicht erfasst' : `VO₂max ${fmtDec(vo.now)}${voT == null ? '' : `, ${TREND[voT]} (vorher Ø ${fmtDec(vo.base)})`}`;
+
+  // Mobility, Draußen
+  const mob = DB.get('sport_mobility', []).filter(inWeek), mobMin = mob.reduce((a, e) => a + (parseFloat(e.min) || 0), 0);
+  const outside = count(hw.filter(d => d.outside), DB.get('sport_cardio', []).filter(e => inWeek(e) && /draußen|wander|spazier/i.test(e.uebung)));
+
+  // Vitalwerte: im Zielbereich oder besser geworden zählt mehr; Ruhepuls und HRV nur über den Trend
+  const p = ernProfile(), kg = series('weight'), cm = series('waist'), sys = series('bpSys'), dia = series('bpDia'), rhr = series('rhr'), hrv = series('hrv');
+  const waistGoal = heightM() * 50, offKg = v => v == null ? null : Math.abs(v - p.weightGoal), offCm = v => v == null ? null : Math.max(0, v - waistGoal);
+  const kgIn = kg.now != null && offKg(kg.now) <= 1, kgT = RULES.trendOf(offKg(kg.now), offKg(kg.base), -1, 0.3);
+  const cmIn = cm.now != null && cm.now < waistGoal, cmT = RULES.trendOf(cm.now, cm.base, -1, 1);
+  const bpIn = sys.now != null && sys.now < 135 && dia.now < 85, bpT = RULES.trendOf(sys.now, sys.base, -1, 3);
+  const rhrT = RULES.trendOf(rhr.now, rhr.base, -1, 2), hrvT = RULES.trendOf(hrv.now, hrv.base, 1, (hrv.base || 0) * 0.05);
+  const infect = RULES.infectSigns(health, w.from, w.to);
+  const part = (now, ok, tr) => now == null ? 0 : ok ? 1 : tr > 0 ? 0.75 : tr < 0 ? 0.25 : 0.5;
+  const vital = part(kg.now, kgIn, kgT) + part(cm.now, cmIn, cmT) + part(sys.now, bpIn, bpT) + part(rhr.now, rhrT !== -1, rhrT) + part(hrv.now, hrvT !== -1, hrvT);
+  const vitalN = [kg, cm, sys, rhr, hrv].filter(x => x.now != null).length, vitalLines = [];
+  if(kg.now != null || cm.now != null) {
+    // Gewicht und Bauch zusammen lesen: Muskeln und Bauchfett bewegen die Waage verschieden
+    const kgD = RULES.trendOf(kg.now, kg.base, 1, 0.3);
+    const both = cmT == null || kgD == null ? '' : kgIn && cmIn ? 'Beides im Zielbereich.' : cmT < 0 && kgD <= 0 ? 'Der Bauch nimmt zu, obwohl das Gewicht nicht steigt: im Blick behalten.' : cmT < 0 ? 'Gewicht und Bauch nehmen beide zu.' : kgD > 0 && cmT >= 0 ? 'Das Gewicht steigt, der Bauch nicht: das kann Muskelaufbau sein.' : cmT > 0 ? 'Der Bauch wird schmaler, das ist die richtige Richtung.' : '';
+    vitalLines.push([kgIn && cmIn ? 'good' : kgT < 0 || cmT < 0 ? 'watch' : kgT > 0 || cmT > 0 ? 'good' : '', 'Gewicht & Bauch', [
+      kg.now != null && `${fmtDec(kg.now)} kg, BMI ${fmtDec(kg.now / heightM() ** 2)} (${bmiRating(kg.now / heightM() ** 2).label}), Ziel ${fmtDec(p.weightGoal)} kg: ${join(kgIn ? 'im Zielbereich' : `${fmtDec(offKg(kg.now))} kg entfernt`, TREND[kgT])}`,
+      cm.now != null ? `Bauch ${fmtDec(cm.now)} cm, Ziel unter ${fmtDec(waistGoal)} cm (halbe Körpergröße): ${join(cmIn ? 'im Zielbereich' : `${fmtDec(offCm(cm.now))} cm darüber`, TREND[cmT])}` : 'Bauchumfang nicht gemessen', both].filter(Boolean).join('<br>')]);
+  }
+  if(sys.now != null) vitalLines.push([bpIn && bpT !== -1 ? 'good' : bpT > 0 ? 'good' : 'watch', 'Blutdruck', `Ø ${Math.round(sys.now)}/${Math.round(dia.now)}, Ziel unter 135/85 (zu Hause gemessen): ${join(bpIn ? 'im Zielbereich' : 'über dem Ziel', TREND[bpT])}`]);
+  if(rhr.now != null || hrv.now != null) vitalLines.push([tone((rhrT || 0) + (hrvT || 0)), 'Ruhepuls & HRV', join(rhr.now != null && `Ruhepuls ${Math.round(rhr.now)}${rhrT == null ? '' : `, ${TREND[rhrT]}`}`, hrv.now != null && `HRV ${Math.round(hrv.now)} ms${hrvT == null ? '' : `, ${TREND[hrvT]}`}`)]);
+  if(infect.length) vitalLines.push(['watch', 'Infektzeichen', infect.map(x => `${wd(x.date)}: ${x.signs.join(', ')}${x.sick ? ' – als krank eingetragen' : ''}`).join('<br>') + '<br>Kann auf einen Infekt hindeuten, aber auch auf Stress, Alkohol oder hartes Training. Keine Diagnose.']);
+  const ill = RULES.sickStats(health, w.to);
+  if(ill.phases.length || ill.medDays) vitalLines.push(['', 'Krankheit, 12 Monate', join(`${ill.phases.length}× krank an zusammen ${ill.days} ${ill.days === 1 ? 'Tag' : 'Tagen'}`, ill.every && `im Schnitt alle ${Math.max(1, Math.round(ill.every / 7))} Wochen`, ill.phases.length && `zuletzt ab ${fmtDate(ill.phases[ill.phases.length - 1].from)}`, `Medikamente an ${ill.medDays} ${ill.medDays === 1 ? 'Tag' : 'Tagen'}${ill.medDays ? `, davon ${ill.medSick} während einer Krankheit` : ''}`)]);
+
+  // Schlaf
+  const sl = RULES.sleepWeek(hw);
+  const sleepLine = sl.n && [sl.share >= 0.7 ? 'good' : 'watch', 'Schlaf', join(`${sl.good} von 7 Nächten mit 7:30–9 h`, sl.shift == null ? 'Regelmäßigkeit: ab 3 Nächten mit Uhrzeiten' : `Zeiten schwanken um ${Math.round(sl.shift)} min (Ziel bis 30)`, sl.eff == null ? 'Effizienz: Uhrzeiten fehlen' : `Effizienz ${Math.round(sl.eff * 100)} % (Ziel ab 85)`)];
+
+  // Mental Health: Check-in, Mantra, Meditation und Me-Time je Tag
+  const checks = count(journal.filter(e => CHECK_FIELDS.some(f => e[f.id] && f.id !== 'social' && f.id !== 'socialWho')));
+  const mantra = count(journal.filter(e => e.mantra)), metime = count(journal.filter(e => e.metime)), medit = count(journal.filter(e => e.meditation), hw.filter(d => parseFloat(d.medit) > 0));
+  const mental = checks + mantra + medit + metime;
+
+  // Social: einmal pro Woche Freunde treffen
+  const met = journal.filter(e => e.social);
+
+  // [Bereich, Wert, Wert für 10 Punkte, Kurzzeile, Detailzeilen]; Einheiten ohne Dauer zählen über ihre Anzahl
   return [
-    ['Sauna', w.saunaN, 2, w.saunaN ? `${w.saunaN}×` : ''],
-    ['Ernährung', food, 14, [w.kcalN && `kcal-Ziel an ${days(w.kcalIn).replace('Tage', 'Tagen')}`, w.ddN && `Daily Dozen Ø ${Math.round(w.dd)} %`].filter(Boolean).join(' · ')],
-    ['Krafttraining', lift.pts, 10, t.kraftSessions ? [`${plansDone} von 3 Plänen`, LIFT_TREND(lift)].filter(Boolean).join(' · ') : ''],
-    ['Cardio', t.cardio || t.cardioSessions, TRAINING_GOALS.cardio, sess(t.cardio, t.cardioSessions)],
+    ['Sauna', sa.share, 1, saunaTxt, [saunaLine]],
+    ['Ernährung', food, 42, join(w.kcalN && `kcal-Ziel an ${days(w.kcalIn).replace('Tage', 'Tagen')}`, w.ddN && `Daily Dozen Ø ${Math.round(w.dd)} %`), foodLines],
+    ['Krafttraining', lift.pts, 10, t.kraftSessions ? join(`${plansDone} von 3 Plänen`, LIFT_TREND(lift)) : ''],
+    ['Cardio', cardio, 10, sess(t.cardio, t.cardioSessions), [(t.cardioSessions || vo.now != null) && [t.cardio >= goalC ? 'good' : 'watch', 'Cardio', join(`${Math.round(t.cardio)} von mindestens ${goalC} min${ref ? `, davon ${Math.round(ref)} min als Schiedsrichter` : ''}`, t.cardio < goalC && `noch ${Math.ceil(goalC - t.cardio)} min`, voTxt)]]],
     ['Mobility', mobMin, 60, sess(mobMin, mob.length)],
-    ['Vitalwerte', vit.length - odd.length / 2, 3, [vit.length && `${vit.length} von 3 gemessen`, odd.length && `auffällig: ${odd.join(', ')}`].filter(Boolean).join(' · ')],
-    ['Schlaf', w.sleep, 450, w.sleepN ? `Ø ${minToHM(w.sleep)} h` : ''],
-    ['Draußen', outside, 3, [outside && days(outside), w.stepsN && `Ø ${Math.round(w.steps).toLocaleString('de-DE')} Schritte`].filter(Boolean).join(' · ')],
-    ['Mental Health', mental, 7, mental ? days(mental) : ''],
-    ['Social', social, 3, social ? days(social) : ''],
-  ].map(([label, v, goal, txt]) => ({ label, pts: RULES.points10(v, goal), txt: txt || 'nichts erfasst' }));
+    ['Draußen', outside, 3, join(outside && days(outside), w.stepsN && `Ø ${Math.round(w.steps).toLocaleString('de-DE')} Schritte`)],
+    ['Vitalwerte', vital, 5, vitalN ? join(`${vitalN} von 5 erfasst`, infect.length && 'Infektzeichen') : '', vitalLines],
+    ['Schlaf', sl.share, 1, sl.n ? `Ø ${minToHM(w.sleep)} h · ${sl.good} von 7 Nächten im Ziel` : '', [sleepLine]],
+    ['Mental Health', mental, 28, mental ? `Check-in an ${days(checks).replace('Tage', 'Tagen')}` : '', [mental && [mental >= 20 ? 'good' : 'watch', 'Mental Health', join(of7(checks, 'Check-in'), of7(mantra, 'Mantra'), of7(medit, 'Meditation'), of7(metime, 'Me-Time'))]]],
+    ['Social', met.length, 1, met.length ? `${met.length}× Freunde getroffen` : '', [met.length ? ['good', 'Social', met.map(e => `${wd(e.date)}: ${escHtml(e.socialWho || 'ohne Namen')}`).join('<br>')] : ['watch', 'Social', 'Kein Treffen eingetragen. Ziel: einmal pro Woche Freunde treffen.']]],
+  ].map(([label, v, goal, txt, lines = []]) => ({ label, pts: RULES.points10(v, goal), txt: txt || 'nichts erfasst', lines: lines.filter(Boolean) }));
 }
+const wrLine = ([cls, k, v]) => `<div class="wr-line ${cls}"><b>${escHtml(k)}</b><span>${v}</span></div>`;
 const LIFT_TREND = l => l.trend == null ? '' : l.trend > 0 ? 'Leistung gesteigert' : l.trend < 0 ? 'Leistung gesunken' : 'Leistung gleich';
 // Kraftwoche im Klartext: Pläne, was fehlt, Leistung je Übung, Schlüsselübungen
 function liftReview(l) {
-  const line = (cls, k, v) => `<div class="wr-line ${cls}"><b>${k}</b><span>${v}</span></div>`;
+  const line = (...a) => wrLine(a);
   const val = (e, u) => escHtml([e.gewicht && `${fmtDec(e.gewicht, e.gewicht % 1 ? 1 : 0)} kg`, e.wdh && `${e.wdh}${repUnit(u) === 'Wdh.' ? '' : ' ' + repUnit(u)}`].filter(Boolean).join(' × ')) || '—';
   const list = (dir, withVals) => l.lifts.filter(x => x.dir === dir).map(x => `${escHtml(x.uebung)}${x.key ? ' ★' : ''}${withVals ? ` (${val(x.prev, x.uebung)} → ${val(x.now, x.uebung)})` : ''}`).join(withVals ? '<br>' : ', ');
   return `<div class="wr-summary"><div class="wr-head">Krafttraining · Pläne und Leistung</div>`
@@ -3428,7 +3536,7 @@ const WEEK_FOCUS = {
   'Ausdauer': 'Ausdauer-Einheiten einplanen, bis die 2 h voll sind',
   'Blutdruck': 'Täglich morgens messen, salzarm essen, mehr Ausdauer',
   'Schritte': 'Jeden Tag einen 30-Minuten-Spaziergang einbauen',
-  'Schlaf': 'Feste Schlafenszeit, 7–8 h Schlaf anpeilen',
+  'Schlaf': 'Feste Schlafenszeit, 7:30–9 h Schlaf anpeilen',
   'Ernährung': 'Mahlzeiten vorplanen, damit das Kalorienziel öfter passt',
   'Daily Dozen': 'Jeden Tag Bohnen, Beeren und Blattgemüse einplanen',
   'Alkohol': 'Mehr alkoholfreie Tage einplanen',
@@ -3705,6 +3813,7 @@ function renderWeekReview() {
       <div class="wr-wheel-chart"><canvas id="chartWheel" role="img" aria-label="Spinnenmatrix, Werte in der Liste daneben"></canvas></div>
       <ul>${wheel.map(a => `<li><span>${a.label}<span class="wr-sub">${a.txt}</span></span><b>${a.pts}</b></li>`).join('')}</ul>
     </div></div>`
+    + `<div class="wr-summary"><div class="wr-head">Deine Bereiche im Detail</div>${wheel.flatMap(a => a.lines).map(wrLine).join('')}</div>`
     + liftReview(cur.lift)
     + lifestyleHtml(weeks, from, cur.to, { ...sc, diff: sp.of ? sc.good - sp.good : null })
     + (summary ? `<div class="wr-summary">${summary}</div>` : '')
@@ -4229,7 +4338,27 @@ function renderTracker() {
   renderTrackerCharts();
 }
 
+// Täglich zum Antippen: ern_daily { 'YYYY-MM-DD': { plant: 1, zink: 1, … } }
+const ERN_SUPPS = [['zink', 'Zink'], ['kreatin', 'Kreatin'], ['d3k2', 'Vitamin D3 + K2'], ['omega3', 'Omega 3'], ['magnesium', 'Magnesium']];
+function renderDailyCard() {
+  const day = DB.get('ern_daily', {})[ernView] || {}, n = ERN_SUPPS.filter(([k]) => day[k]).length;
+  const chip = ([k, label]) => `<button type="button" class="season-chip${day[k] ? ' active' : ''}" aria-pressed="${!!day[k]}" onclick="toggleErnDaily('${k}')">${day[k] ? '✓ ' : ''}${label}</button>`;
+  document.getElementById('trackerDailyCard').innerHTML = `<div class="card-title"><svg class="i"><use href="#i-check"/></svg>Täglich ${ernView === ddToday() ? 'heute' : new Date(ernView + 'T12:00:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}</div>
+    <div class="form-label">Ernährung</div><div class="season-chips">${chip(['plant', 'Pflanzlich gegessen'])}</div>
+    <div class="form-label">Nahrungsergänzung · ${n} von ${ERN_SUPPS.length}</div><div class="season-chips" style="margin-bottom:0">${ERN_SUPPS.map(chip).join('')}</div>`;
+}
+function toggleErnDaily(k) {
+  const all = DB.get('ern_daily', {}), day = { ...(all[ernView] || {}) };
+  if(day[k]) delete day[k]; else day[k] = 1;
+  if(Object.keys(day).length) all[ernView] = day; else delete all[ernView];
+  DB.set('ern_daily', all);
+  renderDailyCard();
+}
+// High Protein: eigenes Ziel je kg aus dem Profil, sonst 1,6 g je kg Körpergewicht
+const ernHighProtein = day => ernProfile().proteinPerKg > 0 ? ernMacroGoal('protein', day) : Math.round(1.6 * (ernLatestWeight() || ernProfile().weightGoal));
+
 function renderTrackerDay() {
+  renderDailyCard();
   const tk = ddToday(), list = ernDay(ernView), base = ernGoal(), burned = ernBurned(ernView), goal = base + burned, prof = ernProfile();
   const kcal = Math.round(ernSum(list, 'kcal')), left = goal - kcal;
   const label = new Date(ernView + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -5219,10 +5348,10 @@ function stepsRating(steps) {
   if(steps>=8000) return {emoji:'🟡', label:'Fast geschafft', cls:'rating-warn'};
   return {emoji:'🔴', label:'Unter Ziel', cls:'rating-bad'};
 }
-// Bewertung Schlafdauer (Richtwert Erwachsene: 7-9h)
+// Bewertung Schlafdauer (Ziel: 7:30–9 h)
 function sleepDurationRating(hours) {
-  if(hours>=7 && hours<=9) return {emoji:'🟢', label:'Gut', cls:'rating-good'};
-  if((hours>=6 && hours<7) || (hours>9 && hours<=9.5)) return {emoji:'🟡', label:'Beobachten', cls:'rating-warn'};
+  if(hours>=7.5 && hours<=9) return {emoji:'🟢', label:'Gut', cls:'rating-good'};
+  if((hours>=6.5 && hours<7.5) || (hours>9 && hours<=10)) return {emoji:'🟡', label:'Beobachten', cls:'rating-warn'};
   return {emoji:'🔴', label:'Zu wenig/viel', cls:'rating-bad'};
 }
 // Bewertung Anteil Tief-/REM-Schlaf am Gesamtschlaf (typische Richtwerte)
@@ -5244,7 +5373,7 @@ function renderHealth() {
   // Table
   const tbody = document.getElementById('healthTable');
   // Gewicht/Kalorien gehören jetzt zu Ernährung → Tage nur mit diesen Werten hier ausblenden
-  const VITAL_KEYS = ['bpSys','rhr','hrv','temp','steps','outside','medit','sleepMin','deepMin','remMin','sick','meds','note'];
+  const VITAL_KEYS = ['bpSys','rhr','hrv','temp','steps','outside','medit','sleepMin','deepMin','remMin','bedAt','vo2','sick','meds','note'];
   const rows = [...data].filter(d => VITAL_KEYS.some(k => d[k])).reverse().slice(0,20);
   // Einzelwert-Zelle: Klick löscht genau diesen Wert
   const cell = (date, field, html) => `<span class="cell-val" title="Wert löschen" onclick="deleteHealthValue('${jsId(date)}','${field}')">${html}</span>`;
@@ -5252,11 +5381,11 @@ function renderHealth() {
     <td>${fmtDate(d.date)}</td>
     <td>${d.bpSys&&d.bpDia ? cell(d.date,'bp',`<span style="color:var(--red)">${escHtml(d.bpSys)}</span>/<span style="color:var(--accent2)">${escHtml(d.bpDia)}</span>`) : '—'}</td>
     <td>${d.rhr ? cell(d.date,'rhr',escHtml(d.rhr)) : '—'}</td>
-    <td>${d.hrv ? cell(d.date,'hrv',escHtml(d.hrv) + ' ms') : '—'}</td>
+    <td>${[d.hrv && cell(d.date,'hrv',escHtml(d.hrv) + ' ms'), d.vo2 && cell(d.date,'vo2','VO₂max ' + escHtml(d.vo2))].filter(Boolean).join('<br>') || '—'}</td>
     <td>${d.temp ? cell(d.date,'temp',`<span style="color:${parseFloat(d.temp)>=38 ? 'var(--red)' : 'inherit'}">${escHtml(d.temp)}°</span>`) : '—'}</td>
     <td>${[d.steps && cell(d.date,'steps',escHtml(d.steps)), d.outside && cell(d.date,'outside','draußen')].filter(Boolean).join('<br>') || '—'}</td>
     <td>${d.medit ? cell(d.date,'medit',escHtml(d.medit) + ' min') : '—'}</td>
-    <td>${d.sleepMin ? cell(d.date,'sleepMin',fmtMin(d.sleepMin)) : '—'}</td>
+    <td>${[d.sleepMin && cell(d.date,'sleepMin',fmtMin(d.sleepMin)), (d.bedAt || d.upAt) && cell(d.date,'times',`<span class="muted">${escHtml(d.bedAt || '?')}–${escHtml(d.upAt || '?')}</span>`)].filter(Boolean).join('<br>') || '—'}</td>
     <td>${d.deepMin ? cell(d.date,'deepMin',fmtMin(d.deepMin)) : '—'}</td>
     <td>${d.remMin ? cell(d.date,'remMin',fmtMin(d.remMin)) : '—'}</td>
     <td>${d.sick || d.meds ? [d.sick && cell(d.date,'sick',escHtml(d.sick)), d.meds && cell(d.date,'meds',`<span style="color:var(--muted)">${escHtml(d.meds)}</span>`)].filter(Boolean).join('<br>') : '—'}</td>
@@ -5287,6 +5416,8 @@ const HEALTH_FIELDS = {
   sleepMin: { label: 'Schlaf gesamt', keys: ['sleepMin'] },
   deepMin:  { label: 'Tiefschlaf',    keys: ['deepMin'] },
   remMin:   { label: 'REM',           keys: ['remMin'] },
+  times:    { label: 'Schlafzeiten',  keys: ['bedAt','upAt'] },
+  vo2:      { label: 'VO₂max',        keys: ['vo2'] },
   sick:     { label: 'Krankheit',     keys: ['sick'] },
   meds:     { label: 'Medikamente',   keys: ['meds'] },
   note:     { label: 'Notiz',         keys: ['note'] },
@@ -5387,8 +5518,10 @@ function saveSleep() {
     sleepMin: toMin('healthSleepH','healthSleepM'),
     deepMin: toMin('healthDeepH','healthDeepM'),
     remMin: toMin('healthRemH','healthRemM'),
+    bedAt: document.getElementById('healthBedAt').value,
+    upAt: document.getElementById('healthUpAt').value,
   });
-  ['healthSleepH','healthSleepM','healthDeepH','healthDeepM','healthRemH','healthRemM'].forEach(id=>document.getElementById(id).value='');
+  ['healthSleepH','healthSleepM','healthDeepH','healthDeepM','healthRemH','healthRemM','healthBedAt','healthUpAt'].forEach(id=>document.getElementById(id).value='');
   renderHealth();
   closeModal('sleepModal');
   toast('Schlaf gespeichert ✓');
@@ -5441,15 +5574,16 @@ function saveBp() {
 // Ruhepuls und HRV: morgens von der Uhr abgelesen; ein Wert allein reicht
 function saveHrv() {
   const date = document.getElementById('hrvDate').value || today();
-  const rhr = document.getElementById('healthRhr').value, hrv = document.getElementById('healthHrv').value;
-  if(rhr === '' && hrv === '') { toast('Bitte Ruhepuls oder HRV eingeben!'); return; }
+  const rhr = document.getElementById('healthRhr').value, hrv = document.getElementById('healthHrv').value, vo2 = document.getElementById('healthVo2').value;
+  if(rhr === '' && hrv === '' && vo2 === '') { toast('Bitte Ruhepuls, HRV oder VO₂max eingeben!'); return; }
+  if(vo2 !== '' && !(+vo2 >= 10 && +vo2 <= 90)) { toast('VO₂max bitte zwischen 10 und 90'); document.getElementById('healthVo2').focus(); return; }
   if(rhr !== '' && !(+rhr >= 30 && +rhr <= 120)) { toast('Ruhepuls bitte zwischen 30 und 120'); document.getElementById('healthRhr').focus(); return; }
   if(hrv !== '' && !(+hrv >= 5 && +hrv <= 250)) { toast('HRV bitte zwischen 5 und 250 ms'); document.getElementById('healthHrv').focus(); return; }
-  saveHealthEntry(date, { rhr: rhr === '' ? '' : String(Math.round(+rhr)), hrv: hrv === '' ? '' : String(Math.round(+hrv)) });
-  ['healthRhr','healthHrv'].forEach(id=>document.getElementById(id).value='');
+  saveHealthEntry(date, { rhr: rhr === '' ? '' : String(Math.round(+rhr)), hrv: hrv === '' ? '' : String(Math.round(+hrv)), vo2 });
+  ['healthRhr','healthHrv','healthVo2'].forEach(id=>document.getElementById(id).value='');
   renderHealth();
   closeModal('hrvModal');
-  toast('Puls & HRV gespeichert ✓');
+  toast('Werte gespeichert ✓');
 }
 
 function saveTemp() {
@@ -5463,7 +5597,7 @@ function saveTemp() {
 
 // Ganzen Tageseintrag bearbeiten (wie "Spiel bearbeiten" bei den Schiedsrichter-Spielen)
 // Gewicht und Kalorien werden unter Ernährung → Tracker erfasst; vorhandene Altwerte bleiben beim Bearbeiten unverändert
-const HEALTH_EDIT_FIELDS = { temp: 'heTemp', bpSys: 'heBpSys', bpDia: 'heBpDia', rhr: 'heRhr', hrv: 'heHrv', steps: 'heSteps', medit: 'heMedit', note: 'heNote' };
+const HEALTH_EDIT_FIELDS = { temp: 'heTemp', bpSys: 'heBpSys', bpDia: 'heBpDia', rhr: 'heRhr', hrv: 'heHrv', steps: 'heSteps', medit: 'heMedit', vo2: 'heVo2', bedAt: 'heBedAt', upAt: 'heUpAt', note: 'heNote' };
 const HEALTH_EDIT_DURATIONS = { sleepMin: 'heSleep', deepMin: 'heDeep', remMin: 'heRem' };
 let healthEditDate = null;
 // Medikamente liegen als Text „Name ×Stück, Name ×Stück“ – so bleiben Tabelle, Export und Auswertung unverändert.
@@ -5602,8 +5736,8 @@ function checkStepsHabit(date, steps) {
   }
 }
 
-// Tagesziel für die Kalorienzufuhr: bis einschließlich 2.000 kcal gilt das Habit als erfüllt.
-const KCAL_GOAL = 2000;
+// Tagesziel für die Kalorienzufuhr: Vorgabe 1.800 kcal, bis dahin gilt das Habit als erfüllt.
+const KCAL_GOAL = 1800;
 
 // Anders als bei den Schritten wird hier auch wieder abgehakt: Wer über dem Ziel liegt,
 // bekommt das Kreuzchen nicht – auch wenn es vorher manuell gesetzt war.
@@ -5647,7 +5781,7 @@ function syncKcalHabitFromNutrition() {
 
 function exportHealth() {
   const data = DB.get('health', []);
-  const csv = ['Datum,Gewicht,BP sys,BP dia,Ruhepuls (bpm),HRV (ms),Temperatur (°C),Schritte,Kalorien (kcal),Meditation (min),Schlaf gesamt (min),Tiefschlaf (min),REM (min),Krankheit,Medikamente,Notiz,Draußen'].concat(data.map(d=>`${d.date},${d.weight||''},${d.bpSys||''},${d.bpDia||''},${d.rhr||''},${d.hrv||''},${d.temp||''},${d.steps||''},${d.kcal||''},${d.medit||''},${d.sleepMin||''},${d.deepMin||''},${d.remMin||''},"${d.sick||''}","${d.meds||''}","${d.note||''}",${d.outside?'ja':''}`)).join('\n');
+  const csv = ['Datum,Gewicht,BP sys,BP dia,Ruhepuls (bpm),HRV (ms),Temperatur (°C),Schritte,Kalorien (kcal),Meditation (min),Schlaf gesamt (min),Tiefschlaf (min),REM (min),Krankheit,Medikamente,Notiz,Draußen,Eingeschlafen,Aufgewacht,VO2max'].concat(data.map(d=>`${d.date},${d.weight||''},${d.bpSys||''},${d.bpDia||''},${d.rhr||''},${d.hrv||''},${d.temp||''},${d.steps||''},${d.kcal||''},${d.medit||''},${d.sleepMin||''},${d.deepMin||''},${d.remMin||''},"${d.sick||''}","${d.meds||''}","${d.note||''}",${d.outside?'ja':''},${d.bedAt||''},${d.upAt||''},${d.vo2||''}`)).join('\n');
   download('gesundheitsdaten.csv', 'text/csv', csv);
 }
 
@@ -5666,9 +5800,13 @@ const CHECK_RATINGS = [
   { id: 'r_glueck', label: '… glücklich zu sein?', short: 'Glück' },
   { id: 'r_beziehungen', label: '… gute Beziehungen zu pflegen?', short: 'Beziehungen' },
 ];
+const CHECK_WHO = { id: 'socialWho', label: 'Getroffen' };
 // Zum Antippen, zählt in der Spinnenmatrix des Wochenrückblicks
 const CHECK_DAILY = [
-  { id: 'social', label: 'Social' },
+  { id: 'mantra', label: 'Mantra' },
+  { id: 'meditation', label: 'Meditation' },
+  { id: 'metime', label: 'Me-Time' },
+  { id: 'social', label: 'Freunde getroffen' },
 ];
 // Fragen des alten Journals – nur noch zur Anzeige älterer Einträge
 const JOURNAL_QUESTIONS = [
@@ -5684,7 +5822,7 @@ const JOURNAL_QUESTIONS = [
 const CHECK_TASKS = { id: 'tasks', label: 'Weitere Aufgaben' };
 const CHECK_FOCUS_DONE = { id: 'focusDone', label: 'Wichtigstes erledigt' };
 const checkTaskList = e => (Array.isArray(e.tasks) ? e.tasks : []).map(x => typeof x === 'string' ? { t: x, d: false } : { t: String(x?.t || ''), d: !!x?.d }).filter(x => x.t);
-const CHECK_FIELDS = [...CHECK_TEXTS, CHECK_FOCUS_DONE, CHECK_TASKS, ...CHECK_RATINGS, ...CHECK_DAILY, ...JOURNAL_QUESTIONS];
+const CHECK_FIELDS = [...CHECK_TEXTS, CHECK_FOCUS_DONE, CHECK_TASKS, ...CHECK_RATINGS, ...CHECK_DAILY, CHECK_WHO, ...JOURNAL_QUESTIONS];
 let checkDraft = {}, checkSaveTimer = null;
 
 const checkDate = () => document.getElementById('journalDate').value || today();
@@ -5708,10 +5846,13 @@ function loadCheck() {
   renderCheckTasks(checkTaskList(e));
   document.getElementById('checkSaved').textContent = checkDate() === today() ? 'heute' : fmtDate(checkDate());
   renderCheckRatings();
+  document.getElementById('checkWho').value = e.socialWho || '';
+  document.getElementById('checkWhoList').innerHTML = [...new Set(DB.get('journal', []).map(x => x.socialWho).filter(Boolean))].map(n => `<option value="${escAttr(n)}">`).join('');
   renderCheckDaily();
 }
 
 function renderCheckDaily() {
+  document.getElementById('checkWhoWrap').hidden = !checkDraft.social;
   document.getElementById('checkDaily').innerHTML = CHECK_DAILY.map(f => `<button type="button" class="season-chip${checkDraft[f.id] ? ' active' : ''}" aria-pressed="${!!checkDraft[f.id]}" onclick="toggleCheckDaily('${f.id}')">${checkDraft[f.id] ? '✓ ' : ''}${f.label}</button>`).join('');
 }
 function toggleCheckDaily(id) {
@@ -5768,6 +5909,7 @@ function saveCheck() {
   clearTimeout(checkSaveTimer);
   const date = checkDate();
   CHECK_TEXTS.forEach(f => checkDraft[f.id] = document.getElementById(f.el).value.trim());
+  checkDraft.socialWho = checkDraft.social && document.getElementById('checkWho').value.trim() || undefined;
   checkDraft.focusDone = checkDraft.focus && document.getElementById('checkFocusDone').getAttribute('aria-pressed') === 'true' || undefined;
   const tasks = [...document.querySelectorAll('#checkTasks .check-task')]
     .map(row => ({ t: row.querySelector('input').value.trim(), d: row.classList.contains('done') })).filter(x => x.t);
@@ -5809,7 +5951,7 @@ function renderCheckList() {
   list.innerHTML = [...entries].reverse().map(e => {
     const score = checkScore(e);
     const ratings = CHECK_RATINGS.filter(r => e[r.id]).map(r => `<span class="check-chip">${r.short} <b>${Number(e[r.id]) || '—'}</b></span>`).join('')
-      + CHECK_DAILY.filter(f => e[f.id]).map(f => `<span class="check-chip">${f.label} <b>✓</b></span>`).join('');
+      + CHECK_DAILY.filter(f => e[f.id]).map(f => `<span class="check-chip">${f.label}${f.id === 'social' && e.socialWho ? ': ' + escHtml(e.socialWho) : ''} <b>✓</b></span>`).join('');
     return `<div class="journal-entry">
       <div class="check-entry-head">
         <button type="button" class="check-entry-date" onclick="document.getElementById('journalDate').value='${jsId(e.date)}';loadCheck();document.querySelector('.check-card').scrollIntoView({behavior:'smooth'})" title="Diesen Tag bearbeiten">${fmtDate(e.date)}</button>
@@ -6367,7 +6509,7 @@ function sportSessions() {
   }));
   const kraft = groupSessions(DB.get('sport_kraft', [])).map(g => ({ ...g, kind: 'kraft' }));
   const cardio = groupSessions([...DB.get('sport_cardio', []), ...schiriCardio]).map(g => ({ ...g, kind: 'cardio', schiriId: g.items[0] && g.items[0].fromSchiri }));
-  const sauna = DB.get('sport_sauna', []).map(e => ({ key: 'sauna-' + e.id, date: e.date, kind: 'sauna', id: e.id, min: e.min, temp: e.temp, items: [] }));
+  const sauna = DB.get('sport_sauna', []).map(e => ({ key: 'sauna-' + e.id, date: e.date, kind: 'sauna', id: e.id, min: e.min, temp: e.temp, gaenge: e.gaenge, items: [] }));
   const mobility = DB.get('sport_mobility', []).map(e => ({ key: 'mobility-' + e.id, date: e.date, kind: 'mobility', id: e.id, min: e.min, items: [] }));
   // Neueste oben; am selben Tag die zuletzt angelegte zuerst (IDs sind Zeitstempel)
   const stamp = x => Number(String(x.trainingId || x.id || (x.items[0] && x.items[0].id) || '').replace(/\D/g, '')) || 0;
@@ -6421,6 +6563,7 @@ function renderSportLog() {
     if(!x.items.length) { // Sauna und Mobility: nur Minuten, keine Übungen
       title = kind.n;
       if(x.temp) meta.push(`${escHtml(x.temp)} °C`);
+      if(x.gaenge > 1) meta.push(`${Number(x.gaenge)} Gänge`);
       sum = x.min ? `${escHtml(x.min)} min` : '—';
       actions = `<button class="icon-btn" title="Eintrag löschen" aria-label="${kind.n}-Eintrag löschen" onclick="${x.kind === 'sauna' ? 'deleteSauna' : 'deleteMobility'}('${jsId(x.id)}')"><svg class="i"><use href="#i-trash"/></svg></button>`;
     } else {
@@ -6813,14 +6956,16 @@ async function deleteSession(type, trainingId) {
 
 
 function saveSauna() {
-  const min = document.getElementById('saunaMin').value;
-  if(!min) { toast('Bitte Minuten eingeben!'); return; }
+  const per = parseFloat(document.getElementById('saunaMin').value), gaenge = Math.round(parseFloat(document.getElementById('saunaRounds').value)) || 1;
+  if(!(per > 0)) { toast('Bitte Minuten eingeben!'); return; }
+  if(gaenge < 1 || gaenge > 10) { toast('Bitte 1 bis 10 Gänge eingeben'); return; }
   const tempRaw = document.getElementById('saunaTemp').value, temp = Math.round(parseFloat(tempRaw));
   if(tempRaw && !(temp >= 30 && temp <= 130)) { toast('Bitte eine Temperatur von 30 bis 130 °C eingeben'); return; }
   const entry = {
     id: Date.now().toString(),
     date: document.getElementById('saunaDate').value || today(),
-    min,
+    min: String(per * gaenge), // Summe aller Gänge
+    gaenge,
     ...(tempRaw && { temp }), // freiwillig
   };
   const data = DB.get('sport_sauna', []);
@@ -6828,6 +6973,7 @@ function saveSauna() {
   data.sort((a,b) => a.date.localeCompare(b.date));
   DB.set('sport_sauna', data);
   document.getElementById('saunaMin').value = '';
+  document.getElementById('saunaRounds').value = '1';
   document.getElementById('saunaTemp').value = '';
   renderSport();
   closeModal('saunaModal');
@@ -7595,6 +7741,7 @@ function exportAll() {
     ern_log: DB.get('ern_log', {}),
     ern_weight: DB.get('ern_weight', {}),
     ern_waist: DB.get('ern_waist', {}),
+    ern_daily: DB.get('ern_daily', {}),
     ern_fasts: DB.get('ern_fasts', []),
     ern_goal: DB.get('ern_goal', null),
     ern_water: DB.get('ern_water', {}),
@@ -7626,7 +7773,7 @@ function handleImport(event) {
       if(data.journal) DB.set('journal', data.journal);
       if(data.rezepte) DB.set('rezepte', data.rezepte);
       if(data.dd_days) DB.set('dd_days', data.dd_days);
-      ['ern_log', 'ern_weight', 'ern_waist', 'ern_fasts', 'ern_goal', 'ern_water', 'ern_water_goal', 'ern_foods', 'ern_profile'].forEach(k => { if(data[k] != null) DB.set(k, data[k]); });
+      ['ern_log', 'ern_weight', 'ern_waist', 'ern_daily', 'ern_fasts', 'ern_goal', 'ern_water', 'ern_water_goal', 'ern_foods', 'ern_profile'].forEach(k => { if(data[k] != null) DB.set(k, data[k]); });
       clearTimeout(syncTimer);
       pushState().then(() => { toast('Import erfolgreich ✓'); setTimeout(() => location.reload(), 600); });
     } catch(err) { alert('Fehler beim Importieren: ' + err.message); }

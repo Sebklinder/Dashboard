@@ -17,3 +17,14 @@
 **Krafttraining (statt 120 min):** je Plan ein Drittel, anteilig nach gemachten Übungen. Überwiegend gesteigert +1, gesunken −1; 10 nur, wenn alles gemacht ist. Der Rückblick nennt fehlende Pläne, Übungen und Schlüsselübungen (`KEY_EXERCISES`).
 
 **Vitalwerte (zehnter Bereich):** Blutdruck, Ruhepuls und HRV je ein Drittel, auffällige Werte halb.
+
+## Nachtrag 2 (30.12.2026): Ziele je Bereich
+
+Ersetzt die Punkte oben für diese Bereiche; die Regeln stehen in `rules.js` (`sleepWeek`, `saunaWeek`, `sickStats`, `infectSigns`, `trendOf`) und `balanceWheel` in `index.html`.
+
+- **Schlaf:** 7:30–9 h je Nacht (Hälfte), Regelmäßigkeit bis 30 min Schwankung und Effizienz ab 85 % (je ein Viertel). Neue Felder `health.bedAt` / `upAt`, auch aus dem Zepp-Kurzbefehl.
+- **Sauna:** Menge vor Güte: 3 Tage = 7 Punkte, Gänge mit 20 min ab 80 °C bzw. 16 min ab 90 °C = 3 Punkte. Neues Feld `gaenge`, `min` bleibt die Summe.
+- **Cardio:** 120 min inkl. Schiri, `health.vo2` verschiebt um ±1.
+- **Vitalwerte:** Gewicht, Bauch, Blutdruck, Ruhepuls, HRV je ein Fünftel: im Ziel voll, sonst nach Trend. Bauchziel = halbe Körpergröße. Krankheit und Infektzeichen werden gezeigt, geben aber keine Punkte.
+- **Ernährung:** je Tag Kalorienziel, Protein, pflanzlich, Daily Dozen, Nahrungsergänzung, alkoholfrei. Neuer Speicher `ern_daily`.
+- **Mental Health:** Check-in, Mantra, Meditation, Me-Time an 7 Tagen. **Social:** 1× Freunde treffen, mit Namen (`journal.socialWho`).

@@ -44,7 +44,7 @@ const samples = [
 ].join('\n');
 assert.deepEqual(fromSamples(samples, new Date('2026-11-01T07:00:00+01:00')), [
   { date: '2026-10-31', steps: 1500 },
-  { date: '2026-11-01', sleepMin: 420, deepMin: 90, remMin: 90 },
+  { date: '2026-11-01', sleepMin: 420, deepMin: 90, remMin: 90, bedAt: '22:30', upAt: '05:30' },
 ]);
 // Ruhepuls = neuester Wert, HRV = Mittel der Messungen vom Tag der neuesten; Dezimalkomma erlaubt
 assert.deepEqual(fromSamples([
@@ -59,9 +59,13 @@ assert.deepEqual(fromSamples([
 ]);
 // Ohne Schlafphasen zählen die "Schlafend"-Abschnitte; Tief/REM bleiben leer statt 0
 assert.deepEqual(fromSamples('sleep;Schlafend;Zepp;2026-11-01T00:00:00+01:00;2026-11-01T07:00:00+01:00', new Date('2026-11-01T12:00:00+01:00')),
-  [{ date: '2026-11-01', sleepMin: 420, deepMin: 0, remMin: 0 }]);
+  [{ date: '2026-11-01', sleepMin: 420, deepMin: 0, remMin: 0, bedAt: '00:00', upAt: '07:00' }]);
 assert.equal((await post({ samples: 'sleep;Schlafend;Zepp;2026-11-01T00:00:00+01:00;2026-11-01T07:00:00+01:00' })).status, 200);
 assert.equal(JSON.parse(JSON.parse(stored).health).find(d => d.date === '2026-11-01').deepMin, undefined);
+assert.equal(JSON.parse(JSON.parse(stored).health).find(d => d.date === '2026-11-01').upAt, '07:00');
+// Mittagsschlaf am Vortag verschiebt die Einschlafzeit nicht; ungültige Zeiten werden verworfen
+assert.equal(fromSamples('sleep;Kern;Zepp;2026-10-31T15:00:00+01:00;2026-10-31T15:40:00+01:00\nsleep;Kern;Zepp;2026-10-31T23:00:00+01:00;2026-11-01T06:00:00+01:00', new Date('2026-11-01T12:00:00+01:00'))[0].bedAt, '23:00');
+assert.equal((await post({ date: '2026-11-02', bedAt: '25:00"><b>' })).status, 400);
 assert.deepEqual(fromSamples('steps;100;Zepp;2026-03-29T10:00:00+02:00;2026-03-29T11:00:00+02:00', new Date('2026-03-30T00:30:00+02:00')),
   [{ date: '2026-03-29', steps: 100 }]); // Zeitumstellung verschiebt "gestern" nicht
 const now = new Date('2026-10-28T20:00:00+01:00');

@@ -61,6 +61,53 @@ globalThis.RULES = {
     const pts = week.length ? Math.max(1, Math.min(share > 0.999 ? 10 : 9, R.points10(share, 1) + (trend || 0))) : 0;
     return { plans, lifts, up, down, same, trend, share, pts, keyMissing: R.KEY_EXERCISES.filter(x => !done.has(x)) };
   },
+  // Schlafwoche: Dauer 7:30–9 h (halbe Wertung bis 1 h daneben), Regelmäßigkeit der Zeiten, Effizienz. Anteile 0–1.
+  // Ohne Uhrzeiten zählt nur die Dauer; null = nicht messbar.
+  sleepWeek(nights) {
+    const R = globalThis.RULES, list = nights.filter(n => n.sleepMin > 0);
+    const part = m => m >= 450 && m <= 540 ? 1 : m >= 390 && m <= 600 ? 0.5 : 0;
+    const clock = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? (m[1] * 60 + +m[2] + 720) % 1440 : null; }; // ab 12 Uhr gezählt, damit Mitternacht nicht trennt
+    const avg = R.avg, timed = list.map(n => ({ m: +n.sleepMin, bed: clock(n.bedAt), up: clock(n.upAt) })).filter(n => n.bed != null && n.up != null && n.bed !== n.up);
+    const dev = k => { const v = timed.map(n => n[k]), m = avg(v); return avg(v.map(x => Math.abs(x - m))); };
+    const shift = timed.length >= 3 ? Math.max(dev('bed'), dev('up')) : null;
+    const eff = avg(timed.map(n => Math.min(1, n.m / ((n.up - n.bed + 1440) % 1440))));
+    const parts = [[0.5, list.reduce((s, n) => s + part(+n.sleepMin), 0) / 7], [0.25, shift == null ? null : shift <= 30 ? 1 : shift <= 60 ? 0.5 : 0], [0.25, eff == null ? null : eff >= 0.85 ? 1 : eff >= 0.75 ? 0.5 : 0]].filter(p => p[1] != null);
+    const share = list.length ? Math.max(0.01, parts.reduce((s, [w, v]) => s + w * v, 0) / parts.reduce((s, [w]) => s + w, 0)) : 0;
+    return { n: list.length, good: list.filter(n => part(+n.sleepMin) === 1).length, shift, eff, share };
+  },
+  // Saunawoche: erst die Menge (3 Tage = 7 Punkte), dann die Güte der Gänge (3 Punkte): 80–89 °C 20 min, ab 90 °C 16 min je Gang
+  saunaWeek(entries) {
+    const rounds = entries.map(e => { const n = Math.max(1, parseInt(e.gaenge) || 1), min = parseFloat(e.min) / n, t = parseFloat(e.temp); return { n, ok: min >= (t >= 90 ? 16 : t >= 80 ? 20 : Infinity) }; });
+    const total = rounds.reduce((s, r) => s + r.n, 0), ok = rounds.reduce((s, r) => s + (r.ok ? r.n : 0), 0), visits = new Set(entries.map(e => e.date)).size;
+    return { visits, total, ok, noTemp: entries.filter(e => !(parseFloat(e.temp) > 0)).length, share: total ? Math.min(visits, 3) / 3 * 0.7 + ok / total * 0.3 : 0 };
+  },
+  avg: v => v.length ? v.reduce((a, b) => a + b, 0) / v.length : null,
+  // Entwicklung gegen früher; dir +1 = mehr ist besser, -1 = weniger ist besser; 1 besser, 0 stabil, -1 schlechter, null = kein Vergleich
+  trendOf: (now, base, dir, thr) => now == null || base == null ? null : Math.abs(now - base) < thr ? 0 : Math.sign((now - base) * dir),
+  // Krankheitsphasen der 365 Tage bis `to`: Tage mit Krankheit oder Fieber, höchstens 3 Tage auseinander = eine Phase
+  sickStats(days, to) {
+    const num = d => Date.parse(d + 'T12:00:00Z') / 864e5, year = days.filter(d => d.date <= to && num(to) - num(d.date) < 365).sort((a, b) => a.date.localeCompare(b.date));
+    const sick = year.filter(d => d.sick || parseFloat(d.temp) >= 38), phases = [];
+    sick.forEach(d => {
+      const p = phases[phases.length - 1];
+      if (p && num(d.date) - num(p.to) <= 3) { p.to = d.date; p.days++; } else phases.push({ from: d.date, to: d.date, days: 1 });
+    });
+    const meds = year.filter(d => d.meds);
+    return { phases, days: sick.length, medDays: meds.length, medSick: meds.filter(d => phases.some(p => d.date >= p.from && d.date <= p.to)).length,
+      every: phases.length > 1 ? (num(phases[phases.length - 1].from) - num(phases[0].from)) / (phases.length - 1) : null };
+  },
+  // Tage mit mindestens zwei Infektzeichen (Ruhepuls +5, HRV −15 % gegen die 28 Tage davor, Temperatur ab 37,5) oder Fieber
+  infectSigns(days, from, to) {
+    const num = d => Date.parse(d + 'T12:00:00Z') / 864e5;
+    return days.filter(d => d.date >= from && d.date <= to).map(d => {
+      const base = k => { const v = days.filter(x => x.date < d.date && num(d.date) - num(x.date) <= 28 && !x.sick).map(x => parseFloat(x[k])).filter(x => x > 0); return v.length >= 7 ? globalThis.RULES.avg(v) : null; };
+      const rhr = parseFloat(d.rhr), hrv = parseFloat(d.hrv), temp = parseFloat(d.temp), br = base('rhr'), bh = base('hrv'), signs = [];
+      if (br && rhr >= br + 5) signs.push(`Ruhepuls ${Math.round(rhr)} (+${Math.round(rhr - br)})`);
+      if (bh && hrv > 0 && hrv <= bh * 0.85) signs.push(`HRV ${Math.round(hrv)} (−${Math.round((1 - hrv / bh) * 100)} %)`);
+      if (temp >= 37.5) signs.push(`Temperatur ${String(temp).replace('.', ',')} °C`);
+      return { date: d.date, signs, sick: !!d.sick, hit: signs.length >= 2 || temp >= 38 };
+    }).filter(x => x.hit);
+  },
   // Punkte 0–10 für die Spinnenmatrix: 10 erst bei erreichtem Ziel, 0 nur bei „gar nicht“ (1e-9 gegen Rundungsfehler)
   points10: (v, goal) => v > 0 ? Math.min(10, Math.max(1, Math.floor(v * 10 / goal + 1e-9))) : 0,
   // Dauer-Eingaben in Dezimalminuten – "mm:ss" oder reine Minutenzahl (Alt-Einträge); leer/ungültig = null
