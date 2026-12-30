@@ -29,3 +29,4 @@ Ersetzt die Punkte oben für diese Bereiche; die Regeln stehen in `rules.js` (`s
 - **Ernährung:** je Tag Kalorienziel, Protein, pflanzlich, Daily Dozen, Supplemente (Kreatin, D3 + K2, Omega 3, Magnesium), alkoholfrei. Neuer Speicher `ern_daily`.
 - **Mental Health:** Check-in, Mantra, Meditation, Me-Time an 7 Tagen. **Social:** 1× Freunde treffen, mit Namen (`journal.socialWho`).
 - **Bewegung draußen** (vorher „Draußen“): Schrittziel 8.000 pro Tag (`RULES.STEPS_GOAL`, vorher 12.000) an 7 Tagen = Hälfte, 3 Tage draußen = Hälfte. Die Daily-Dozen-Bewegung bleibt bei 12.000 Schritten, weil sie für 90 min moderate Bewegung steht.
+- **Ort:** Die Matrix steht als eigene Karte ganz oben auf der Übersicht (`renderMatrix`), zeigt die laufende Woche und lässt sich zurückblättern. Der Wochenrückblick darunter enthält sie nicht mehr.

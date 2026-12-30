@@ -324,7 +324,7 @@ if(QUICK) {
   .wr-wheel li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 0; }
   .wr-wheel li + li { border-top: 1px solid color-mix(in srgb, var(--border) 50%, transparent); }
   .wr-wheel li b { font-variant-numeric: tabular-nums; }
-  @media (max-width: 600px) { .wr-wheel { grid-template-columns: minmax(0, 1fr); } .wr-wheel-chart { height: 290px; } }
+  @media (max-width: 600px) { .wr-wheel { grid-template-columns: minmax(0, 1fr); } .wr-wheel-chart { height: 240px; } }
   .wr-tiles-head { margin: 4px 0 8px; }
   .wr-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
   .wr-tile { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px; border-radius: var(--radius-sm); background: var(--surface2); border: 1px solid var(--border); border-top: 3px solid var(--border-strong); }
@@ -1437,6 +1437,22 @@ if(QUICK) {
   <div class="page-title" id="overviewGreeting">Guten Morgen</div>
   <div class="page-sub" id="overviewDate"></div>
   <div class="gap-hint" id="overviewGaps" hidden></div>
+
+  <div class="card week-review" id="matrixCard">
+    <div class="section-header">
+      <span class="card-title"><svg class="i"><use href="#i-chart"/></svg><span id="matrixTitle">Diese Woche</span> <span class="card-sub" id="matrixRange" style="white-space:nowrap;font-variant-numeric:tabular-nums"></span></span>
+      <div class="week-review-nav">
+        <button type="button" class="icon-btn" aria-label="Matrix: vorherige Woche" onclick="shiftMatrix(1)"><svg class="i"><use href="#i-chevron-left"/></svg></button>
+        <button type="button" class="icon-btn" id="matrixNext" aria-label="Matrix: nächste Woche" onclick="shiftMatrix(-1)"><svg class="i"><use href="#i-chevron"/></svg></button>
+      </div>
+    </div>
+    <div class="wr-wheel">
+      <div class="wr-wheel-chart"><canvas id="chartWheel" role="img" aria-label="Bewertungsmatrix, Werte in der Liste daneben"></canvas></div>
+      <ul id="matrixList"></ul>
+    </div>
+    <details class="card-foot" id="matrixDetails"><summary><svg class="i"><use href="#i-list"/></svg>Bereiche im Detail</summary><div class="wr-summary" id="matrixLines" style="margin-bottom:0"></div></details>
+    <details class="card-foot"><summary><svg class="i"><use href="#i-info"/></svg>So wird bewertet</summary>10 Punkte gibt es für: <b>Sauna</b> an 3 Tagen (7 Punkte) mit Gängen von 20 min ab 80 °C oder 16 min ab 90 °C (3 Punkte). <b>Ernährung</b>: an 7 Tagen Kalorienziel, Protein (1,6 g je kg oder dein Ziel im Profil), pflanzlich, Daily Dozen, Supplemente und alkoholfrei. <b>Cardio</b> 120 min inkl. Schiri, VO₂max besser +1, schlechter −1. <b>Mobility</b> 60 min. <b>Bewegung draußen</b>: 8.000 Schritte an 7 Tagen (Hälfte, darunter anteilig) und an 3 Tagen draußen (Hälfte). <b>Vitalwerte</b>: Gewicht, Bauch, Blutdruck, Ruhepuls und HRV je ein Fünftel; im Ziel voll, sonst nach Trend. <b>Schlaf</b>: 7:30–9 h an 7 Nächten (Hälfte), dazu Regelmäßigkeit und Effizienz (je ein Viertel, nur mit Uhrzeiten). <b>Mental Health</b>: Check-in, Mantra, Meditation und Me-Time an 7 Tagen. <b>Social</b>: 1× Freunde treffen. Einmal gemacht zählt mindestens 1 Punkt. Krafttraining: Push-, Pull- und Leg-Day zählen je ein Drittel, anteilig nach gemachten Übungen; ein Plan zählt ab gut einem Drittel seiner Übungen. Leistung überwiegend gesteigert +1, gesunken −1 Punkt. Verglichen wird mit dem letzten Eintrag vor der Woche über das geschätzte Maximalgewicht aus Gewicht und Wiederholungen, bei Farmers Walk Gewicht × Strecke, beim Einbeinstand die Sekunden.</details>
+  </div>
   <button type="button" class="review-link" id="weekReviewLink" onclick="toggleWeekReview(true)" hidden><svg class="i"><use href="#i-chart"/></svg><span id="weekReviewLinkLabel">Wochenrückblick ansehen</span><svg class="i"><use href="#i-chevron"/></svg></button>
 
   <div class="card week-review" id="weekReview" hidden>
@@ -1449,7 +1465,7 @@ if(QUICK) {
       </div>
     </div>
     <div id="weekReviewBody"></div>
-    <details class="card-foot"><summary><svg class="i"><use href="#i-info"/></svg>So wird gerechnet</summary>Spinnenmatrix, 10 Punkte gibt es für: <b>Sauna</b> an 3 Tagen (7 Punkte) mit Gängen von 20 min ab 80 °C oder 16 min ab 90 °C (3 Punkte). <b>Ernährung</b>: an 7 Tagen Kalorienziel, Protein (1,6 g je kg oder dein Ziel im Profil), pflanzlich, Daily Dozen, Supplemente und alkoholfrei. <b>Cardio</b> 120 min inkl. Schiri, VO₂max besser +1, schlechter −1. <b>Mobility</b> 60 min. <b>Bewegung draußen</b>: 8.000 Schritte an 7 Tagen (Hälfte, darunter anteilig) und an 3 Tagen draußen (Hälfte). <b>Vitalwerte</b>: Gewicht, Bauch, Blutdruck, Ruhepuls und HRV je ein Fünftel; im Ziel voll, sonst nach Trend. <b>Schlaf</b>: 7:30–9 h an 7 Nächten (Hälfte), dazu Regelmäßigkeit und Effizienz (je ein Viertel, nur mit Uhrzeiten). <b>Mental Health</b>: Check-in, Mantra, Meditation und Me-Time an 7 Tagen. <b>Social</b>: 1× Freunde treffen. Einmal gemacht zählt mindestens 1 Punkt. Krafttraining: Push-, Pull- und Leg-Day zählen je ein Drittel, anteilig nach gemachten Übungen; ein Plan zählt ab gut einem Drittel seiner Übungen. Leistung überwiegend gesteigert +1, gesunken −1 Punkt. Verglichen wird mit dem letzten Eintrag vor der Woche über das geschätzte Maximalgewicht aus Gewicht und Wiederholungen, bei Farmers Walk Gewicht × Strecke, beim Einbeinstand die Sekunden. ★ = Schlüsselübung für Longevity und Alltag. Kennzahlen: Mittelwerte der Woche (Mo–So) im Vergleich zur Woche davor. Training: Kraft, Ausdauer und Schiedsrichter-Einsätze. Sprachtrainer: Wochenziel = an 5 Tagen je 20 Antworten. Alkohol: 1 Glas ≈ 10 g. Linie neben dem Namen = Verlauf der letzten 8 Wochen. Medizinischer Check: Blutdruck-Grenzwert für Heimmessung 135/85, Ruhepuls und HRV gegen deinen eigenen Normalwert der 4 Wochen davor.</details>
+    <details class="card-foot"><summary><svg class="i"><use href="#i-info"/></svg>So wird gerechnet</summary>Krafttraining: Push-, Pull- und Leg-Day zählen je ein Drittel, anteilig nach gemachten Übungen; ein Plan zählt ab gut einem Drittel seiner Übungen. Leistung überwiegend gesteigert +1, gesunken −1 Punkt. Verglichen wird mit dem letzten Eintrag vor der Woche über das geschätzte Maximalgewicht aus Gewicht und Wiederholungen, bei Farmers Walk Gewicht × Strecke, beim Einbeinstand die Sekunden. ★ = Schlüsselübung für Longevity und Alltag. Kennzahlen: Mittelwerte der Woche (Mo–So) im Vergleich zur Woche davor. Training: Kraft, Ausdauer und Schiedsrichter-Einsätze. Sprachtrainer: Wochenziel = an 5 Tagen je 20 Antworten. Alkohol: 1 Glas ≈ 10 g. Linie neben dem Namen = Verlauf der letzten 8 Wochen. Medizinischer Check: Blutdruck-Grenzwert für Heimmessung 135/85, Ruhepuls und HRV gegen deinen eigenen Normalwert der 4 Wochen davor.</details>
   </div>
 
   <div class="overview-groups" style="margin-bottom:16px">
@@ -3103,6 +3119,7 @@ function renderOverview() {
   renderSpark('sparkWeight', getLast(weights, 14).map(d=>({ date: d.date, v: d.weight })), { color: 'var(--accent2)', fmt: fmtDec });
 
   renderWeeklyTraining();
+  renderMatrix();
   renderWeekReview();
 
   // Today habits preview
@@ -3523,6 +3540,23 @@ function openWrUnits(key) {
   document.getElementById('wrUnitsList').innerHTML = u.map(x => x.html).join('');
   openModal('wrUnitsModal');
 }
+// Bewertungsmatrix oben auf der Übersicht: 0 = laufende Woche, 1 = Vorwoche …
+let matrixOffset = 0;
+function shiftMatrix(step) {
+  matrixOffset = Math.max(0, matrixOffset + step);
+  renderMatrix();
+}
+function renderMatrix() {
+  const from = addDays(weekStart(today()), -7 * matrixOffset), dm = d => new Date(d + 'T12:00:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+  const wheel = balanceWheel(Array.from({ length: 8 }, (_, i) => weekStats(addDays(from, -7 * (7 - i)))));
+  document.getElementById('matrixTitle').textContent = matrixOffset === 0 ? 'Diese Woche' : matrixOffset === 1 ? 'Letzte Woche' : `Vor ${matrixOffset} Wochen`;
+  document.getElementById('matrixRange').innerHTML = `KW ${isoWeek(from)}<span class="wk-range"> · ${dm(from)}–${dm(addDays(from, 6))}</span>`;
+  document.getElementById('matrixNext').disabled = matrixOffset === 0;
+  document.getElementById('matrixList').innerHTML = wheel.map(a => `<li><span>${a.label}<span class="wr-sub">${a.txt}</span></span><b>${a.pts}</b></li>`).join('');
+  document.getElementById('matrixLines').innerHTML = wheel.flatMap(a => a.lines).map(wrLine).join('');
+  if(charts.wheel) charts.wheel.destroy();
+  drawBalanceWheel(wheel);
+}
 function toggleWeekReview(open) {
   weekReviewOpen = open;
   if(open) weekReviewOffset = 0;
@@ -3769,9 +3803,8 @@ function renderWeekReview() {
     ].filter(r => r.rating || r.cur !== muted || r.prev !== muted);
   };
 
-  const rows = weekRows(cur, prev), wheel = balanceWheel(weeks);
-  if(charts.wheel) { charts.wheel.destroy(); charts.wheel = null; }
-  if(!rows.some(r => r.cur !== muted) && !wheel.some(a => a.pts)) {
+  const rows = weekRows(cur, prev);
+  if(!rows.some(r => r.cur !== muted)) {
     document.getElementById('weekReviewBody').innerHTML = emptyState('Keine Daten in dieser Woche', 'Für diese Woche sind weder Training noch Vitalwerte erfasst.');
     return;
   }
@@ -3812,12 +3845,7 @@ function renderWeekReview() {
   const unitsOf = r => (UNITS[r.key] || []).sort((a, b) => a.date.localeCompare(b.date));
   wrUnits = { range: `KW ${isoWeek(from)} · ${dm(from)}–${dm(cur.to)}`, ...UNITS };
 
-  document.getElementById('weekReviewBody').innerHTML = `<div class="wr-summary"><div class="wr-head">Spinnenmatrix KW ${isoWeek(from)} · 0 bis 10 Punkte</div><div class="wr-wheel">
-      <div class="wr-wheel-chart"><canvas id="chartWheel" role="img" aria-label="Spinnenmatrix, Werte in der Liste daneben"></canvas></div>
-      <ul>${wheel.map(a => `<li><span>${a.label}<span class="wr-sub">${a.txt}</span></span><b>${a.pts}</b></li>`).join('')}</ul>
-    </div></div>`
-    + `<div class="wr-summary"><div class="wr-head">Deine Bereiche im Detail</div>${wheel.flatMap(a => a.lines).map(wrLine).join('')}</div>`
-    + liftReview(cur.lift)
+  document.getElementById('weekReviewBody').innerHTML = liftReview(cur.lift)
     + lifestyleHtml(weeks, from, cur.to, { ...sc, diff: sp.of ? sc.good - sp.good : null })
     + (summary ? `<div class="wr-summary">${summary}</div>` : '')
     + `<div class="wr-head wr-tiles-head">Kennzahlen KW ${isoWeek(from)} · gegen Vorwoche</div>
@@ -3828,7 +3856,6 @@ function renderWeekReview() {
       <div class="wr-tile-foot"><span class="wr-tile-delta">${r.delta}</span><span>Vorwoche ${r.prev}</span></div>
     </div>`; }).join('')}</div>`
     + (insights.length ? `<div class="wr-summary wr-insights"><div class="wr-head">Zusammenhänge · letzte 8 Wochen</div>${insights.map(([k, v]) => `<div class="wr-line"><b>${k}</b><span>${v}</span></div>`).join('')}</div>` : '');
-  drawBalanceWheel(wheel);
 }
 
 // Wochenziele in Minuten (Ausdauer inkl. Schiedsrichter-Einsätze)
