@@ -37,6 +37,8 @@ globalThis.RULES = {
     if (!ra || !rb) return dir(ka, kb);
     return unit === 'm' ? dir(ka * ra, kb * rb) : dir(ka * (1 + ra / 30), kb * (1 + rb / 30)); // geschätztes 1RM (Epley)
   },
+  // Einbeinstand: Sekunden der schwächeren Seite; fehlt eine Seite, zählt die andere
+  weakerLeg: (re, li) => { const v = [re, li].map(parseFloat).filter(x => x > 0); return v.length ? String(Math.min(...v)) : ''; },
   // Kraftwoche: welche Pläne liefen, was fehlt, Leistung gegen den jeweils letzten Eintrag vor der Woche
   kraftWeek(entries, from, to, unitOf = () => 'Wdh.') {
     const R = globalThis.RULES, sid = e => e.trainingId || e.date, has = e => !!(e.gewicht || e.saetze || e.wdh);

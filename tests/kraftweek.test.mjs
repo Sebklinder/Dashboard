@@ -18,6 +18,9 @@ assert.equal(cmp({ gewicht: '5', wdh: '8' }, { gewicht: '', wdh: '8' }, 'je Bein
 assert.equal(cmp({ wdh: '25' }, { wdh: '30' }, 'Sek. je Bein'), -1);
 assert.equal(cmp({ gewicht: '24', wdh: '40' }, { gewicht: '24', wdh: '30' }, 'm'), 1);
 
+// Einbeinstand rechts/links: die schwächere Seite zählt
+assert.deepEqual([['30', '25'], ['30', ''], [undefined, '9'], ['', '']].map(p => RULES.weakerLeg(...p)), ['25', '30', '9', '']);
+
 // Wochenanteil und Trend
 assert.equal(week([]).share, 0);
 assert.equal(week(full()).share, 1);
