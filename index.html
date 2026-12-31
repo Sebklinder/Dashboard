@@ -1556,7 +1556,7 @@ if(QUICK) {
         </div>
         <div class="stat mini">
           <div class="stat-value" id="statWaist">—</div>
-          <div class="stat-label">Bauch (cm) <span class="as-of" id="statWaistAsOf"></span></div>
+          <div class="stat-label">Bauch (cm) · Ziel <span id="statWaistGoal"></span> <span class="as-of" id="statWaistAsOf"></span></div>
           <div class="stat-delta" id="statWaistDelta"></div>
         </div>
         <div class="stat mini">
@@ -2168,7 +2168,7 @@ if(QUICK) {
         <output class="prof-out" id="profHeightOut" for="profHeight"></output>
       </div>
       <input type="range" class="prof-range" id="profHeight" min="140" max="210" step="1" oninput="profInput()" style="--c:var(--accent2)">
-      <div class="form-hint">Für den BMI auf der Übersicht und im Wochenrückblick.</div>
+      <div class="form-hint">Für den BMI und dein Bauchziel: höchstens die halbe Körpergröße.</div>
     </section>
     <section class="prof-sec">
       <div class="prof-row">
@@ -3130,6 +3130,7 @@ function renderOverview() {
   showDelta('statWeightDelta', lastWeight?.weight, prevWeight?.weight, 'kg');
   const [prevWaist, lastWaist] = [undefined, undefined, ...nutritionDays().filter(d => d.waist)].slice(-2);
   document.getElementById('statWaist').textContent = lastWaist ? fmtDec(lastWaist.waist) : '—';
+  document.getElementById('statWaistGoal').textContent = fmtDec(waistGoal());
   document.getElementById('statWaistAsOf').textContent = lastWaist ? asOf(lastWaist.date) : '';
   showDelta('statWaistDelta', lastWaist?.waist, prevWaist?.waist, 'cm');
 
@@ -3322,9 +3323,9 @@ function balanceWheel(weeks, v) {
 
   // Vitalwerte: Lage zum Zielbereich und Entwicklung
   const p = ernProfile(), kg = series('weight'), cm = series('waist'), sys = series('bpSys'), dia = series('bpDia'), rhr = series('rhr'), hrv = series('hrv');
-  const waistGoal = heightM() * 50, offKg = v => v == null ? null : Math.abs(v - p.weightGoal), offCm = v => v == null ? null : Math.max(0, v - waistGoal);
+  const offKg = v => v == null ? null : Math.abs(v - p.weightGoal), offCm = v => v == null ? null : Math.max(0, v - waistGoal());
   const kgIn = kg.now != null && offKg(kg.now) <= 1, kgT = RULES.trendOf(offKg(kg.now), offKg(kg.base), -1, 0.3);
-  const cmIn = cm.now != null && cm.now < waistGoal, cmT = RULES.trendOf(cm.now, cm.base, -1, 1);
+  const cmIn = cm.now != null && cm.now <= waistGoal(), cmT = RULES.trendOf(cm.now, cm.base, -1, 1);
   const bpIn = sys.now != null && Math.round(sys.now) < SCORE.BP[0] && Math.round(dia.now) < SCORE.BP[1], bpT = RULES.trendOf(sys.now, sys.base, -1, 3);
   const rhrT = RULES.trendOf(rhr.now, rhr.base, -1, 2), hrvT = RULES.trendOf(hrv.now, hrv.base, 1, (hrv.base || 0) * 0.05);
   const infect = RULES.infectSigns(health, w.from, w.to);
@@ -3335,7 +3336,7 @@ function balanceWheel(weeks, v) {
     const both = cmT == null || kgD == null ? '' : kgIn && cmIn ? 'Beides im Zielbereich.' : cmT < 0 && kgD <= 0 ? 'Der Bauch nimmt zu, obwohl das Gewicht nicht steigt: im Blick behalten.' : cmT < 0 ? 'Gewicht und Bauch nehmen beide zu.' : kgD > 0 && cmT >= 0 ? 'Das Gewicht steigt, der Bauch nicht: das kann Muskelaufbau sein.' : cmT > 0 ? 'Der Bauch wird schmaler, das ist die richtige Richtung.' : '';
     vitalLines.push([kgIn && cmIn ? 'good' : kgT < 0 || cmT < 0 ? 'watch' : kgT > 0 || cmT > 0 ? 'good' : '', 'Gewicht & Bauch', [
       kg.now != null && `${fmtDec(kg.now)} kg, BMI ${fmtDec(kg.now / heightM() ** 2)} (${bmiRating(kg.now / heightM() ** 2).label}), Ziel ${fmtDec(p.weightGoal)} kg: ${join(kgIn ? 'im Zielbereich' : `${fmtDec(offKg(kg.now))} kg entfernt`, TREND[kgT])}`,
-      cm.now != null ? `Bauch ${fmtDec(cm.now)} cm, Ziel unter ${fmtDec(waistGoal)} cm (halbe Körpergröße): ${join(cmIn ? 'im Zielbereich' : `${fmtDec(offCm(cm.now))} cm darüber`, TREND[cmT])}` : 'Bauchumfang nicht gemessen', both].filter(Boolean).join('<br>')]);
+      cm.now != null ? `Bauch ${fmtDec(cm.now)} cm, Ziel höchstens ${fmtDec(waistGoal())} cm (halbe Körpergröße): ${join(cmIn ? 'im Zielbereich' : `${fmtDec(offCm(cm.now))} cm darüber`, TREND[cmT])}` : 'Bauchumfang nicht gemessen', both].filter(Boolean).join('<br>')]);
   }
   if(sys.now != null) vitalLines.push([bpIn && bpT !== -1 ? 'good' : bpT > 0 ? 'good' : 'watch', 'Blutdruck', `Ø ${Math.round(sys.now)}/${Math.round(dia.now)}, Ziel unter ${SCORE.BP.join('/')} (zu Hause gemessen): ${join(bpIn ? 'im Zielbereich' : 'über dem Ziel', TREND[bpT])}`]);
   if(rhr.now != null || hrv.now != null) vitalLines.push([tone((rhrT || 0) + (hrvT || 0)), 'Ruhepuls & HRV', join(rhr.now != null && `Ruhepuls ${Math.round(rhr.now)}${rhrT == null ? '' : `, ${TREND[rhrT]}`}`, hrv.now != null && `HRV ${Math.round(hrv.now)} ms${hrvT == null ? '' : `, ${TREND[hrvT]}`}`)]);
@@ -5428,7 +5429,7 @@ function renderWeightCard() {
   const dayLabel = ernView === ddToday() ? 'heute' : new Date(ernView + 'T12:00:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
   document.getElementById('trackerWeightCard').innerHTML = `<div class="card-title"><svg class="i"><use href="#i-scale"/></svg>Gewicht &amp; Bauchumfang</div>
     ${lastW ? `<div class="ern-weight-now"><span class="dd-num">${fmtDec(lastW.weight)}</span><span class="dd-of">kg · ${asOf(lastW.date)}</span>${wd == null ? '' : `<span class="dd-of">${wd > 0 ? '↑ +' : wd < 0 ? '↓ −' : '± '}${fmtDec(Math.abs(wd))} kg</span>`}</div>` : ''}
-    ${lastC ? `<div class="ern-weight-now"><span class="dd-num">${fmtDec(lastC.waist)}</span><span class="dd-of">cm Bauchumfang · ${asOf(lastC.date)}</span>${cd == null ? '' : `<span class="dd-of">${cd > 0 ? '↑ +' : cd < 0 ? '↓ −' : '± '}${fmtDec(Math.abs(cd))} cm</span>`}</div>` : ''}
+    ${lastC ? `<div class="ern-weight-now"><span class="dd-num">${fmtDec(lastC.waist)}</span><span class="dd-of">cm Bauchumfang · Ziel ${fmtDec(waistGoal())} · ${asOf(lastC.date)}</span>${cd == null ? '' : `<span class="dd-of">${cd > 0 ? '↑ +' : cd < 0 ? '↓ −' : '± '}${fmtDec(Math.abs(cd))} cm</span>`}</div>` : ''}
     <div class="ern-row">
       <div class="form-group"><label class="form-label" for="ernWeightInput">Gewicht ${dayLabel} (kg)</label><input type="number" step="0.1" min="20" class="form-input" id="ernWeightInput" value="${escAttr(dayW ?? '')}" placeholder="${lastW ? fmtDec(lastW.weight).replace(',', '.') : '75.5'}" onkeydown="if(event.key==='Enter')saveErnWeight()"></div>
       <div class="form-group"><label class="form-label" for="ernWaistInput">Bauchumfang ${dayLabel} (cm)</label><input type="number" step="0.1" min="40" max="250" inputmode="decimal" class="form-input" id="ernWaistInput" value="${escAttr(dayWaist ?? '')}" placeholder="${lastC ? escAttr(lastC.waist) : '90'}" onkeydown="if(event.key==='Enter')saveErnWeight()"></div>
@@ -5489,6 +5490,7 @@ function bpCategory(sys, dia) {
 
 // Körpergröße für den BMI, im Ernährungsprofil einstellbar
 const heightM = () => (ernProfile().height || 176) / 100;
+const waistGoal = () => (ernProfile().height || 176) / 2; // Bauchziel: höchstens die halbe Körpergröße
 function bmiRating(bmi) {
   if(bmi<18.5) return {emoji:'🟡', label:'Untergewicht', cls:'rating-warn'};
   if(bmi<25) return {emoji:'🟢', label:'Normalgewicht', cls:'rating-good'};
@@ -6320,6 +6322,7 @@ function renderTrackerCharts() {
     type:'line',
     data:{ labels:waists.map(d=>fmtDate(d.date)), datasets:[
       { label:'Bauchumfang (cm)', data:waists.map(d=>d.waist), ...lineDs('accent'), fill:true },
+      refDs(`Ziel ${fmtDec(waistGoal())} cm`, waists.map(() => waistGoal()), 'green'),
       trendDs(waists.map(d=>d.waist)),
     ]},
     options:{ responsive:true, maintainAspectRatio:false, scales:{ y:{grid:{color:cGrid()},ticks:{color:cTick()}}, x:{grid:{display:false},ticks:{color:cTick(),maxRotation:0,autoSkip:true,maxTicksLimit:8}} } }

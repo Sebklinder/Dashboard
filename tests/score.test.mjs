@@ -30,6 +30,8 @@ assert.deepEqual([st('h3', [{ h3: [1] }]), st('h3', [{ h3: [1, 2] }]), st('mh', 
 // Vitalwerte: BMI nie allein, Zielbereich halten genügt, HRV gegen den eigenen Schnitt, vier Wochen gültig
 assert.equal(st('bmi', [{ kg: 110 }]), 'done');
 assert.equal(st('bmi', [{ kg: 110, waist: 88 }]), 'goal');
+// Bauchziel: genau die halbe Körpergröße ist erreicht (176 cm → 88 cm)
+assert.deepEqual([88, 88.5].map(waist => calc(W, { get: i => i ? undefined : { waist }, z: { height: 176 } }).cs.find(c => c.id === 'waist').res.st), ['goal', 'done']);
 assert.equal(st('bp', [{ sys: 129, dia: 79 }, { sys: 120, dia: 75 }]), 'goal');
 assert.notEqual(st('bp', [{ sys: 130, dia: 79 }]), 'goal');
 assert.equal(st('rhr', [{ rhr: 60 }, { rhr: 55 }]), 'goal');
