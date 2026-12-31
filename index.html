@@ -5484,7 +5484,7 @@ function bpCategory(sys, dia) {
   if(!sys||!dia) return null;
   if(sys<120&&dia<80) return {label:'Optimal', cls:'rating-good'};
   if(sys<130&&dia<80) return {label:'Normal', cls:'rating-good'};
-  if(sys<140||dia<90) return {label:'Erhöht', cls:'rating-warn'};
+  if(sys<140&&dia<90) return {label:'Erhöht', cls:'rating-warn'};
   return {label:'Hoch', cls:'rating-bad'};
 }
 
