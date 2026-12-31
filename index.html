@@ -1467,7 +1467,7 @@ if(QUICK) {
       <div class="score-weights" id="scoreWeights"></div>
     </details>
     <details class="card-foot"><summary><svg class="i"><use href="#i-info"/></svg>So wird bewertet</summary>
-      <p>Die Punkte zeigen allein, wie weit du am Ziel bist: 70 % des Ziels geben 70 Punkte, im Zielbereich sind es 100, ohne Eintrag 0. Ob du dich verbessert hast, steht als Stufe daneben und im Trend, bringt aber keine Punkte. Verglichen wird mit dem Schnitt der letzten vier Wochen, bei Kraft und VO₂max beim ersten Mal mit dem Startwert. Es gibt zwei Werte: <b>Verhalten</b> steuerst du jede Woche selbst. <b>Ergebnis</b> verändert sich über Wochen bis Monate und zeigt, ob es wirkt. Beide sind der nach Gewicht gemittelte Schnitt ihrer Bereiche.</p>
+      <p>Die Punkte zeigen allein, wie weit du am Ziel bist: 70 % des Ziels geben 70 Punkte, im Zielbereich sind es 100, ohne Eintrag 0. Ob du dich verbessert hast, steht als Stufe daneben und im Trend, bringt aber keine Punkte. Verglichen wird mit dem Schnitt der letzten vier Wochen, bei Kraft und VO₂max beim ersten Mal mit dem Startwert. Es gibt zwei Werte: <b>Verhalten</b> steuerst du jede Woche selbst. <b>Ergebnis</b> verändert sich über Wochen bis Monate und zeigt, ob es wirkt. Beide sind der nach Gewicht gemittelte Schnitt ihrer Bereiche. <b>Größte Hebel</b> sind die ein oder zwei Dinge, die dem Verhalten die meisten Punkte bringen (Gewicht mal Abstand zum Ziel). In der laufenden Woche zählt nur, was in den übrigen Tagen noch geht.</p>
       <p><b>Ziele beim Verhalten:</b> <b>Schlaf</b> 7:30–9 h je Nacht (bis 1 h daneben halb), Zielbereich ab 85 % aller 7 Nächte; Schlafzeiten schwanken höchstens 30 min, ab 90 min gibt es 0 Punkte, ohne Uhrzeiten zählt nur die Dauer. <b>Krafttraining</b> Push-, Pull- und Leg-Day (ein Plan zählt ab gut einem Drittel seiner Übungen). <b>Cardio</b> 150 min inkl. Schiri, intensive Minuten zählen doppelt. Ohne eigene Angabe gelten zum Beispiel Joggen, SkiErg, RuderErg und AirBike als intensiv, Wandern, Radfahren und Schiri als moderat. Bei Basketball wählst du selbst: lockeres Werfen ist moderat, ein Spiel intensiv, ohne Angabe zählt es moderat. <b>Ernährung</b> Tage mit mindestens 80 % Daily Dozen, mit erreichtem Proteinziel und mit allen vier Supplementen, Zielbereich ab 80 % der Woche; dazu 7 alkoholfreie Tage. Protein und Alkohol zählen nur an Tagen mit eingetragenem Essen. <b>Bewegung draußen</b> 8.000 Schritte und draußen an je 7 Tagen. <b>Social</b> 1× Freunde treffen. <b>Mobility</b> an 5 Tagen mindestens 10 min. <b>Sauna</b> an 3 Tagen. <b>Mental Health</b> mindestens ein Eintrag.</p>
       <p><b>Ziele beim Ergebnis</b> (0 Punkte in Klammern): <b>Vitalwerte</b> Bauch bis zur halben Körpergröße (0,65-Fache), BMI bis 25 (35), nie schlechter als der Bauch gewertet, Blutdruck unter 130/80 (150/95), Ruhepuls bis 60 (80), HRV höchstens 10 % unter deinem Schnitt (40 %). <b>Ausdauerfitness</b> VO₂max nach deinen Zielen mit 85, als Schnitt der letzten vier Wochen und verglichen mit den acht Wochen davor. <b>Kraftwerte</b> bestes Gewicht der Woche je Übung, umgerechnet auf die Ziel-Wiederholungen (höchstens 12 zählen). Eine Messung gilt vier Wochen.</p>
       <p><b>Art der Woche:</b> Bei Krankheit und Urlaub bleibt Fehlendes und Schwächeres außen vor, bei der leichten Woche nur bei Krafttraining, Kraftwerten und Cardio.</p>
@@ -3634,6 +3634,8 @@ function scoreHero(key, title, g, trend, open, typ, pills = '') {
       </div>
     </div>`;
 }
+// Was dem Verhaltens-Score am meisten bringt, siehe SCORE.levers
+const leverBox = (list, run) => list.length ? `<div class="wr-summary">${wrLine(['focus', list.length > 1 ? 'Größte Hebel' : 'Größter Hebel', (run ? '' : 'Das hätte am meisten gebracht:<br>') + list.map(l => `${escHtml(l.txt)} (+${l.gain} ${l.gain === 1 ? 'Punkt' : 'Punkte'})`).join('<br>')])}</div>` : '';
 // Ziele mit 85: was heute nötig ist, damit es später noch reicht
 function score85(z, kgOf, vo2) {
   const age = SCORE.ageOf(z), f = SCORE.fmt, line = (ok, k, t) => wrLine([ok ? 'good' : '', k, t]), pc = q => Math.round(q * 100) + ' %';
@@ -3674,7 +3676,7 @@ function renderMatrix() {
   });
   const vo2 = DB.get('health', []).filter(d => d.date <= to && parseFloat(d.vo2) > 0).reduce((a, d) => !a || d.date > a.date ? d : a, null), vo2Now = vo2 ? parseFloat(vo2.vo2) : SCORE.VO2_START;
   const near = SCORE.near(z, kgOf, vo2Now), pc = v => Math.round(v * 100) + ' %', tr = key => open ? null : SCORE.trend(w, x, key);
-  document.getElementById('scoreHero').innerHTML = scoreHero('habits', 'Verhalten: Schlaf, Training, Essen, Alltag', r.habits, tr('habits'), open, typ)
+  document.getElementById('scoreHero').innerHTML = scoreHero('habits', 'Verhalten: Schlaf, Training, Essen, Alltag', r.habits, tr('habits'), open, typ) + leverBox(run || r.habits.score !== null ? SCORE.levers(r, x, run ? (new Date(today() + 'T12:00:00').getDay() + 6) % 7 : undefined) : [], run)
     + scoreHero('body', 'Ergebnis: Vitalwerte, Ausdauer, Kraft', r.body, tr('body'), open, typ, `<span class="wr-pill">Ziele mit 85: Kraft ${pc(near.kraft)}${near.vo2 === null ? '' : `, Ausdauer ${pc(near.vo2)}`}</span>`);
   document.getElementById('scoreTyp').value = typ || '';
   document.getElementById('scoreBirth').value = z.birth || '';

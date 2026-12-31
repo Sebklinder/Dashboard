@@ -204,6 +204,34 @@ globalThis.SCORE = (() => {
     return { cs, ar, habits, body };
   }
 
+  // Größte Hebel im Verhalten: [{ id, gain: Punkte im Gesamtscore, txt }], höchstens zwei. r = Ergebnis von calc,
+  // day = heutiger Wochentag (0 = Mo) in der laufenden Woche: dann zählt nur, was in den übrigen Tagen noch geht; sonst undefined
+  function levers(r, x, day) {
+    const v = x.get(0) || {}, sum = {}, plans = Object.values(R.KRAFT_PLANS).map(p => p.label);
+    r.cs.forEach(c => sum[c.a] = (sum[c.a] || 0) + c.r);
+    const cs = r.cs.filter(c => !BODY.includes(c.a) && c.res.p !== null), part = c => r.ar[c.a].weight * c.r / sum[c.a], max = cs.reduce((t, c) => t + part(c), 0);
+    const left = done => day === undefined ? 7 : 7 - day - (done ? 1 : 0), many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
+    return cs.map(c => {
+      let q = 1, txt = '';
+      if (c.t === 'days') {
+        const have = v[c.id] || [], n = Math.min(Math.ceil(c.g * c.hold - 1e-9) - have.length, left(have.includes(day)));
+        q = (have.length + n) / c.g;
+        txt = c.a === 'social' ? 'Freunde treffen' : `${c.n}: ${many(n, 'Tag', 'Tage')} mehr`;
+      } else if (c.t === 'nights') {
+        const pts = Array.from({ length: 7 }, (_, d) => v['sn_' + d] || 0).reduce((a, b) => a + b, 0), n = Math.min(Math.ceil((14 * c.hold - pts) / 2), left(has(v['sn_' + day])));
+        q = Math.min(1, (pts + 2 * n) / 14);
+        txt = `${many(n, 'Nacht', 'Nächte')} mehr mit 7:30–9 h Schlaf`;
+      } else if (c.t === 'units') {
+        const open = [0, 1, 2].filter(i => !(v.ppl || []).includes(i)), n = Math.min(open.length, left(false));
+        q = (3 - open.length + n) / 3;
+        txt = `${many(n, 'Krafteinheit', 'Krafteinheiten')} mehr (${open.map(i => plans[i]).join(', ')})`;
+      } else if (c.t === 'min') txt = `${Math.ceil(c.g - (v.mod || 0))} min mehr Cardio, intensiv reicht die Hälfte`;
+      else if (c.t === 'shift') txt = 'Gleichmäßigere Schlafzeiten, höchstens 30 min Schwankung';
+      else txt = 'Einmal den Tages-Check ausfüllen';
+      return { id: c.id, txt, gain: Math.round((Math.min(1, q / (c.hold || 1)) * 100 - c.res.p) / 100 * part(c) / max * 100) };
+    }).filter(l => l.gain > 0).sort((a, b) => b.gain - a.gain).slice(0, 2);
+  }
+
   // key: 'habits' oder 'body'. Differenz zum Schnitt der bis zu vier Vorwochen, die mindestens zur Hälfte eingetragen sind; null = kein Vergleich
   function trend(w, x, key) {
     const at = k => calc(w, { get: i => x.get(i + k), z: x.z, run: x.run && !k })[key], now = at(0);
@@ -223,5 +251,5 @@ globalThis.SCORE = (() => {
     : a >= 135 || b >= 85 ? 'Im Schnitt mehrerer Tage zu Hause gilt das als Bluthochdruck. Lass es ärztlich abklären.' : a < 100 || b < 60 ? 'Das ist eher niedrig. Bei Schwindel oder Schwäche sprich mit deiner Ärztin oder deinem Arzt.' : '';
   const rhrHint = a => !a ? '' : a > 100 ? 'Dauerhaft über 100 in Ruhe solltest du ärztlich abklären lassen.' : a < 50 ? 'Bei gut Trainierten ist das oft unbedenklich. Bei Schwindel oder Müdigkeit lass es ärztlich abklären.' : '';
 
-  return { AREAS, BODY, WEIGHTS, STAGES, ABILITIES, BP, VO2_START, weekValues, calc, trend, near, lifts, left, minAt, ageOf, need, vo2Goal, bpHint, rhrHint, fmt };
+  return { AREAS, BODY, WEIGHTS, STAGES, ABILITIES, BP, VO2_START, weekValues, calc, levers, trend, near, lifts, left, minAt, ageOf, need, vo2Goal, bpHint, rhrHint, fmt };
 })();

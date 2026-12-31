@@ -53,3 +53,4 @@ Anlass: Mit den Stufenpunkten kam eine schwache, aber verbesserte Woche auf 98, 
 - **Kraftwerte:** `RULES.goalKg` rechnet auf die Ziel-Wiederholungen um (Epley, höchstens 12 Wdh.); ohne Wdh. zählt das Gewicht selbst. Eine Messung gilt vier Wochen.
 - **Neu im Verhalten:** regelmäßige Schlafzeiten (ohne Uhrzeiten kein Abzug), Proteinziel und alkoholfreie Tage (nur an Tagen mit eingetragenem Essen).
 - **Cardio:** intensive Minuten zählen doppelt (`RULES.cardioEq`), auch auf Sportseite, im Wochenrückblick und in der Erinnerung. Feld `intens` ('m' oder 'i') je Eintrag, leer = nach Sportart. Basketball wird im Formular abgefragt (locker oder Spiel) und zählt ohne Angabe einfach, ebenso Schiri.
+- **Größte Hebel:** `SCORE.levers` nennt höchstens zwei Verhaltensziele mit dem größten Punktgewinn (Gewicht × Abstand zum Ziel); in der laufenden Woche nur, was in den übrigen Tagen noch geht.

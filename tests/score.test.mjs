@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import '../rules.js';
 import '../score.js';
 
-const { calc, trend, weekValues, WEIGHTS: W, BODY, minAt } = SCORE, year = new Date().getFullYear();
+const { calc, levers, trend, weekValues, WEIGHTS: W, BODY, minAt } = SCORE, year = new Date().getFullYear();
 const z = { height: 180, birth: year - 45, base: 45 }, n = k => Array.from({ length: k }, (_, i) => i);
 const run = (weeks, w = W, r = false) => calc(w, { get: i => weeks[i], z, run: r });
 const st = (id, weeks, r) => run(weeks, W, r).cs.find(c => c.id === id).res.st;
@@ -65,6 +65,20 @@ assert.ok(BODY.every(a => run([full]).ar[a]) && run([full], W).body.score !== nu
 assert.equal(run([{ ...full, sys: 170, dia: 100 }]).habits.score, 100); // Messwerte ändern das Verhalten nicht
 assert.ok(!run([full], { ...W, sauna: 0 }).ar.sauna);
 assert.equal(run([full], Object.fromEntries(Object.keys(W).map(k => [k, 0]))).habits.score, null);
+
+// Hebel: höchstens zwei, größter zuerst, laufende Woche nur mit übrigen Tagen; der Gewinn trifft den neuen Score
+const lev = (week, day) => levers(run([week]), { get: i => [week][i] }, day), ids = l => l.map(x => x.id);
+assert.deepEqual(lev(full), []);
+const noSleep = { ...full, ...Object.fromEntries(n(7).map(i => ['sn_' + i, undefined])), steps: n(4) }, l0 = lev(noSleep);
+assert.deepEqual(ids(l0), ['sleep', 'steps']);
+assert.match(l0[0].txt, /^6 Nächte mehr/);
+assert.match(l0[1].txt, /3 Tage mehr$/);
+assert.ok(Math.abs(run([{ ...noSleep, ...Object.fromEntries(n(6).map(i => ['sn_' + i, 2])) }]).habits.score - run([noSleep]).habits.score - l0[0].gain) <= 1);
+assert.match(lev(noSleep, 5)[0].txt, /^2 Nächte mehr/); // Samstag, heutige Nacht fehlt noch
+assert.deepEqual(ids(lev({ ...full, steps: n(5) }, 6)), ['steps']);
+assert.deepEqual(lev({ ...full, steps: [0, 1, 6] }, 6), []); // Sonntag schon geschafft: nichts mehr zu holen
+assert.match(lev({ ...full, ppl: [0, 1] })[0].txt, /^1 Krafteinheit mehr \(Leg-Day\)/);
+assert.ok(lev({}).length === 2 && lev({ typ: 'krank' }).length === 0);
 
 // Trend: Differenz zu gut erfassten Vorwochen, besondere Wochen bleiben außen vor
 const tr = weeks => trend(W, { get: i => weeks[i], z, run: false }, 'habits');
