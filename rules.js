@@ -83,6 +83,15 @@ globalThis.RULES = {
     const total = rounds.reduce((s, r) => s + r.n, 0), ok = rounds.reduce((s, r) => s + (r.ok ? r.n : 0), 0), visits = new Set(entries.map(e => e.date)).size;
     return { visits, total, ok, noTemp: entries.filter(e => !(parseFloat(e.temp) > 0)).length };
   },
+  // Cardio-Eintrag intensiv? Eigene Angabe zählt, sonst entscheidet die Sportart (Wandern, Radfahren und Basketball ohne Angabe gelten als moderat)
+  isIntense: e => e.intens ? e.intens === 'i' : /jogg|laufen|rennen|fußball|skierg|rudererg|airbike|hiit|intervall|seilspringen/i.test(e.uebung || ''),
+  // Minuten fürs Wochenziel: intensive zählen doppelt (WHO: 75 intensive entsprechen 150 moderaten)
+  cardioEq: e => (globalThis.RULES.parseDur(e.min) || 0) * (globalThis.RULES.isIntense(e) ? 2 : 1),
+  // Gewicht auf die Ziel-Wiederholungen der Übung umgerechnet (Epley, höchstens 12 Wdh., darüber wird die Formel ungenau); ohne Wdh. zählt das Gewicht selbst
+  goalKg(e) {
+    const kg = parseFloat(e.gewicht) || 0, reps = Math.min(12, parseFloat(e.wdh) || 0), g = globalThis.RULES.EXERCISE_GOALS[e.uebung];
+    return kg && reps && g ? kg * (1 + reps / 30) / (1 + g.reps / 30) : kg;
+  },
   avg: v => v.length ? v.reduce((a, b) => a + b, 0) / v.length : null,
   // Entwicklung gegen früher; dir +1 = mehr ist besser, -1 = weniger ist besser; 1 besser, 0 stabil, -1 schlechter, null = kein Vergleich
   trendOf: (now, base, dir, thr) => now == null || base == null ? null : Math.abs(now - base) < thr ? 0 : Math.sign((now - base) * dir),

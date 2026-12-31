@@ -1454,7 +1454,7 @@ if(QUICK) {
     <div class="score-typ"><label class="form-label" for="scoreTyp">Art der Woche</label>
       <select class="form-input" id="scoreTyp" onchange="saveScoreTyp(this.value)"><option value="">Normal</option><option value="leicht">Leichte Trainingswoche</option><option value="krank">Krank</option><option value="urlaub">Urlaub</option></select></div>
     <div class="wr-wheel">
-      <div class="wr-wheel-chart"><canvas id="chartWheel" role="img" aria-label="Bewertungsmatrix, Werte in der Liste daneben"></canvas></div>
+      <div class="wr-wheel-chart"><canvas id="chartWheel" role="img" aria-label="Verhalten je Bereich, Werte in der Liste daneben"></canvas></div>
       <ul id="matrixList"></ul>
     </div>
     <details class="card-foot" id="matrixDetails"><summary><svg class="i"><use href="#i-list"/></svg>Bereiche im Detail</summary><div class="wr-summary" id="matrixLines" style="margin-bottom:0"></div></details>
@@ -1463,13 +1463,14 @@ if(QUICK) {
       <div class="wr-summary" id="score85" style="margin-bottom:0"></div>
     </details>
     <details class="card-foot"><summary><svg class="i"><use href="#i-sliders"/></svg>Gewichte anpassen</summary>
-      Die Gewichte werden auf 100 % umgerechnet, 0 blendet einen Bereich aus. Änderungen gelten für alle Wochen, auch für vergangene.
+      Die Gewichte werden je für Verhalten und Ergebnis (Vitalwerte, Ausdauerfitness, Kraftwerte) auf 100 % umgerechnet, 0 blendet einen Bereich aus. Änderungen gelten für alle Wochen, auch für vergangene.
       <div class="score-weights" id="scoreWeights"></div>
     </details>
     <details class="card-foot"><summary><svg class="i"><use href="#i-info"/></svg>So wird bewertet</summary>
-      <p>Jede Disziplin landet auf einer Stufe: nicht erfasst oder nicht geschafft 0, verschlechtert 30, gleichbleibend unter Ziel 40, gemacht ohne Vergleich 50, gleichbleibend gut (ab 80 % des Ziels) 85, verbessert oder im Zielbereich 100 Punkte. Verglichen wird mit dem Schnitt der letzten vier Wochen, bei Kraft und VO₂max beim ersten Mal mit dem Startwert. Solange die Woche läuft, zählt bei Tagen, Nächten, Minuten und Einheiten nichts als schlechter. Der Gesamtscore ist der nach Gewicht gemittelte Schnitt.</p>
-      <p><b>Ziele:</b> <b>Schlaf</b> 7:30–9 h je Nacht (bis 1 h daneben halb), Zielbereich ab 85 %. <b>Krafttraining</b> Push-, Pull- und Leg-Day (ein Plan zählt ab gut einem Drittel seiner Übungen) und das höchste Gewicht der Woche je Übung. <b>Cardio</b> 150 min inkl. Schiri. <b>Ernährung</b> Tage mit mindestens 80 % Daily Dozen und Tage mit allen vier Supplementen, Zielbereich ab 80 % der Woche. <b>Vitalwerte</b> Bauch bis zur halben Körpergröße, BMI bis 25 (nie schlechter als der Bauch gewertet), Blutdruck unter 130/80, Ruhepuls bis 60, HRV im eigenen Bereich ±10 %, VO₂max nach deinen Zielen mit 85; eine Messung gilt vier Wochen. <b>Bewegung draußen</b> 8.000 Schritte und draußen an je 7 Tagen. <b>Social</b> 1× Freunde treffen, mehr zählt als verbessert. <b>Mobility</b> an 5 Tagen mindestens 10 min. <b>Sauna</b> an 3 Tagen. <b>Mental Health</b> mindestens ein Eintrag.</p>
-      <p><b>Art der Woche:</b> Bei Krankheit und Urlaub bleibt Fehlendes und Schwächeres außen vor, bei der leichten Woche nur bei Kraft und Cardio.</p>
+      <p>Die Punkte zeigen allein, wie weit du am Ziel bist: 70 % des Ziels geben 70 Punkte, im Zielbereich sind es 100, ohne Eintrag 0. Ob du dich verbessert hast, steht als Stufe daneben und im Trend, bringt aber keine Punkte. Verglichen wird mit dem Schnitt der letzten vier Wochen, bei Kraft und VO₂max beim ersten Mal mit dem Startwert. Es gibt zwei Werte: <b>Verhalten</b> steuerst du jede Woche selbst. <b>Ergebnis</b> verändert sich über Wochen bis Monate und zeigt, ob es wirkt. Beide sind der nach Gewicht gemittelte Schnitt ihrer Bereiche.</p>
+      <p><b>Ziele beim Verhalten:</b> <b>Schlaf</b> 7:30–9 h je Nacht (bis 1 h daneben halb), Zielbereich ab 85 % aller 7 Nächte; Schlafzeiten schwanken höchstens 30 min, ab 90 min gibt es 0 Punkte, ohne Uhrzeiten zählt nur die Dauer. <b>Krafttraining</b> Push-, Pull- und Leg-Day (ein Plan zählt ab gut einem Drittel seiner Übungen). <b>Cardio</b> 150 min inkl. Schiri, intensive Minuten zählen doppelt. Ohne eigene Angabe gelten zum Beispiel Joggen, SkiErg, RuderErg und AirBike als intensiv, Wandern, Radfahren und Schiri als moderat. Bei Basketball wählst du selbst: lockeres Werfen ist moderat, ein Spiel intensiv, ohne Angabe zählt es moderat. <b>Ernährung</b> Tage mit mindestens 80 % Daily Dozen, mit erreichtem Proteinziel und mit allen vier Supplementen, Zielbereich ab 80 % der Woche; dazu 7 alkoholfreie Tage. Protein und Alkohol zählen nur an Tagen mit eingetragenem Essen. <b>Bewegung draußen</b> 8.000 Schritte und draußen an je 7 Tagen. <b>Social</b> 1× Freunde treffen. <b>Mobility</b> an 5 Tagen mindestens 10 min. <b>Sauna</b> an 3 Tagen. <b>Mental Health</b> mindestens ein Eintrag.</p>
+      <p><b>Ziele beim Ergebnis</b> (0 Punkte in Klammern): <b>Vitalwerte</b> Bauch bis zur halben Körpergröße (0,65-Fache), BMI bis 25 (35), nie schlechter als der Bauch gewertet, Blutdruck unter 130/80 (150/95), Ruhepuls bis 60 (80), HRV höchstens 10 % unter deinem Schnitt (40 %). <b>Ausdauerfitness</b> VO₂max nach deinen Zielen mit 85, als Schnitt der letzten vier Wochen und verglichen mit den acht Wochen davor. <b>Kraftwerte</b> bestes Gewicht der Woche je Übung, umgerechnet auf die Ziel-Wiederholungen (höchstens 12 zählen). Eine Messung gilt vier Wochen.</p>
+      <p><b>Art der Woche:</b> Bei Krankheit und Urlaub bleibt Fehlendes und Schwächeres außen vor, bei der leichten Woche nur bei Krafttraining, Kraftwerten und Cardio.</p>
       <p><b>Annahmen:</b> Punkte, Gewichte, Toleranzen und mehrere Zielwerte sind Vorschläge. Der Score ist eine persönliche Orientierung. Er misst weder deine Gesundheit noch deine Lebenserwartung und ersetzt keinen ärztlichen Rat.</p>
       <p><b>Quellen:</b> <a href="https://www.ncbi.nlm.nih.gov/books/NBK566048/" target="_blank" rel="noopener">WHO (Cardio)</a> · <a href="https://www.sydney.edu.au/news-opinion/news/2025/07/24/rethink-the-10000-a-day-step-goal-study-suggests.html" target="_blank" rel="noopener">Schritte</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/" target="_blank" rel="noopener">Schlaf</a> · <a href="https://nutritionfacts.org/daily-dozen/" target="_blank" rel="noopener">Daily Dozen</a> · <a href="https://www.nice.org.uk/guidance/NG246/chapter/Identifying-and-assessing-overweight-obesity-and-central-adiposity" target="_blank" rel="noopener">Bauch und BMI</a> · <a href="https://herzmedizin.de/asset/2764/28_2024_pocket_leitlinien_erhoehter_blutdruck_hypertonie.pdf" target="_blank" rel="noopener">Blutdruck</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4754196" target="_blank" rel="noopener">Ruhepuls</a> · <a href="https://www.ais.gov.au/__data/assets/pdf_file/0013/1130260/HRV-BPG_FINAL.pdf" target="_blank" rel="noopener">HRV</a> · <a href="https://read.qxmd.com/read/16043637/accelerated-longitudinal-decline-of-aerobic-capacity-in-healthy-older-adults" target="_blank" rel="noopener">Ausdauer im Alter</a> · <a href="https://pacompendium.com/older-adult-compendium/" target="_blank" rel="noopener">Energiebedarf</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/22934016/" target="_blank" rel="noopener">Kraft im Alter</a></p>
     </details>
@@ -3219,18 +3220,20 @@ function trainingMinutes(from, to) {
     kraft += parseFloat(e.dauer) || 0;
   });
   const cseen = new Set();
-  let cardio = 0, cardioSessions = 0;
+  let cardio = 0, cardioEq = 0, cardioSessions = 0; // cardioEq: intensive Minuten doppelt, zählt fürs Wochenziel
   DB.get('sport_cardio', []).filter(inRange).forEach(e => {
     const key = e.trainingId || 'day-' + e.date;
     if(!cseen.has(key)) { cseen.add(key); cardioSessions++; }
     cardio += parseDur(e.min) || 0;
+    cardioEq += RULES.cardioEq(e);
   });
   // Schiedsrichter-Einsätze zählen als Ausdauer (ein Spiel = eine Einheit)
   DB.get('schiri_spiele', []).filter(inRange).forEach(g => {
     cardioSessions++;
     cardio += parseFloat(g.dauer) || 0;
+    cardioEq += parseFloat(g.dauer) || 0;
   });
-  return { kraft, kraftSessions, cardio, cardioSessions, total: kraft + cardio };
+  return { kraft, kraftSessions, cardio, cardioEq, cardioSessions, total: kraft + cardio };
 }
 
 // ===== WOCHENRÜCKBLICK (montags oben auf der Übersicht) =====
@@ -3312,10 +3315,9 @@ function balanceWheel(weeks, v) {
   // Krafttraining
   const lift = w.lift, plansDone = lift.plans.filter(p => p.share).length;
 
-  // Cardio: Mindestzeit inkl. Schiri, dazu die VO₂max-Entwicklung
+  // Cardio: Mindestzeit inkl. Schiri; VO₂max
   const ref = DB.get('schiri_spiele', []).filter(inWeek).reduce((a, g) => a + (parseDur(g.dauer) || 0), 0), goalC = TRAINING_GOALS.cardio;
-  const vo = series('vo2'), voT = RULES.trendOf(vo.now, vo.base, 1, 1);
-  const voTxt = vo.now == null ? 'VO₂max nicht erfasst' : `VO₂max ${fmtDec(vo.now)}${voT == null ? '' : `, ${TREND[voT]} (vorher Ø ${fmtDec(vo.base)})`}`;
+  const vo = series('vo2'), voTxt = vo.now == null ? '' : `VO₂max ${fmtDec(vo.now)}`;
 
   // Mobility, Draußen
   const mob = DB.get('sport_mobility', []).filter(inWeek), mobMin = mob.reduce((a, e) => a + (parseFloat(e.min) || 0), 0);
@@ -3364,13 +3366,15 @@ function balanceWheel(weeks, v) {
     ['sauna', saunaTxt, [saunaLine]],
     ['food', join(w.kcalN && `kcal-Ziel an ${days(w.kcalIn).replace('Tage', 'Tagen')}`, w.ddN && `Daily Dozen Ø ${Math.round(w.dd)} %`), foodLines],
     ['kraft', t.kraftSessions ? join(`${plansDone} von 3 Plänen`, LIFT_TREND(lift)) : ''],
-    ['cardio', sess(t.cardio, t.cardioSessions), [(t.cardioSessions || vo.now != null) && [t.cardio >= goalC ? 'good' : 'watch', 'Cardio', join(`${Math.round(t.cardio)} von mindestens ${goalC} min${ref ? `, davon ${Math.round(ref)} min als Schiedsrichter` : ''}`, t.cardio < goalC && `noch ${Math.ceil(goalC - t.cardio)} min`, voTxt)]]],
+    ['cardio', sess(t.cardio, t.cardioSessions), [t.cardioSessions && [t.cardioEq >= goalC ? 'good' : 'watch', 'Cardio', join(`${Math.round(t.cardioEq)} von mindestens ${goalC} min${t.cardioEq > t.cardio ? ` (${Math.round(t.cardio)} min, intensive doppelt gezählt)` : ''}${ref ? `, davon ${Math.round(ref)} min als Schiedsrichter` : ''}`, t.cardioEq < goalC && `noch ${Math.ceil(goalC - t.cardioEq)} min`)]]],
     ['mobility', sess(mobMin, mob.length)],
     ['out', join(w.stepsN && `Ø ${Math.round(w.steps).toLocaleString('de-DE')} Schritte`, outside && `${days(outside)} draußen`)],
     ['vital', vitalN ? join(`${vitalN} von 5 erfasst`, infect.length && 'Infektzeichen') : '', vitalLines],
     ['sleep', sl.n ? `Ø ${minToHM(w.sleep)} h · ${sl.good} von 7 Nächten im Ziel` : '', [sleepLine]],
     ['mental', mental ? `Check-in an ${days(checks).replace('Tage', 'Tagen')}` : '', [mental && [mental >= 20 ? 'good' : 'watch', 'Mental Health', join(of7(checks, 'Check-in'), of7(mantra, 'Mantra'), of7(medit, 'Meditation'), of7(metime, 'Me-Time'))]]],
     ['social', met.length ? `${met.length}× Freunde getroffen` : '', [met.length ? ['good', 'Social', met.map(e => `${wd(e.date)}: ${escHtml(e.socialWho || 'ohne Namen')}`).join('<br>')] : ['watch', 'Social', 'Kein Treffen eingetragen. Ziel: einmal pro Woche Freunde treffen.']]],
+    ['vo2', voTxt],
+    ['lifts', Object.keys(v).some(k => k.startsWith('kr_')) ? 'Diese Woche trainiert' : 'Diese Woche nichts trainiert'],
   ].map(([id, txt, lines = []]) => ({ id, label: SCORE.AREAS[id], txt: txt || 'nichts erfasst', lines: lines.filter(Boolean) }));
 }
 const wrLine = ([cls, k, v]) => `<div class="wr-line ${cls}"><b>${escHtml(k)}</b><span>${v}</span></div>`;
@@ -3514,7 +3518,7 @@ function weekInsights(to) {
   for(let k = 0; k < 8; k++) {
     const wf = addDays(from, 7 * k), wt = addDays(wf, 6);
     const bp = Object.values(health).filter(d => d.date >= wf && d.date <= wt && d.bpSys && d.bpDia);
-    if(bp.length) (trainingMinutes(wf, wt).cardio >= TRAINING_GOALS.cardio ? hit : miss).push([mean(bp.map(d => parseInt(d.bpSys))), mean(bp.map(d => parseInt(d.bpDia)))]);
+    if(bp.length) (trainingMinutes(wf, wt).cardioEq >= TRAINING_GOALS.cardio ? hit : miss).push([mean(bp.map(d => parseInt(d.bpSys))), mean(bp.map(d => parseInt(d.bpDia)))]);
   }
   const bpTxt = l => `${Math.round(mean(l.map(x => x[0])))}/${Math.round(mean(l.map(x => x[1])))}`;
   if(hit.length >= 2 && miss.length >= 2)
@@ -3580,9 +3584,9 @@ function saveScoreBirth(el) {
 function saveScoreWeight(id, raw) {
   saveScore({ w: { ...scoreWeights(), [id]: Math.max(0, Math.min(100, parseFloat(raw) || 0)) } });
 }
-// Höchstes Gewicht einer Übung; ohne Zusatzgewicht zählt 0 nur bei Übungen, die so beginnen
+// Höchstes Gewicht einer Übung, auf die Ziel-Wiederholungen umgerechnet; ohne Zusatzgewicht zählt 0 nur bei Übungen, die so beginnen
 function topKg(entries, lift) {
-  const kg = entries.filter(e => e.uebung === lift.name).map(e => parseFloat(e.gewicht) || 0).filter(v => v > 0 || lift.bw);
+  const kg = entries.filter(e => e.uebung === lift.name).map(RULES.goalKg).filter(v => v > 0 || lift.bw);
   return kg.length ? Math.max(...kg) : undefined;
 }
 // Wochenwerte für score.js aus den vorhandenen Einträgen; w = weekStats der Woche
@@ -3591,7 +3595,9 @@ function scoreWeek(w) {
   const on = (key, d) => week[key].filter(e => e.date === d), daily = DB.get('ern_daily', {}), kraft = week.sport_kraft, liftKg = {};
   const days = Array.from({ length: 7 }, (_, i) => {
     const d = addDays(w.from, i), h = on('health', d)[0] || {}, j = on('journal', d);
+    const food = ernDay(d).length > 0;
     return {
+      food, prot: food && ernSum(ernDay(d), 'protein') >= ernHighProtein(d), alcFree: ernAlcoholDay(d) < 1,
       steps: parseFloat(h.steps), sleepMin: parseFloat(h.sleepMin), dozen: ddSum('dozen', d) / ddTotalOf('dozen'),
       outside: !!h.outside || on('sport_cardio', d).some(e => /draußen|wander|spazier/i.test(e.uebung)),
       supps: ERN_SUPPS.filter(([k]) => daily[d]?.[k]).length / ERN_SUPPS.length,
@@ -3600,27 +3606,31 @@ function scoreWeek(w) {
     };
   });
   SCORE.lifts({}).forEach(k => { const kg = topKg(kraft, k); if(kg !== undefined) liftKg[k.name] = kg; });
-  return SCORE.weekValues(days, { units: kraft.length ? w.lift.plans.flatMap((p, i) => p.share ? [i] : []) : undefined, liftKg, cardio: w.training.cardio,
+  return SCORE.weekValues(days, { units: kraft.length ? w.lift.plans.flatMap((p, i) => p.share ? [i] : []) : undefined, liftKg, cardio: w.training.cardioEq,
+    shift: RULES.sleepWeek(week.health).shift ?? undefined,
     kg: w.weight, waist: w.waist, sys: w.bpSys, dia: w.bpDia, rhr: w.rhr, hrv: w.hrv, vo2: w.vo2, typ: scoreSettings().typ?.[w.from] });
 }
-// Kopf der Karte: Gesamtscore, Einordnung, Trend, Nähe zu den Zielen mit 85
-function scoreHero(r, trend, near, open, typ) {
-  const s = r.score, pct = (s || 0) / 100, len = 2 * Math.PI * 26, tone = s === null || open ? '' : s >= 60 ? 'good' : s >= 40 ? 'warn' : 'bad';
-  const say = s === null ? 'Noch nichts erfasst.' : open ? 'Die Woche läuft noch, dein Wert wächst mit jedem Eintrag.' : s >= 80 ? 'Du bist auf deiner Longevity-Reise sehr gut unterwegs.'
-    : s >= 60 ? 'Du bist auf deiner Longevity-Reise gut unterwegs.' : s >= 40 ? 'Du bist auf dem Weg, mit Luft nach oben.' : r.share < 0.5 ? 'Hier ist noch wenig erfasst.' : 'Diese Woche hat wenig eingezahlt.';
+// Kopf der Karte: ein Block je Score (g = r.habits oder r.body) mit Einordnung, Trend und weiteren Angaben
+const SCORE_SAY = {
+  habits: ['Diese Woche hat stark auf deine Ziele eingezahlt.', 'Diese Woche hat gut auf deine Ziele eingezahlt.', 'Du bist auf dem Weg, mit Luft nach oben.', 'Diese Woche hat wenig eingezahlt.'],
+  body: ['Deine Messwerte sind nah an deinen Zielen.', 'Deine Messwerte sind auf gutem Weg.', 'Bis zu deinen Zielen ist noch ein Stück.', 'Deine Messwerte sind noch weit vom Ziel entfernt.'],
+};
+function scoreHero(key, title, g, trend, open, typ, pills = '') {
+  const s = g.score, len = 2 * Math.PI * 26, wait = open && key === 'habits', tone = s === null || wait ? '' : s >= 60 ? 'good' : s >= 40 ? 'warn' : 'bad';
+  const say = s === null ? 'Noch nichts erfasst.' : wait ? 'Die Woche läuft noch, dein Wert wächst mit jedem Eintrag.'
+    : s < 60 && g.share < 0.5 ? 'Hier ist noch wenig erfasst.' : SCORE_SAY[key][s >= 80 ? 0 : s >= 60 ? 1 : s >= 40 ? 2 : 3];
   const trendTxt = trend ? `${trend.d >= 3 ? '▲ Aufwärts' : trend.d <= -3 ? '▼ Abwärts' : '＝ Stabil'}: ${trend.d > 0 ? '+' : trend.d < 0 ? '−' : '±'}${Math.abs(trend.d)} Punkte gegen ${trend.n === 1 ? 'eine Vorwoche' : `Ø ${trend.n} Vorwochen`}`
     : typ ? 'Besondere Woche, ohne Trend' : open ? 'Trend erst am Ende der Woche' : 'Trend braucht zwei gut erfasste Wochen';
-  const pc = v => Math.round(v * 100) + ' %';
   return `<div class="wr-hero${tone ? ' tone-' + tone : ''}">
-      <div class="wr-ring${tone ? ' is-' + tone : ''}" role="img" aria-label="Longevity-Score ${s === null ? 'noch offen' : `${s} von 100`}">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="bg"/><circle cx="32" cy="32" r="26" class="fg" stroke-dasharray="${(pct * len).toFixed(1)} ${len.toFixed(1)}" transform="rotate(-90 32 32)"${s ? '' : ' style="display:none"'}/></svg>
+      <div class="wr-ring${tone ? ' is-' + tone : ''}" role="img" aria-label="${title}: ${s === null ? 'noch offen' : `${s} von 100`}">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="bg"/><circle cx="32" cy="32" r="26" class="fg" stroke-dasharray="${((s || 0) / 100 * len).toFixed(1)} ${len.toFixed(1)}" transform="rotate(-90 32 32)"${s ? '' : ' style="display:none"'}/></svg>
         <div class="wr-ring-txt"><b>${s ?? '–'}</b><span>von 100</span></div>
       </div>
       <div class="wr-hero-main">
-        <div class="wr-hero-kicker">Longevity-Score</div>
+        <div class="wr-hero-kicker">${title}</div>
         <div class="wr-hero-verdict">${say}</div>
-        ${s === null ? '' : `<div class="wr-sub">${r.n} von ${r.of} Disziplinen erfasst, darin im Schnitt ${Math.round(r.avg)} von 100 Punkten. Nicht Erfasstes zählt 0.</div>`}
-        <div class="wr-hero-pills">${s === null ? '' : `<span class="wr-pill">${trendTxt}</span>`}<span class="wr-pill">Ziele mit 85: Kraft ${pc(near.kraft)}${near.vo2 === null ? '' : `, Ausdauer ${pc(near.vo2)}`}</span></div>
+        ${s === null ? '' : `<div class="wr-sub">${g.n} von ${g.of} Werten erfasst, darin im Schnitt ${Math.round(g.avg)} von 100 Punkten. Nicht Erfasstes zählt 0.</div>`}
+        <div class="wr-hero-pills">${s === null ? '' : `<span class="wr-pill">${trendTxt}</span>`}${pills}</div>
       </div>
     </div>`;
 }
@@ -3639,7 +3649,7 @@ function score85(z, kgOf, vo2) {
   });
   return `${age ? '' : '<div class="wr-head">Trag dein Geburtsjahr ein. Erst dann zählt die VO₂max mit und die Hochrechnung gilt für dein Alter.</div>'}
     <div class="wr-head">Alltag und Ausdauer mit 85</div>${abil.join('')}${line(false, 'Allein vom Boden aufstehen', 'Dafür zählt der Bereich Mobility')}
-    <div class="wr-head">Kraftziele</div>${lifts.join('')}
+    <div class="wr-head">Kraftziele, Gewichte auf die Ziel-Wiederholungen umgerechnet</div>${lifts.join('')}
     <div class="wr-head">Grobe Hochrechnung aus Durchschnittswerten, keine Vorhersage. Bei Gelenk-, Herz- oder Blutdruckproblemen vor einer Steigerung ärztlich abklären.</div>`;
 }
 const STAGE_TONE = { goal: 'good', better: 'good', good: 'good', yes: 'good', worse: 'watch', weak: 'watch', none: 'watch' };
@@ -3663,7 +3673,9 @@ function renderMatrix() {
     if(last) kgOf[k.name] = topKg(list.filter(e => e.date === last), k);
   });
   const vo2 = DB.get('health', []).filter(d => d.date <= to && parseFloat(d.vo2) > 0).reduce((a, d) => !a || d.date > a.date ? d : a, null), vo2Now = vo2 ? parseFloat(vo2.vo2) : SCORE.VO2_START;
-  document.getElementById('scoreHero').innerHTML = scoreHero(r, open ? null : SCORE.trend(w, x), SCORE.near(z, kgOf, vo2Now), open, typ);
+  const near = SCORE.near(z, kgOf, vo2Now), pc = v => Math.round(v * 100) + ' %', tr = key => open ? null : SCORE.trend(w, x, key);
+  document.getElementById('scoreHero').innerHTML = scoreHero('habits', 'Verhalten: Schlaf, Training, Essen, Alltag', r.habits, tr('habits'), open, typ)
+    + scoreHero('body', 'Ergebnis: Vitalwerte, Ausdauer, Kraft', r.body, tr('body'), open, typ, `<span class="wr-pill">Ziele mit 85: Kraft ${pc(near.kraft)}${near.vo2 === null ? '' : `, Ausdauer ${pc(near.vo2)}`}</span>`);
   document.getElementById('scoreTyp').value = typ || '';
   document.getElementById('scoreBirth').value = z.birth || '';
   document.getElementById('score85').innerHTML = score85(z, kgOf, vo2Now);
@@ -3674,12 +3686,14 @@ function renderMatrix() {
   document.getElementById('matrixTitle').textContent = matrixOffset === 0 ? 'Diese Woche' : matrixOffset === 1 ? 'Letzte Woche' : `Vor ${matrixOffset} Wochen`;
   document.getElementById('matrixRange').innerHTML = `KW ${isoWeek(from)}<span class="wk-range"> · ${dm(from)}–${dm(addDays(from, 6))}</span>`;
   document.getElementById('matrixNext').disabled = matrixOffset === 0;
-  document.getElementById('matrixList').innerHTML = wheel.map(a => `<li><span>${a.label}<span class="wr-sub">${a.txt}</span></span><b>${a.pts ?? 'neutral'}</b></li>`).join('');
-  document.getElementById('matrixLines').innerHTML = wheel.map(a => `<div class="wr-head">${a.label} · ${a.pts === null ? 'neutral' : `${a.pts} von 100`} · zählt ${Math.round(a.weight)} %</div>`
+  const isBody = a => SCORE.BODY.includes(a.id), li = a => `<li><span>${a.label}<span class="wr-sub">${a.txt}</span></span><b>${a.pts ?? 'neutral'}</b></li>`;
+  const habits = wheel.filter(a => !isBody(a)), body = wheel.filter(isBody);
+  document.getElementById('matrixList').innerHTML = habits.map(li).join('') + (body.length ? `<li class="wr-head">Ergebnis</li>${body.map(li).join('')}` : '');
+  document.getElementById('matrixLines').innerHTML = [...habits, ...body].map(a => `<div class="wr-head">${a.label} · ${a.pts === null ? 'neutral' : `${a.pts} von 100`} · zählt ${Math.round(a.weight)} % ${isBody(a) ? 'im Ergebnis' : 'im Verhalten'}</div>`
     + r.cs.filter(c => c.a === a.id).map(({ n, res }) => wrLine([STAGE_TONE[res.st] || '', n, `${SCORE.STAGES[res.st][0]} ${res.st === 'open' && !run ? 'nicht erfasst' : SCORE.STAGES[res.st][1]}${res.p === null ? '' : ` · ${res.p} Punkte`}${res.m ? `<br>${escHtml(res.m.txt)}.${escHtml(res.why)}` : ''}`])).join('')
     + a.lines.map(wrLine).join('')).join('');
   if(charts.wheel) charts.wheel.destroy();
-  drawBalanceWheel(wheel);
+  drawBalanceWheel(habits);
 }
 function toggleWeekReview(open) {
   weekReviewOpen = open;
@@ -3871,8 +3885,8 @@ function renderWeekReview() {
       cur: t.kraft || t.kraftSessions ? `${fmtDur(t.kraft)} · ${t.kraftSessions}×<span class="wr-sub">Ziel: Push, Pull und Leg-Day</span>` : muted,
       prev: tp.kraft || tp.kraftSessions ? `${fmtDur(tp.kraft)} · ${tp.kraftSessions}×` : muted,
       delta: delta(t.kraft, tp.kraft, fmtDur, 1) },
-    { key: 'Ausdauer', rating: goalRating(t.cardio, TRAINING_GOALS.cardio), v: w => w.training.cardio,
-      cur: t.cardio || t.cardioSessions ? `${fmtDur(t.cardio)} · ${t.cardioSessions}×<span class="wr-sub">Ziel ${fmtDur(TRAINING_GOALS.cardio)} · inkl. Schiri</span>` : muted,
+    { key: 'Ausdauer', rating: goalRating(t.cardioEq, TRAINING_GOALS.cardio), v: w => w.training.cardio,
+      cur: t.cardio || t.cardioSessions ? `${fmtDur(t.cardio)} · ${t.cardioSessions}×<span class="wr-sub">Ziel ${fmtDur(TRAINING_GOALS.cardio)} · inkl. Schiri${t.cardioEq > t.cardio ? ` · mit intensiven doppelt ${fmtDur(t.cardioEq)}` : ''}</span>` : muted,
       prev: tp.cardio || tp.cardioSessions ? `${fmtDur(tp.cardio)} · ${tp.cardioSessions}×` : muted,
       delta: delta(t.cardio, tp.cardio, fmtDur, 1) },
     { key: 'Schiri & Sauna', rating: null, v: w => w.games + w.saunaN || null,
@@ -3936,7 +3950,7 @@ function renderWeekReview() {
   const score = rs => ({ good: rs.filter(r => r.rating?.cls === 'rating-good').length, of: rs.filter(r => r.rating).length });
   const sc = score(rows), sp = score(weekRows(prev, weeks[5]));
   // Zielerreichung je Kachel als Fortschrittsbalken (nur Kennzahlen mit festem Ziel)
-  const PCT = { Krafttraining: cur.lift.share, Ausdauer: cur.training.cardio / TRAINING_GOALS.cardio,
+  const PCT = { Krafttraining: cur.lift.share, Ausdauer: cur.training.cardioEq / TRAINING_GOALS.cardio,
     Schritte: cur.stepsN ? cur.steps / RULES.STEPS_GOAL : null, Schlaf: cur.sleepN ? cur.sleep / 450 : null, Ernährung: cur.kcalN ? cur.kcalIn / cur.kcalN : null,
     'Daily Dozen': cur.ddN ? cur.dd / 100 : null, Sprachtrainer: cur.lang.goalDays / 5 };
   const goalBar = r => PCT[r.key] == null ? '' : `<div class="wr-goal" role="img" aria-label="${Math.round(PCT[r.key] * 100)} % vom Ziel"><span style="width:${Math.min(100, PCT[r.key] * 100)}%"></span></div>`;
@@ -4004,12 +4018,12 @@ function renderWeeklyTraining() {
   const row = (label, w, isCur, isAvg) => `<tr class="${isCur ? 'cur' : ''}">
     <td>${label}</td>
     <td${ok(w.kraft, TRAINING_GOALS.kraft, isAvg)}>${cell(w.kraft, w.kraftSessions, isAvg)}</td>
-    <td${ok(w.cardio, TRAINING_GOALS.cardio, isAvg)}>${cell(w.cardio, w.cardioSessions, isAvg)}</td>
-    <td${ok(w.total, TRAINING_GOALS.kraft + TRAINING_GOALS.cardio, isAvg)}>${cell(w.total, w.kraftSessions + w.cardioSessions, isAvg)}</td>
+    <td${ok(w.cardioEq, TRAINING_GOALS.cardio, isAvg)}>${cell(w.cardio, w.cardioSessions, isAvg)}</td>
+    <td${ok(w.kraft + w.cardioEq, TRAINING_GOALS.kraft + TRAINING_GOALS.cardio, isAvg)}>${cell(w.total, w.kraftSessions + w.cardioSessions, isAvg)}</td>
   </tr>`;
   const rest = (min, goal) => min >= goal ? '✓ erreicht' : `noch ${fmtDur(goal - min)}`;
   const rows = [row('Diese Woche', cur, true),
-    `<tr class="goal-row"><td>Ziel</td><td>${fmtDur(TRAINING_GOALS.kraft)} · ${rest(cur.kraft, TRAINING_GOALS.kraft)}</td><td>${fmtDur(TRAINING_GOALS.cardio)} · ${rest(cur.cardio, TRAINING_GOALS.cardio)}</td><td>${fmtDur(TRAINING_GOALS.kraft + TRAINING_GOALS.cardio)}</td></tr>`,
+    `<tr class="goal-row"><td>Ziel</td><td>${fmtDur(TRAINING_GOALS.kraft)} · ${rest(cur.kraft, TRAINING_GOALS.kraft)}</td><td>${fmtDur(TRAINING_GOALS.cardio)} · ${rest(cur.cardioEq, TRAINING_GOALS.cardio)}${cur.cardioEq > cur.cardio ? ` <span class="cnt">(${fmtDur(cur.cardioEq)}, intensive doppelt)</span>` : ''}</td><td>${fmtDur(TRAINING_GOALS.kraft + TRAINING_GOALS.cardio)}</td></tr>`,
     row('Vorwoche', prev)];
   if(avg) rows.push(row(`Ø-Woche (${avg.weeks} Wo.)`, avg, false, true));
   document.getElementById('weeklyTrainingBody').innerHTML = rows.join('');
@@ -5620,7 +5634,7 @@ const VALUE_STORES = {
   sport_cardio: {
     keep: ['id','date','uebung','trainingId'],
     render: () => renderSport(),
-    labels: { min: 'Dauer', km: 'Distanz' },
+    labels: { min: 'Dauer', km: 'Distanz', intens: 'Intensität' },
   },
 };
 
@@ -6758,7 +6772,8 @@ function renderSportLog() {
           const dur = parseDur(e.min);
           const vals = [dur == null ? '' : (e.fromSchiri ? fmtMinSec(dur) + ' min' : sportCell('sport_cardio', e.id, 'min', fmtMinSec(dur) + ' min')),
             !e.km ? '' : (e.fromSchiri ? escHtml(e.km) + ' km' : sportCell('sport_cardio', e.id, 'km', escHtml(e.km) + ' km')),
-            dur && e.km ? `<span class="muted">${fmtMinSec(dur / parseFloat(e.km))} min/km</span>` : ''].filter(Boolean);
+            dur && e.km ? `<span class="muted">${fmtMinSec(dur / parseFloat(e.km))} min/km</span>` : '',
+            e.fromSchiri || !dur ? '' : `<span class="muted">${RULES.isIntense(e) ? 'intensiv' : 'moderat'}</span>`].filter(Boolean);
           const del = e.fromSchiri ? '' : `<button class="icon-btn" title="Übung löschen" aria-label="${escAttr(e.uebung)} löschen" onclick="deleteCardio('${jsId(e.id)}')"><svg class="i"><use href="#i-x"/></svg></button>`;
           return `<div class="sport-ex"><span class="sport-ex-n">${escHtml(e.uebung)}</span><span class="sport-ex-v">${vals.join('<span class="dot">·</span>') || '—'}</span>${del}</div>`;
         }).join('');
@@ -6825,10 +6840,11 @@ const SESSION_TYPES = {
     store: 'sport_cardio', draftKey: 'cardio_draft', rowsEl: 'cardioRows', dateEl: 'cardioDate', dauerEl: null, kcalEl: 'cardioKcal',
     defaults: () => DEFAULT_CARDIO_EXERCISES, customKey: 'custom_cardio_exercises', label: 'Ausdauer-Einheit',
     title: 'Ausdauer', saveLabel: 'Einheit speichern',
-    emptyRow: () => ({ uebung:'', custom:false, min:'', km:'' }),
+    emptyRow: () => ({ uebung:'', custom:false, min:'', km:'', intens:'' }),
     fields: [
       { key:'min', label:'Dauer (mm:ss)', type:'text', ph:'32:45', pattern:'[0-9]{1,3}:[0-5][0-9]' },
       { key:'km',  label:'Strecke (km)',  type:'number', step:'0.1', ph:'5.0' },
+      { key:'intens', label:'Intensität', options: [['m', 'Moderat'], ['i', 'Intensiv']] }, // leer = nach Sportart
     ],
   },
 };
@@ -7004,6 +7020,9 @@ function fieldLabel(f, uebung) {
 
 // Core-Übungen gehen meist ohne Gewicht: Strich statt „80“, dazu der Richtwert
 const corePh = (uebung, key) => CORE_EXERCISES[uebung] && ({ gewicht: '–', wdh: CORE_EXERCISES[uebung][1] })[key];
+const rowSelect = (type, i, f, r) => `<select class="form-input" aria-label="${f.label}" onchange="setSessionRow('${type}',${i},'${f.key}',this.value)">
+  ${(/basketball/i.test(r.uebung) ? [['', 'Bitte wählen (sonst moderat)'], ['m', 'Moderat: Körbe werfen, lockeres Training'], ['i', 'Intensiv: Spiel oder hartes Training']]
+    : [['', r.uebung && !r.custom ? `Auto (${RULES.isIntense({ uebung: r.uebung }) ? 'intensiv' : 'moderat'})` : 'Auto'], ...f.options]).map(([v, n]) => `<option value="${v}"${v === (r[f.key] || '') ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
 function renderSessionRows(type) {
   const cfg = SESSION_TYPES[type];
   const wrap = document.getElementById(cfg.rowsEl);
@@ -7027,8 +7046,8 @@ function renderSessionRows(type) {
       <button class="icon-btn" title="Übung entfernen" onclick="removeSessionRow('${type}',${i})"><svg class="i"><use href="#i-x"/></svg></button>
     </div>
     ${r.custom ? `<input type="text" class="form-input" placeholder="Name der neuen Übung" value="${escAttr(r.uebung)}" oninput="setSessionRow('${type}',${i},'uebung',this.value)" style="margin-bottom:8px">` : ''}
-    <div class="form-row-3" style="grid-template-columns:repeat(${fields.length},1fr)">
-      ${fields.map(f => `<div class="form-group"><label class="form-label">${fieldLabel(f, r.uebung)}</label><input type="${f.type}"${f.step?` step="${f.step}"`:''}${f.pattern?` pattern="${f.pattern}"`:''} class="form-input" placeholder="${escAttr((last && (last[f.key] || (fields === LEG_FIELDS && f.key !== 'saetze' && last.wdh))) || corePh(r.uebung, f.key) || f.ph)}" value="${escAttr(r[f.key] || '')}" oninput="setSessionRow('${type}',${i},'${f.key}',this.value)"></div>`).join('')}
+    <div class="form-row-3" style="grid-template-columns:repeat(${fields.filter(f => !f.options).length},1fr)">
+      ${fields.map(f => `<div class="form-group"${f.options ? ' style="grid-column:1/-1"' : ''}><label class="form-label">${fieldLabel(f, r.uebung)}</label>${f.options ? rowSelect(type, i, f, r) : `<input type="${f.type}"${f.step?` step="${f.step}"`:''}${f.pattern?` pattern="${f.pattern}"`:''} class="form-input" placeholder="${escAttr((last && (last[f.key] || (fields === LEG_FIELDS && f.key !== 'saetze' && last.wdh))) || corePh(r.uebung, f.key) || f.ph)}" value="${escAttr(r[f.key] || '')}" oninput="setSessionRow('${type}',${i},'${f.key}',this.value)">`}</div>`).join('')}
     </div>
     ${lastHint(type, r.uebung)}
   </div>`;

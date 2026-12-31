@@ -149,7 +149,7 @@ export function openValues(state, now = new Date()) {
   const l = v => (v / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 });
   if (ml < goal) open.push(`Wasser ${l(ml)}/${l(goal)} l`);
 
-  // Sport als Wochenziel (Mo bis heute) wie trainingMinutes() in index.html: Kraft-Dauer einmal je Einheit, Schiri zählt als Ausdauer
+  // Sport als Wochenziel (Mo bis heute) wie trainingMinutes() in index.html: Kraft-Dauer einmal je Einheit, Schiri zählt als Ausdauer, intensive Minuten doppelt
   const monday = new Date(Date.parse(day + 'T12:00:00Z') - ((new Date(day + 'T12:00:00Z').getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
   const week = k => get(k, []).filter(e => e.date >= monday && e.date <= day);
   const seen = new Set();
@@ -159,7 +159,7 @@ export function openValues(state, now = new Date()) {
     seen.add(id);
     return s + (parseFloat(e.dauer) || 0);
   }, 0);
-  const cardio = week('sport_cardio').reduce((s, e) => s + dur(e.min), 0) + week('schiri_spiele').reduce((s, g) => s + (parseFloat(g.dauer) || 0), 0);
+  const cardio = week('sport_cardio').reduce((s, e) => s + globalThis.RULES.cardioEq(e), 0) + week('schiri_spiele').reduce((s, g) => s + (parseFloat(g.dauer) || 0), 0);
   if (kraft < TRAINING_GOALS.kraft) open.push(`Kraft ${Math.round(kraft)}/${TRAINING_GOALS.kraft} min`);
   if (cardio < TRAINING_GOALS.cardio) open.push(`Ausdauer ${Math.round(cardio)}/${TRAINING_GOALS.cardio} min`);
   // kurz halten: die Mitteilung zeigt zugeklappt nur wenige Zeilen (Titel sagt schon "Heute noch offen")

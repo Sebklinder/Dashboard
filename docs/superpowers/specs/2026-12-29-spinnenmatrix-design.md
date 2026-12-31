@@ -42,3 +42,14 @@ Ersetzt die Punkte 0–10 und die Zielwerte der früheren Abschnitte. Rechenlogi
 - **Zuordnung:** Cardio 150 min ohne Intensität (`RULES.TRAINING_GOALS`, gilt auch für Sportseite, Wochenrückblick und Erinnerung) · Schlaf 7:30–9 h gut, bis 1 h daneben mittel · Ernährung ab 80 % Daily Dozen, Supplemente alle vier · Mobility 5 Tage ab 10 min · „Draußen“ = 30 min · Kraft höchstes Wochengewicht je Übung, Einheit nach `KRAFT_PLANS` · Blutdruck unter 130/80.
 - **Speicher `longevity`:** Geburtsjahr, Ausgangsalter, Gewichte, Art der Woche je Montag.
 - **Abweichungen vom Paket:** keine Regelkopie je Woche, geänderte Gewichte gelten rückwirkend; keine Beispielwoche, keine einstellbaren Punkte je Stufe, keine eigenen Ziele mit 85.
+
+## Nachtrag 4 (31.12.2026): Zielerfüllung statt Stufenpunkte, Verhalten und Ergebnis getrennt
+
+Anlass: Mit den Stufenpunkten kam eine schwache, aber verbesserte Woche auf 98, eine solide konstante auf 50.
+
+- **Punkte:** allein die Zielerfüllung (0–100, bei `hold` ab dem Zielbereich voll). Die Stufe bleibt als Einordnung ohne Punkte, die Entwicklung zeigt der Trend.
+- **Zwei Scores:** `habits` (Verhalten) und `body` (Ergebnis: Vitalwerte 12, Ausdauerfitness 10, Kraftwerte 8). Gewichte gelten innerhalb der Gruppe. Das Netz zeigt nur das Verhalten.
+- **VO₂max:** Schnitt der letzten vier Wochen, verglichen mit den acht davor.
+- **Kraftwerte:** `RULES.goalKg` rechnet auf die Ziel-Wiederholungen um (Epley, höchstens 12 Wdh.); ohne Wdh. zählt das Gewicht selbst. Eine Messung gilt vier Wochen.
+- **Neu im Verhalten:** regelmäßige Schlafzeiten (ohne Uhrzeiten kein Abzug), Proteinziel und alkoholfreie Tage (nur an Tagen mit eingetragenem Essen).
+- **Cardio:** intensive Minuten zählen doppelt (`RULES.cardioEq`), auch auf Sportseite, im Wochenrückblick und in der Erinnerung. Feld `intens` ('m' oder 'i') je Eintrag, leer = nach Sportart. Basketball wird im Formular abgefragt (locker oder Spiel) und zählt ohne Angabe einfach, ebenso Schiri.
