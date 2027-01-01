@@ -5916,15 +5916,31 @@ function saveHealthNote() {
 }
 
 function findStepsHabit(habits) { return habits.find(h => /schritt|steps/i.test(h.name)); }
+// Schritte-Habit suchen, beim ersten Mal anlegen. Feste Id, damit zwei Geräte nicht zwei Habits anlegen
+function stepsHabit() {
+  const habits = DB.get('habits', []);
+  let h = findStepsHabit(habits);
+  if(!h) {
+    h = { id: 'schritte', name: 'Schritte', emoji: '🚶', goal: '', created: today() };
+    habits.push(h);
+    DB.set('habits', habits);
+  }
+  return h;
+}
+// Beim Start: alle Tage übernehmen, an denen das Schrittziel erreicht wurde
+function syncStepsHabit() {
+  const key = 'habit_log_' + stepsHabit().id, log = DB.get(key, {});
+  const days = DB.get('health', []).filter(d => +d.steps >= RULES.STEPS_GOAL && !log[d.date]);
+  if(!days.length) return;
+  days.forEach(d => { log[d.date] = true; });
+  DB.set(key, log);
+}
 function checkStepsHabit(date, steps) {
   if(steps < RULES.STEPS_GOAL) return;
-  const habits = DB.get('habits', []);
-  const stepsHabit = findStepsHabit(habits);
-  if(!stepsHabit) return;
-  const log = DB.get('habit_log_' + stepsHabit.id, {});
+  const key = 'habit_log_' + stepsHabit().id, log = DB.get(key, {});
   if(!log[date]) {
     log[date] = true;
-    DB.set('habit_log_' + stepsHabit.id, log);
+    DB.set(key, log);
     toast('🚶 Schritte-Habit automatisch abgehakt ✓');
   }
 }
@@ -8214,6 +8230,7 @@ pullState().then(() => {
   syncKcalHabitFromNutrition();
   syncSpracheHabit();
   syncMedizinHabit();
+  syncStepsHabit();
   renderOverview();
   // Erfassungs-Link oder Direktlink auf eine Seite, z. B. …/#ernaehrung
   const page = QUICK ? QUICK[0] : location.hash.slice(1);
