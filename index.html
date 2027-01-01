@@ -582,6 +582,9 @@ if(QUICK) {
   .habit-row:first-child { padding-top: 0; }
   .habit-row.compact { padding: 8px 0; gap: 10px; }
   .habit-main { flex: 1; min-width: 0; }
+  .habit-grip { cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+  .habit-row.dragging { background: var(--surface2); border-radius: 12px; }
+  .habit-row.dragging .habit-grip { cursor: grabbing; }
   .habit-row.compact:first-child { padding-top: 0; }
   .habit-emoji { width: 32px; height: 32px; border-radius: 9px; background: var(--surface2); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
   .habit-row.compact .habit-emoji { width: 26px; height: 26px; font-size: 14px; border-radius: 7px; }
@@ -1378,6 +1381,7 @@ if(QUICK) {
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></symbol>
   <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16"/></symbol>
   <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
@@ -4108,6 +4112,43 @@ function saveHabit() {
   toast(h ? 'Habit gespeichert ✓' : 'Habit hinzugefügt ✓');
 }
 
+// Reihenfolge wie in der Liste speichern, gilt auch für Übersicht und Verlauf
+function saveHabitOrder() {
+  const ids = [...document.querySelectorAll('#habitList .habit-row')].map(r => r.dataset.id);
+  DB.set('habits', DB.get('habits', []).sort((a, b) => ids.indexOf(String(a.id)) - ids.indexOf(String(b.id))));
+  renderHabits();
+}
+// shortcut: scrollt beim Ziehen nicht mit, nachrüsten falls die Liste deutlich länger als der Bildschirm wird
+function dragHabit(e) {
+  if(e.button) return;
+  const grip = e.currentTarget, row = grip.closest('.habit-row');
+  const mid = el => { const b = el.getBoundingClientRect(); return b.top + b.height / 2; };
+  let moved = false;
+  grip.setPointerCapture(e.pointerId);
+  row.classList.add('dragging');
+  // Verschoben werden die Nachbarn: würde die gezogene Zeile umgehängt, verlöre der Griff den Zeiger
+  grip.onpointermove = ev => {
+    let n;
+    while((n = row.previousElementSibling) && ev.clientY < mid(n)) { row.after(n); moved = true; }
+    while((n = row.nextElementSibling) && ev.clientY > mid(n)) { row.before(n); moved = true; }
+  };
+  grip.onlostpointercapture = () => {
+    grip.onpointermove = grip.onlostpointercapture = null;
+    row.classList.remove('dragging');
+    if(moved) saveHabitOrder();
+  };
+}
+function moveHabitKey(e) {
+  if(e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+  e.preventDefault();
+  const row = e.currentTarget.closest('.habit-row'), up = e.key === 'ArrowUp';
+  const n = up ? row.previousElementSibling : row.nextElementSibling;
+  if(!n) return;
+  up ? row.after(n) : row.before(n);
+  saveHabitOrder();
+  document.querySelector(`#habitList [data-id="${CSS.escape(row.dataset.id)}"] .habit-grip`).focus();
+}
+
 function toggleHabit(id) {
   const td = today();
   const log = DB.get('habit_log_' + id, {});
@@ -4175,14 +4216,15 @@ function renderHabits() {
       const streak = calcStreak(log);
       const total = Object.values(log).filter(Boolean).length;
       const goal = [h.goal, h === stepsHabit && `automatisch ab ${RULES.STEPS_GOAL.toLocaleString('de-DE')} Schritten`].filter(Boolean).join(' · ');
-      return `<div class="habit-row">
+      return `<div class="habit-row" data-id="${escAttr(h.id)}">
         <span class="habit-emoji">${escHtml(h.emoji||'✦')}</span>
         <div class="habit-main"><div class="habit-name">${escHtml(h.name)}</div>${goal?`<div class="habit-goal">${escHtml(goal)}</div>`:''}</div>
         <span class="habit-streak" title="Aktuelle Serie"><svg class="i"><use href="#i-flame"/></svg>${streak}</span>
         <span class="habit-total" title="Insgesamt erledigt">${total}×</span>
         <div class="habit-check ${done?'done':''}" onclick="toggleHabit('${jsId(h.id)}')"></div>
-        <button class="icon-btn" title="Habit bearbeiten" aria-label="Habit bearbeiten" onclick="openHabitModal('${jsId(h.id)}')"><svg class="i"><use href="#i-pencil"/></svg></button>
+        <button class="icon-btn edit-btn" title="Habit bearbeiten" aria-label="Habit bearbeiten" onclick="openHabitModal('${jsId(h.id)}')"><svg class="i"><use href="#i-pencil"/></svg></button>
         <button class="icon-btn" title="Habit löschen" onclick="deleteHabit('${jsId(h.id)}')"><svg class="i"><use href="#i-trash"/></svg></button>
+        ${habits.length > 1 ? `<button type="button" class="icon-btn edit-btn habit-grip" title="Ziehen zum Verschieben" aria-label="${escAttr(h.name)} verschieben, Pfeiltasten hoch und runter" onpointerdown="dragHabit(event)" onkeydown="moveHabitKey(event)"><svg class="i"><use href="#i-grip"/></svg></button>` : ''}
       </div>`;
     }).join('');
   }
