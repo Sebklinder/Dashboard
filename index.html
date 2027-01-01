@@ -581,6 +581,7 @@ if(QUICK) {
   .habit-row:last-child { border-bottom: none; padding-bottom: 0; }
   .habit-row:first-child { padding-top: 0; }
   .habit-row.compact { padding: 8px 0; gap: 10px; }
+  .habit-main { flex: 1; min-width: 0; }
   .habit-row.compact:first-child { padding-top: 0; }
   .habit-emoji { width: 32px; height: 32px; border-radius: 9px; background: var(--surface2); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
   .habit-row.compact .habit-emoji { width: 26px; height: 26px; font-size: 14px; border-radius: 7px; }
@@ -1269,6 +1270,9 @@ if(QUICK) {
     .subnav-btn { flex: 1; padding: 8px; }
     .mood-btn { width: 40px; height: 40px; font-size: 20px; }
     .habit-check { width: 30px; height: 30px; }
+    /* Name und Ziel in eigener Zeile, Serie und Knöpfe darunter */
+    #habitList .habit-row { flex-wrap: wrap; justify-content: flex-end; }
+    .habit-main { flex-basis: calc(100% - 44px); }
     .icon-btn { width: 32px; height: 32px; }
 
     /* Section-Header mit Select (Sport-Analyse) untereinander */
@@ -1961,7 +1965,7 @@ if(QUICK) {
 <!-- Modal: Habit hinzufügen -->
 <div class="modal-overlay" id="habitModal">
   <div class="modal">
-    <div class="modal-title"><span class="modal-icon"><svg class="i"><use href="#i-habits"/></svg></span>Habit hinzufügen</div>
+    <div class="modal-title"><span class="modal-icon"><svg class="i"><use href="#i-habits"/></svg></span><span id="habitModalTitle">Habit hinzufügen</span></div>
     <div class="form-group">
       <label class="form-label">Name</label>
       <input type="text" class="form-input" id="newHabitName" required placeholder="z.B. Meditation, Lesen, Sport">
@@ -1976,7 +1980,7 @@ if(QUICK) {
     </div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeHabitModal()">Abbrechen</button>
-      <button class="btn btn-primary" onclick="addHabit()">Habit anlegen</button>
+      <button class="btn btn-primary" id="habitSaveBtn" onclick="saveHabit()">Habit anlegen</button>
     </div>
   </div>
 </div>
@@ -4049,7 +4053,17 @@ function averageWeekMinutes(currentFrom) {
 }
 
 // ===== HABITS =====
-function openHabitModal() { document.getElementById('habitModal').classList.add('open'); document.getElementById('newHabitName').focus(); }
+let editHabitId = null;
+function openHabitModal(id) {
+  const h = DB.get('habits', []).find(x => x.id === id);
+  editHabitId = h ? id : null;
+  document.getElementById('habitModalTitle').textContent = h ? 'Habit bearbeiten' : 'Habit hinzufügen';
+  document.getElementById('habitSaveBtn').textContent = h ? 'Speichern' : 'Habit anlegen';
+  document.getElementById('newHabitName').value = h?.name || '';
+  document.getElementById('newHabitEmoji').value = h?.emoji || '';
+  document.getElementById('newHabitGoal').value = h?.goal || '';
+  openModal('habitModal', 'newHabitName');
+}
 function closeHabitModal() { document.getElementById('habitModal').classList.remove('open'); }
 
 // ===== EINGABE-MODALS (Gesundheit/Sport/Schiedsrichter) =====
@@ -4079,16 +4093,19 @@ function closeModal(id) {
 }
 function closeAllModals() { document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); }
 
-function addHabit() {
+function saveHabit() {
   const name = document.getElementById('newHabitName').value.trim();
   if(!name) return;
   const habits = DB.get('habits', []);
-  habits.push({ id: Date.now().toString(), name, emoji: document.getElementById('newHabitEmoji').value || '✦', goal: document.getElementById('newHabitGoal').value, created: today() });
+  const fields = { name, emoji: document.getElementById('newHabitEmoji').value || '✦', goal: document.getElementById('newHabitGoal').value };
+  const h = habits.find(x => x.id === editHabitId);
+  // Id und Anlagedatum bleiben, daran hängen Verlauf und Jahresüberblick
+  if(h) Object.assign(h, fields);
+  else habits.push({ id: Date.now().toString(), ...fields, created: today() });
   DB.set('habits', habits);
   closeHabitModal();
-  document.getElementById('newHabitName').value=''; document.getElementById('newHabitEmoji').value=''; document.getElementById('newHabitGoal').value='';
   renderHabits();
-  toast('Habit hinzugefügt ✓');
+  toast(h ? 'Habit gespeichert ✓' : 'Habit hinzugefügt ✓');
 }
 
 function toggleHabit(id) {
@@ -4148,6 +4165,7 @@ function renderHabits() {
     'var(--green)', n => `An ${n} Tagen mindestens ein Habit`);
 
   // Today list
+  const stepsHabit = findStepsHabit(habits);
   const hl = document.getElementById('habitList');
   if(!habits.length) { hl.innerHTML = emptyState('Noch keine Habits', 'Lege eine Gewohnheit an, um Serien und Verlauf zu verfolgen.', 'Habit anlegen', 'openHabitModal()'); }
   else {
@@ -4156,12 +4174,14 @@ function renderHabits() {
       const done = log[td];
       const streak = calcStreak(log);
       const total = Object.values(log).filter(Boolean).length;
+      const goal = [h.goal, h === stepsHabit && `automatisch ab ${RULES.STEPS_GOAL.toLocaleString('de-DE')} Schritten`].filter(Boolean).join(' · ');
       return `<div class="habit-row">
         <span class="habit-emoji">${escHtml(h.emoji||'✦')}</span>
-        <div style="flex:1;min-width:0"><div class="habit-name">${escHtml(h.name)}</div>${h.goal?`<div class="habit-goal">${escHtml(h.goal)}</div>`:''}</div>
+        <div class="habit-main"><div class="habit-name">${escHtml(h.name)}</div>${goal?`<div class="habit-goal">${escHtml(goal)}</div>`:''}</div>
         <span class="habit-streak" title="Aktuelle Serie"><svg class="i"><use href="#i-flame"/></svg>${streak}</span>
         <span class="habit-total" title="Insgesamt erledigt">${total}×</span>
         <div class="habit-check ${done?'done':''}" onclick="toggleHabit('${jsId(h.id)}')"></div>
+        <button class="icon-btn" title="Habit bearbeiten" aria-label="Habit bearbeiten" onclick="openHabitModal('${jsId(h.id)}')"><svg class="i"><use href="#i-pencil"/></svg></button>
         <button class="icon-btn" title="Habit löschen" onclick="deleteHabit('${jsId(h.id)}')"><svg class="i"><use href="#i-trash"/></svg></button>
       </div>`;
     }).join('');
@@ -5895,10 +5915,11 @@ function saveHealthNote() {
   toast(note ? 'Notiz gespeichert ✓' : 'Notiz entfernt');
 }
 
+function findStepsHabit(habits) { return habits.find(h => /schritt|steps/i.test(h.name)); }
 function checkStepsHabit(date, steps) {
   if(steps < RULES.STEPS_GOAL) return;
   const habits = DB.get('habits', []);
-  const stepsHabit = habits.find(h => /schritt|steps/i.test(h.name));
+  const stepsHabit = findStepsHabit(habits);
   if(!stepsHabit) return;
   const log = DB.get('habit_log_' + stepsHabit.id, {});
   if(!log[date]) {
